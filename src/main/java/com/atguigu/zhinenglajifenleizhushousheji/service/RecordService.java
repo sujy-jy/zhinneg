@@ -1,0 +1,76 @@
+package com.atguigu.zhinenglajifenleizhushousheji.service;
+
+import com.atguigu.zhinenglajifenleizhushousheji.entity.GarbageRecord;
+import com.atguigu.zhinenglajifenleizhushousheji.repository.GarbageRecordRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+public class RecordService {
+    
+    private static final Logger log = LoggerFactory.getLogger(RecordService.class);
+    
+    @Autowired
+    private GarbageRecordRepository garbageRecordRepository;
+    
+    /**
+     * 保存垃圾分类记录
+     *
+     * @param record 记录信息
+     * @return 保存后的记录
+     */
+    public GarbageRecord saveRecord(GarbageRecord record) {
+        record.setCreateTime(LocalDateTime.now());
+        return garbageRecordRepository.save(record);
+    }
+    
+    /**
+     * 分页查询用户记录
+     *
+     * @param userId 用户ID
+     * @param page   页码（从0开始）
+     * @param size   每页大小
+     * @return 记录分页数据
+     */
+    public Page<GarbageRecord> findRecordsByUserId(String userId, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return garbageRecordRepository.findByUserIdOrderByCreateTimeDesc(userId, pageable);
+    }
+    
+    /**
+     * 查询用户所有记录
+     *
+     * @param userId 用户ID
+     * @return 记录列表
+     */
+    public List<GarbageRecord> findAllRecordsByUserId(String userId) {
+        return garbageRecordRepository.findByUserIdOrderByCreateTimeDesc(userId);
+    }
+    
+    /**
+     * 根据ID删除记录
+     *
+     * @param id 记录ID
+     */
+    public void deleteRecordById(Long id) {
+        garbageRecordRepository.deleteById(id);
+    }
+    
+    /**
+     * 清空指定时间之前的记录
+     *
+     * @param days 天数
+     */
+    public void cleanRecordsBeforeDays(int days) {
+        // 实现清空逻辑
+        // 这里需要添加具体的实现
+    }
+}

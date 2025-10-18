@@ -1,0 +1,15 @@
+package com.atguigu.zhinenglajifenleizhushousheji;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableScheduling;
+
+@SpringBootApplication
+@EnableScheduling
+public class ZhinenglajifenleizhushoushejiApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(ZhinenglajifenleizhushoushejiApplication.class, args);
+    }
+
+}
