@@ -7,7 +7,7 @@
       
       <el-main>
         <el-row :gutter="20">
-          <el-col :span="8">
+          <el-col :span="6">
             <el-card class="feature-card" @click="goToImageRecognition">
               <div class="card-content">
                 <el-icon :size="50"><Picture /></el-icon>
@@ -17,7 +17,7 @@
             </el-card>
           </el-col>
           
-          <el-col :span="8">
+          <el-col :span="6">
             <el-card class="feature-card" @click="goToSpeechRecognition">
               <div class="card-content">
                 <el-icon :size="50"><Microphone /></el-icon>
@@ -27,12 +27,22 @@
             </el-card>
           </el-col>
           
-          <el-col :span="8">
+          <el-col :span="6">
             <el-card class="feature-card" @click="goToTextSearch">
               <div class="card-content">
                 <el-icon :size="50"><Search /></el-icon>
                 <h3>文字查询</h3>
                 <p>输入文字查询分类</p>
+              </div>
+            </el-card>
+          </el-col>
+          
+          <el-col :span="6">
+            <el-card class="feature-card" @click="goToGarbageThrow">
+              <div class="card-content">
+                <el-icon :size="50"><MagicStick /></el-icon>
+                <h3>垃圾投掷</h3>
+                <p>按空格键投掷垃圾</p>
               </div>
             </el-card>
           </el-col>
@@ -75,7 +85,7 @@
 </template>
 
 <script>
-import { Picture, Microphone, Search, Document, Reading, Setting } from '@element-plus/icons-vue'
+import { Picture, Microphone, Search, Document, Reading, Setting, MagicStick } from '@element-plus/icons-vue'
 
 export default {
   name: 'Home',
@@ -85,7 +95,8 @@ export default {
     Search,
     Document,
     Reading,
-    Setting
+    Setting,
+    MagicStick
   },
   methods: {
     goToImageRecognition() {
@@ -96,6 +107,9 @@ export default {
     },
     goToTextSearch() {
       this.$router.push('/search')
+    },
+    goToGarbageThrow() {
+      this.$router.push('/throw')
     },
     goToRecords() {
       this.$router.push('/records')
@@ -119,6 +133,11 @@ export default {
   cursor: pointer;
   transition: all 0.3s ease;
   height: 200px;
+}
+
+.feature-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 .feature-card:hover {

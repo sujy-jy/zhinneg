@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import Home from '@/views/Home.vue'
 import ImageRecognition from '@/views/ImageRecognition.vue'
+import GarbageThrow from '@/views/GarbageThrow.vue'
 
 const routes = [
   {
@@ -12,6 +13,11 @@ const routes = [
     path: '/image',
     name: 'ImageRecognition',
     component: ImageRecognition
+  },
+  {
+    path: '/throw',
+    name: 'GarbageThrow',
+    component: GarbageThrow
   },
   {
     path: '/speech',

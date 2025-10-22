@@ -94,6 +94,14 @@ export const scienceAPI = {
   }
 }
 
+// 垃圾投掷相关API
+export const throwAPI = {
+  // 投掷垃圾识别
+  recognizeThrownGarbage(garbageName, userId = 'anonymous') {
+    return request.post('/throw/recognize', null, { params: { garbageName, userId } })
+  }
+}
+
 // 系统相关API
 export const systemAPI = {
   // 清理缓存
