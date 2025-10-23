@@ -1,12 +1,18 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head>
+  <head>
     <meta charset="UTF-8">
+    <!-- 注释掉favicon引用，避免文件缺失错误 -->
+    <!-- <link rel="icon" href="/favicon.ico"> -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>智能垃圾分类助手</title>
-</head>
-<body>
+    
+    <!-- 引入A-Frame和AR.js库 -->
+    <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+    <script src="https://unpkg.com/ar.js/aframe/build/aframe-ar.min.js"></script>
+  </head>
+  <body>
     <div id="app"></div>
     <script type="module" src="/src/main.js"></script>
-</body>
+  </body>
 </html>

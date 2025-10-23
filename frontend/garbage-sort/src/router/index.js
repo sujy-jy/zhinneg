@@ -20,11 +20,6 @@ const routes = [
     component: GarbageThrow
   },
   {
-    path: '/speech',
-    name: 'SpeechRecognition',
-    component: () => import('@/views/SpeechRecognition.vue')
-  },
-  {
     path: '/search',
     name: 'TextSearch',
     component: () => import('@/views/TextSearch.vue')

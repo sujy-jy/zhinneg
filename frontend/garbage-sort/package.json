@@ -12,6 +12,8 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "aframe": "^1.7.1",
+    "ar.js": "^2.2.2",
     "axios": "^1.7.7",
     "element-plus": "^2.8.5",
     "vant": "^4.9.1",

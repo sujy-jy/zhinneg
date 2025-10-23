@@ -17,7 +17,9 @@ CREATE TABLE garbage_info (
     category VARCHAR(50) NOT NULL COMMENT '垃圾分类',
     description TEXT COMMENT '详细描述',
     processing_method TEXT COMMENT '处理方式',
-    similar_items TEXT COMMENT '相似物品'
+    similar_items TEXT COMMENT '相似物品',
+    INDEX idx_name (name),
+    INDEX idx_category (category)
 ) COMMENT '垃圾信息表';
 
 -- 科普信息表

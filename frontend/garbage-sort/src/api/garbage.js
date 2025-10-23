@@ -27,14 +27,6 @@ export const imageAPI = {
   }
 }
 
-// 语音识别相关API
-export const speechAPI = {
-  // 语音识别
-  recognizeSpeech(speechData) {
-    return request.post('/speech/recognize', { speechData })
-  }
-}
-
 // 文本搜索相关API
 export const searchAPI = {
   // 文本搜索
@@ -99,6 +91,11 @@ export const throwAPI = {
   // 投掷垃圾识别
   recognizeThrownGarbage(garbageName, userId = 'anonymous') {
     return request.post('/throw/recognize', null, { params: { garbageName, userId } })
+  },
+  
+  // 获取所有垃圾信息
+  getAllGarbageItems() {
+    return request.get('/throw/garbage-list')
   }
 }
 

@@ -42,6 +42,10 @@ aliyun:
       model: dashscope-qwen-vl-plus
       confidence-threshold: 0.8
       max-results: 5
+    speech:
+      model: paraformer-realtime-v1
+      format: wav
+      sample-rate: 16000
     embedding:
       model: openai-embedding-model
       vector-dim: 1536

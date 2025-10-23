@@ -7,9 +7,18 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface GarbageInfoRepository extends JpaRepository<GarbageInfo, Long> {
+    
+    /**
+     * 根据垃圾名称精确查询
+     *
+     * @param name 垃圾名称
+     * @return 垃圾信息
+     */
+    Optional<GarbageInfo> findByName(String name);
     
     /**
      * 根据垃圾名称模糊查询

@@ -17,8 +17,10 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.Random;
 
 @Service
 public class GarbageRecognitionService {
@@ -112,24 +114,130 @@ public class GarbageRecognitionService {
     }
     
     /**
+     * 根据文本搜索垃圾信息
+     * @param text 搜索文本
+     * @param userId 用户ID
+     * @return 识别结果
+     */
+    public GarbageRecognitionVO searchGarbageByText(String text, String userId) {
+        log.info("开始进行文本搜索，用户ID: {}, 搜索文本: {}", userId, text);
+        
+        GarbageRecognitionVO result = new GarbageRecognitionVO();
+        try {
+            // 创建模拟的识别结果，使用识别出的文本
+            List<GarbageRecognitionVO.RecognitionResult> recognitionResults = new ArrayList<>();
+            
+            // 创建一个识别结果对象
+            GarbageRecognitionVO.RecognitionResult recognitionResult = new GarbageRecognitionVO.RecognitionResult();
+            recognitionResult.setName(text);
+            
+            // 根据垃圾名称确定分类（模拟实现）
+            String category = determineCategoryByText(text);
+            recognitionResult.setCategory(category);
+            
+            // 设置置信度和建议
+            recognitionResult.setConfidence(0.95); // 模拟置信度
+            recognitionResult.setSuggestion(getSuggestionByCategory(category));
+            
+            recognitionResults.add(recognitionResult);
+            
+            log.info("文本搜索完成，识别到 {} 个结果", recognitionResults.size());
+            result.setSuccess(true);
+            result.setResults(recognitionResults);
+        } catch (Exception e) {
+            log.error("文本搜索失败", e);
+            result.setSuccess(false);
+            result.setErrorMsg(e.getMessage());
+        }
+        
+        return result;
+    }
+    
+    /**
+     * 根据文本确定垃圾类别
+     * @param text 垃圾名称
+     * @return 垃圾类别
+     */
+    private String determineCategoryByText(String text) {
+        // 简单的分类逻辑（实际项目中应该从数据库查询）
+        if (text.contains("塑料") || text.contains("瓶") || text.contains("罐") || text.contains("纸") || text.contains("衣")) {
+            return "可回收垃圾";
+        } else if (text.contains("电池") || text.contains("灯") || text.contains("药")) {
+            return "有害垃圾";
+        } else if (text.contains("皮") || text.contains("菜") || text.contains("饭") || text.contains("叶") || text.contains("骨")) {
+            return "厨余垃圾";
+        } else {
+            return "其他垃圾";
+        }
+    }
+    
+    /**
+     * 根据分类获取处理建议
+     * @param category 垃圾分类
+     * @return 处理建议
+     */
+    private String getSuggestionByCategory(String category) {
+        switch (category) {
+            case "可回收垃圾":
+                return "清洗干净后投放至可回收垃圾桶";
+            case "有害垃圾":
+                return "请投放至有害垃圾收集点";
+            case "厨余垃圾":
+                return "沥干水分后投放至厨余垃圾桶";
+            case "其他垃圾":
+                return "直接投放至其他垃圾桶";
+            default:
+                return "按规定分类投放";
+        }
+    }
+    
+    /**
      * 创建模拟识别结果（用于占位符模型或测试）
      * @return 模拟的识别结果列表
      */
     private List<GarbageRecognitionVO.RecognitionResult> createMockResults() {
-        // 创建模拟的识别结果
-        GarbageRecognitionVO.RecognitionResult result1 = new GarbageRecognitionVO.RecognitionResult();
-        result1.setName("塑料瓶");
-        result1.setCategory("可回收垃圾");
-        result1.setConfidence(0.95);
-        result1.setSuggestion("清洗干净后投放至可回收垃圾桶");
+        // 创建多个模拟的识别结果
+        List<GarbageRecognitionVO.RecognitionResult> results = new ArrayList<>();
         
-        // 添加第二个识别结果
-        GarbageRecognitionVO.RecognitionResult result2 = new GarbageRecognitionVO.RecognitionResult();
-        result2.setName("香蕉皮");
-        result2.setCategory("厨余垃圾");
-        result2.setConfidence(0.87);
-        result2.setSuggestion("投放至厨余垃圾桶，可用于堆肥");
+        // 定义更多垃圾类型示例
+        String[][] mockData = {
+            {"塑料瓶", "可回收垃圾", "清洗干净后投放至可回收垃圾桶"},
+            {"香蕉皮", "厨余垃圾", "投放至厨余垃圾桶，可用于堆肥"},
+            {"废旧电池", "有害垃圾", "请投放至有害垃圾收集点"},
+            {"旧衣服", "可回收垃圾", "清洗干净后投放至可回收垃圾桶"},
+            {"剩菜剩饭", "厨余垃圾", "沥干水分后投放至厨余垃圾桶"},
+            {"废灯管", "有害垃圾", "轻投轻放，避免破损"},
+            {"纸巾", "其他垃圾", "直接投放至其他垃圾桶"},
+            {"易拉罐", "可回收垃圾", "压扁后投放至可回收垃圾桶"},
+            {"瓜果皮", "厨余垃圾", "直接投放至厨余垃圾桶"},
+            {"过期药品", "有害垃圾", "请投放至有害垃圾收集点"},
+            {"报纸", "可回收垃圾", "叠放整齐后投放至可回收垃圾桶"},
+            {"金属罐头盒", "可回收垃圾", "洗净压扁后投放至可回收垃圾桶"},
+            {"塑料袋", "其他垃圾", "直接投放至其他垃圾桶"},
+            {"破旧鞋子", "其他垃圾", "直接投放至其他垃圾桶"},
+            {"手机电池", "有害垃圾", "请投放至有害垃圾收集点"},
+            {"节能灯", "有害垃圾", "轻投轻放，避免破损"},
+            {"猫砂", "其他垃圾", "密封后投放至其他垃圾桶"},
+            {"榴莲壳", "其他垃圾", "直接投放至其他垃圾桶"},
+            {"坚果壳", "其他垃圾", "直接投放至其他垃圾桶"},
+            {"大骨头", "其他垃圾", "直接投放至其他垃圾桶"},
+            {"纸团", "可回收垃圾", "投放至可回收垃圾桶"}
+        };
         
-        return List.of(result1, result2);
+        // 随机选择几个垃圾作为识别结果
+        Random random = new Random();
+        int count = 2 + random.nextInt(3); // 随机选择2-4个垃圾
+        
+        for (int i = 0; i < count; i++) {
+            int index = random.nextInt(mockData.length);
+            GarbageRecognitionVO.RecognitionResult result = new GarbageRecognitionVO.RecognitionResult();
+            result.setName(mockData[index][0]);
+            result.setCategory(mockData[index][1]);
+            result.setConfidence(0.80 + random.nextDouble() * 0.19); // 置信度在0.80-0.99之间
+            result.setSuggestion(mockData[index][2]);
+            results.add(result);
+        }
+        
+        return results;
     }
 }

@@ -33,11 +33,16 @@ public class GarbageThrowController {
         GARBAGE_ITEMS.add(new GarbageItem("温度计", "有害垃圾", "请投放至有害垃圾桶，避免污染环境"));
         GARBAGE_ITEMS.add(new GarbageItem("鱼骨", "厨余垃圾", "请投放至厨余垃圾桶，可用于堆肥"));
         GARBAGE_ITEMS.add(new GarbageItem("烟蒂", "其他垃圾", "请投放至其他垃圾桶"));
+        GARBAGE_ITEMS.add(new GarbageItem("废灯管", "有害垃圾", "请轻投轻放，避免破损"));
+        GARBAGE_ITEMS.add(new GarbageItem("剩菜", "厨余垃圾", "请投放至厨余垃圾桶"));
+        GARBAGE_ITEMS.add(new GarbageItem("报纸", "可回收垃圾", "请保持干燥，避免污染"));
+        GARBAGE_ITEMS.add(new GarbageItem("陶瓷", "其他垃圾", "请投放至其他垃圾桶"));
     }
     
     /**
      * 模拟投掷垃圾并识别类型
      *
+     * @param garbageName 垃圾名称
      * @param userId 用户ID
      * @return 识别结果
      */
@@ -92,12 +97,25 @@ public class GarbageThrowController {
     }
     
     /**
+     * 获取所有垃圾信息（用于游戏提示）
+     *
+     * @return 所有垃圾信息列表
+     */
+    @GetMapping("/garbage-list")
+    public List<GarbageItem> getAllGarbageItems() {
+        return new ArrayList<>(GARBAGE_ITEMS);
+    }
+    
+    /**
      * 垃圾物品数据类
      */
-    private static class GarbageItem {
+    public static class GarbageItem {
         private String name;
         private String category;
         private String suggestion;
+        
+        public GarbageItem() {
+        }
         
         public GarbageItem(String name, String category, String suggestion) {
             this.name = name;
@@ -109,12 +127,24 @@ public class GarbageThrowController {
             return name;
         }
         
+        public void setName(String name) {
+            this.name = name;
+        }
+        
         public String getCategory() {
             return category;
         }
         
+        public void setCategory(String category) {
+            this.category = category;
+        }
+        
         public String getSuggestion() {
             return suggestion;
+        }
+        
+        public void setSuggestion(String suggestion) {
+            this.suggestion = suggestion;
         }
     }
 }
