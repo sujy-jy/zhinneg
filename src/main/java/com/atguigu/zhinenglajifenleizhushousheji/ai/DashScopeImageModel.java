@@ -6,200 +6,147 @@ import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversationR
 import com.alibaba.dashscope.common.MultiModalMessage;
 import com.alibaba.dashscope.common.Role;
 import com.alibaba.dashscope.exception.ApiException;
-import com.alibaba.dashscope.exception.NoApiKeyException;
-import com.alibaba.dashscope.utils.JsonUtils;
-import com.atguigu.zhinenglajifenleizhushousheji.config.AiProperties;
+import com.alibaba.dashscope.exception.InputRequiredException;
 import com.atguigu.zhinenglajifenleizhushousheji.exception.BusinessException;
 import com.atguigu.zhinenglajifenleizhushousheji.vo.GarbageRecognitionVO;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 
+import jakarta.annotation.PostConstruct;
 import java.util.*;
 
 /**
- * 阿里云百炼平台图像识别模型实现
+ * DashScope AI模型实现类
+ * 用于垃圾图像识别
  */
-@Component
+@Service
 public class DashScopeImageModel implements AiModel {
     
     private static final Logger log = LoggerFactory.getLogger(DashScopeImageModel.class);
     
-    @Autowired
-    private AiProperties aiProperties;
+    @Value("${dashscope.api.key}")
+    private String apiKey;
     
     private MultiModalConversation multiModalConversation;
+    private ObjectMapper objectMapper;
     
-    // 初始化DashScope客户端
+    @PostConstruct
     public void init() {
-        try {
-            this.multiModalConversation = new MultiModalConversation();
-            log.info("DashScope图像客户端初始化成功");
-        } catch (Exception e) {
-            log.error("DashScope图像客户端初始化失败: {}", e.getMessage(), e);
-        }
+        multiModalConversation = new MultiModalConversation();
+        objectMapper = new ObjectMapper();
     }
     
     /**
-     * 识别图像中的垃圾物品
-     * @param imageBase64 Base64编码的图像数据
+     * 识别垃圾图像
+     *
+     * @param imageBase64 图像Base64编码
      * @return 识别结果列表
      */
     public List<GarbageRecognitionVO.RecognitionResult> recognize(String imageBase64) {
-        // 确保客户端已初始化
-        if (multiModalConversation == null) {
-            init();
-        }
-        
-        if (multiModalConversation == null) {
-            log.error("阿里云百炼图像识别服务未正确初始化");
-            throw new BusinessException("阿里云百炼图像识别服务未正确初始化");
-        }
-        
-        if (aiProperties.getApiKey() == null || aiProperties.getApiKey().isEmpty()) {
-            log.error("未配置阿里云百炼API Key");
-            throw new BusinessException("未配置阿里云百炼API Key");
-        }
-        
-        log.info("开始调用阿里云百炼图像识别API，API Key: {}", aiProperties.getApiKey() != null ? "已配置" : "未配置");
         try {
-            // 构造提示词，要求AI识别图像中的垃圾并分类
-            String prompt = "请识别这张图片中的垃圾物品，并按照以下JSON格式返回结果：\n" +
-                    "[{\"name\": \"物品名称\", \"category\": \"分类（可回收垃圾/有害垃圾/厨余垃圾/其他垃圾）\", \"confidence\": 置信度, \"suggestion\": \"处理建议\"}]\n" +
-                    "请识别所有可见的垃圾物品，置信度是0-1之间的数值。只返回JSON结果，不要包含其他文字。\n\n" +
-                    "以下是一些常见垃圾的分类参考：\n" +
-                    "可回收垃圾：塑料瓶、玻璃瓶、易拉罐、废纸箱、旧衣服、泡沫塑料、金属制品、报纸、金属罐头盒、纸团等\n" +
-                    "有害垃圾：废旧电池、废灯管、过期药品、废油漆、温度计、废胶片、手机电池、节能灯等\n" +
-                    "厨余垃圾：剩菜剩饭、瓜果皮、茶叶渣、鱼骨、落叶、菜叶、蛋壳、骨头、咖啡渣等\n" +
-                    "其他垃圾：烟蒂、纸巾、陶瓷碎片、塑料袋、破旧鞋子、猫砂、榴莲壳、坚果壳、大骨头等（注意：干净的纸张/纸团属于可回收垃圾）\n\n" +
-                    "请根据物品的实际特征进行准确分类，如果不确定分类，请给出较低的置信度。";
-
-            log.debug("构造的提示词: {}", prompt);
+            log.info("开始调用DashScope图像识别API");
             
-            // 构造内容列表
-            List<Map<String, Object>> contentList = new ArrayList<>();
-            
-            // 添加图像内容
-            Map<String, Object> imageContent = new HashMap<>();
-            imageContent.put("image", "data:image/jpeg;base64," + imageBase64);
-            contentList.add(imageContent);
-            
-            log.debug("图像内容大小: {}", imageBase64.length());
-            
-            // 添加文本内容
-            Map<String, Object> textContent = new HashMap<>();
-            textContent.put("text", prompt);
-            contentList.add(textContent);
-            
-            // 创建多模态消息列表
-            List<MultiModalMessage> messages = new ArrayList<>();
+            // 构建多模态消息
             MultiModalMessage message = MultiModalMessage.builder()
                     .role(Role.USER.getValue())
-                    .content(contentList)
+                    .content(Arrays.asList(
+                            Collections.singletonMap("image", "data:image/jpeg;base64," + imageBase64),
+                            Collections.singletonMap("text", "你是一个垃圾分类专家。请识别图片中的垃圾物品，并按照以下JSON格式返回结果：\n" +
+                                    "[\n" +
+                                    "  {\n" +
+                                    "    \"name\": \"物品名称\",\n" +
+                                    "    \"category\": \"分类（可回收垃圾/有害垃圾/厨余垃圾/其他垃圾）\",\n" +
+                                    "    \"confidence\": 0.95,\n" +
+                                    "    \"suggestion\": \"处理建议\",\n" +
+                                    "    \"carbonReductionCoefficient\": 0.05,\n" +
+                                    "    \"unit\": \"个\"\n" +
+                                    "  }\n" +
+                                    "]\n" +
+                                    "特别注意：\n" +
+                                    "1. 干净的纸张（如纸团、报纸等）属于可回收垃圾。\n" +
+                                    "2. 香蕉皮等果皮属于瓜果皮，应归类为厨余垃圾。\n" +
+                                    "3. 请严格按照上述格式返回，只返回JSON数组，不要包含其他文字。")
+                    ))
                     .build();
-            messages.add(message);
             
-            log.info("构造请求参数完成，准备调用API");
+            MultiModalConversationResult result = multiModalConversation.call(
+                    MultiModalConversationParam.builder()
+                            .model("qwen-vl-plus")
+                            .messages(Collections.singletonList(message))
+                            .apiKey(apiKey)
+                            .build()
+            );
             
-            // 配置参数
-            MultiModalConversationParam param = MultiModalConversationParam.builder()
-                    .model("qwen-vl-plus") // 使用阿里云百炼的qwen-vl-plus模型
-                    .messages(messages)
-                    .apiKey(aiProperties.getApiKey())
-                    .build();
+            log.info("DashScope API调用成功");
             
-            log.info("调用阿里云百炼图像识别API，模型: qwen-vl-plus");
-            
-            // 调用阿里云百炼图像识别API
-            MultiModalConversationResult result = multiModalConversation.call(param);
-            
-            log.info("阿里云百炼API调用成功，开始解析结果");
-            
-            // 解析响应结果
-            return parseRecognitionResults(result);
-        } catch (ApiException e) {
-            log.error("调用阿里云百炼图像识别API失败", e);
-            throw new BusinessException("图像识别服务调用失败: " + e.getMessage());
-        } catch (NoApiKeyException e) {
-            log.error("未配置阿里云百炼API Key", e);
-            throw new BusinessException("未配置阿里云百炼API Key: " + e.getMessage());
+            // 解析结果
+            return parseRecognitionResult(result);
         } catch (Exception e) {
-            log.error("图像识别过程中发生错误", e);
+            log.error("调用DashScope图像识别API失败", e);
             throw new BusinessException("图像识别失败: " + e.getMessage());
         }
     }
     
     /**
      * 解析识别结果
-     * @param result API响应结果
+     *
+     * @param result API返回结果
      * @return 识别结果列表
      */
-    private List<GarbageRecognitionVO.RecognitionResult> parseRecognitionResults(MultiModalConversationResult result) {
+    private List<GarbageRecognitionVO.RecognitionResult> parseRecognitionResult(MultiModalConversationResult result) {
         try {
-            ObjectMapper objectMapper = new ObjectMapper();
-            String text = JsonUtils.toJson(result);
-            JsonNode root = objectMapper.readTree(text);
-            log.debug("阿里云百炼API响应: {}", text);
-            
-            JsonNode output = root.get("output");
-            JsonNode choices = output.get("choices");
+            log.info("开始解析识别结果");
             
             List<GarbageRecognitionVO.RecognitionResult> results = new ArrayList<>();
-            if (choices != null && choices.isArray() && choices.size() > 0) {
-                JsonNode message = choices.get(0).get("message");
-                JsonNode contentArray = message.get("content");
+            
+            // 获取输出内容
+            var output = result.getOutput().getChoices();
+            if (output != null && !output.isEmpty()) {
+                Object content = output.get(0).getMessage().getContent();
+                log.info("API返回内容: {}", content);
                 
-                if (contentArray != null && contentArray.isArray() && contentArray.size() > 0) {
-                    String content = contentArray.get(0).get("text").asText();
-                    log.debug("API返回内容: {}", content);
-                    
-                    // 处理可能包含在代码块中的JSON
-                    String jsonContent = content;
-                    if (content.startsWith("```json")) {
-                        // 提取代码块中的内容
-                        int start = content.indexOf("```json") + 7;
-                        int end = content.lastIndexOf("```");
-                        if (end > start) {
-                            jsonContent = content.substring(start, end).trim();
-                        }
-                    } else if (content.startsWith("```")) {
-                        // 处理其他代码块格式
-                        int start = content.indexOf("\n") + 1;
-                        int end = content.lastIndexOf("```");
-                        if (end > start) {
-                            jsonContent = content.substring(start, end).trim();
-                        }
-                    }
-                    
-                    // 尝试解析JSON数组
+                // 将内容转换为字符串
+                String contentStr = content.toString();
+                
+                // 尝试提取JSON内容
+                String jsonContent = extractJsonContent(contentStr);
+                if (jsonContent != null && !jsonContent.isEmpty()) {
                     try {
-                        JsonNode items = objectMapper.readTree(jsonContent);
-                        if (items.isArray()) {
-                            for (JsonNode item : items) {
+                        // 解析JSON数组
+                        JsonNode jsonArray = objectMapper.readTree(jsonContent);
+                        if (jsonArray.isArray()) {
+                            for (JsonNode items : jsonArray) {
                                 GarbageRecognitionVO.RecognitionResult resultItem = new GarbageRecognitionVO.RecognitionResult();
-                                resultItem.setName(item.has("name") ? item.get("name").asText() : "未知物品");
-                                resultItem.setCategory(item.has("category") ? item.get("category").asText() : "未知分类");
-                                resultItem.setConfidence(item.has("confidence") ? item.get("confidence").asDouble() : 0.0);
-                                resultItem.setSuggestion(item.has("suggestion") ? item.get("suggestion").asText() : "无建议");
+                                resultItem.setName(items.has("name") ? items.get("name").asText() : "未知");
+                                resultItem.setCategory(items.has("category") ? items.get("category").asText() : "其他垃圾");
+                                resultItem.setConfidence(items.has("confidence") ? items.get("confidence").asDouble() : 0.0);
+                                resultItem.setSuggestion(items.has("suggestion") ? items.get("suggestion").asText() : "无建议");
+                                resultItem.setCarbonReductionCoefficient(items.has("carbonReductionCoefficient") ? items.get("carbonReductionCoefficient").asDouble() : null);
+                                resultItem.setUnit(items.has("unit") ? items.get("unit").asText() : null);
+                                
+                                // 标准化垃圾名称
+                                normalizeGarbageName(resultItem);
+                                
                                 results.add(resultItem);
                             }
-                        } else {
-                            // 如果不是数组，尝试解析为单个对象
-                            GarbageRecognitionVO.RecognitionResult resultItem = new GarbageRecognitionVO.RecognitionResult();
-                            resultItem.setName(items.has("name") ? items.get("name").asText() : "未知物品");
-                            resultItem.setCategory(items.has("category") ? items.get("category").asText() : "未知分类");
-                            resultItem.setConfidence(items.has("confidence") ? items.get("confidence").asDouble() : 0.0);
-                            resultItem.setSuggestion(items.has("suggestion") ? items.get("suggestion").asText() : "无建议");
-                            results.add(resultItem);
                         }
                     } catch (Exception parseException) {
                         // 如果解析JSON失败，记录详细错误信息
                         log.warn("解析API返回的JSON内容失败: {}", parseException.getMessage());
-                        log.warn("原始内容: {}", content);
+                        log.warn("原始内容: {}", contentStr);
                         log.warn("提取的JSON内容: {}", jsonContent);
+                        
+                        // 尝试另一种解析方式
+                        try {
+                            results = parseAlternativeFormat(contentStr);
+                        } catch (Exception altException) {
+                            log.warn("备用解析方式也失败了: {}", altException.getMessage());
+                        }
                     }
                 }
             } else {
@@ -217,6 +164,131 @@ public class DashScopeImageModel implements AiModel {
         } catch (Exception e) {
             log.error("解析识别结果失败", e);
             throw new BusinessException("解析识别结果失败: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * 标准化垃圾名称
+     *
+     * @param resultItem 识别结果项
+     */
+    private void normalizeGarbageName(GarbageRecognitionVO.RecognitionResult resultItem) {
+        String name = resultItem.getName();
+        switch (name) {
+            case "香蕉皮":
+            case "苹果皮":
+            case "橙子皮":
+            case "橘子皮":
+            case "柠檬皮":
+            case "柚子皮":
+            case "西瓜皮":
+            case "哈密瓜皮":
+                resultItem.setName("瓜果皮");
+                resultItem.setCategory("厨余垃圾");
+                resultItem.setSuggestion("请投放至厨余垃圾桶。");
+                break;
+            default:
+                // 其他垃圾名称保持不变
+                break;
+        }
+    }
+    
+    /**
+     * 解析替代格式
+     *
+     * @param content API返回内容
+     * @return 识别结果列表
+     */
+    private List<GarbageRecognitionVO.RecognitionResult> parseAlternativeFormat(String content) throws JsonProcessingException {
+        List<GarbageRecognitionVO.RecognitionResult> results = new ArrayList<>();
+        
+        try {
+            // 尝试提取被包装的JSON内容
+            String jsonContent = content;
+            
+            // 查找 ```json 和 ``` 之间的内容
+            int startIndex = content.indexOf("```json");
+            if (startIndex != -1) {
+                startIndex += 7; // 跳过 ```json
+                int endIndex = content.indexOf("```", startIndex);
+                if (endIndex != -1) {
+                    jsonContent = content.substring(startIndex, endIndex).trim();
+                }
+            }
+            
+            // 如果还是找不到，尝试查找 [ 和 ] 之间的内容
+            if (!jsonContent.contains("[") || !jsonContent.contains("]")) {
+                startIndex = content.indexOf('[');
+                int endIndex = content.lastIndexOf(']');
+                if (startIndex != -1 && endIndex != -1 && endIndex > startIndex) {
+                    jsonContent = content.substring(startIndex, endIndex + 1);
+                }
+            }
+            
+            // 解析JSON数组
+            JsonNode jsonArray = objectMapper.readTree(jsonContent);
+            if (jsonArray.isArray()) {
+                for (JsonNode items : jsonArray) {
+                    GarbageRecognitionVO.RecognitionResult resultItem = new GarbageRecognitionVO.RecognitionResult();
+                    resultItem.setName(items.has("name") ? items.get("name").asText() : "未知");
+                    resultItem.setCategory(items.has("category") ? items.get("category").asText() : "其他垃圾");
+                    resultItem.setConfidence(items.has("confidence") ? items.get("confidence").asDouble() : 0.0);
+                    resultItem.setSuggestion(items.has("suggestion") ? items.get("suggestion").asText() : "无建议");
+                    resultItem.setCarbonReductionCoefficient(items.has("carbonReductionCoefficient") ? items.get("carbonReductionCoefficient").asDouble() : null);
+                    resultItem.setUnit(items.has("unit") ? items.get("unit").asText() : null);
+                    
+                    // 标准化垃圾名称
+                    normalizeGarbageName(resultItem);
+                    
+                    results.add(resultItem);
+                }
+            }
+        } catch (JsonProcessingException e) {
+            log.warn("解析替代格式失败: {}", e.getMessage());
+            throw e;
+        }
+        
+        return results;
+    }
+    
+    /**
+     * 从API响应中提取JSON内容
+     *
+     * @param content API响应内容
+     * @return 提取的JSON字符串
+     */
+    private String extractJsonContent(String content) {
+        try {
+            // 查找 ```json 和 ``` 之间的内容
+            int startIndex = content.indexOf("```json");
+            if (startIndex != -1) {
+                startIndex += 7; // 跳过 ```json
+                int endIndex = content.indexOf("```", startIndex);
+                if (endIndex != -1) {
+                    return content.substring(startIndex, endIndex).trim();
+                }
+            }
+            
+            // 查找第一个[和最后一个]之间的内容
+            startIndex = content.indexOf('[');
+            int endIndex = content.lastIndexOf(']');
+            
+            if (startIndex != -1 && endIndex != -1 && endIndex > startIndex) {
+                return content.substring(startIndex, endIndex + 1);
+            }
+            
+            // 如果没找到数组，尝试查找第一个{和最后一个}之间的内容
+            startIndex = content.indexOf('{');
+            endIndex = content.lastIndexOf('}');
+            
+            if (startIndex != -1 && endIndex != -1 && endIndex > startIndex) {
+                return content.substring(startIndex, endIndex + 1);
+            }
+            
+            return content;
+        } catch (Exception e) {
+            log.warn("提取JSON内容时发生异常: {}", e.getMessage());
+            return content;
         }
     }
 }

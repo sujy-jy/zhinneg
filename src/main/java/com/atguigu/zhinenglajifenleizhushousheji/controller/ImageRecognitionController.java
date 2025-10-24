@@ -33,7 +33,7 @@ public class ImageRecognitionController {
                                                @RequestParam(value = "userId", defaultValue = "anonymous") String userId) {
         log.info("收到图像识别请求，用户ID: {}", userId);
         try {
-            GarbageRecognitionVO result = (GarbageRecognitionVO) garbageRecognitionService.recognizeImage(imageBase64, userId);
+            GarbageRecognitionVO result = garbageRecognitionService.recognizeGarbage(imageBase64, userId);
             log.info("图像识别请求处理完成，结果: {}", result.getSuccess() ? "成功" : "失败");
             if (result.getSuccess()) {
                 log.info("识别到 {} 个垃圾物品", result.getResults() != null ? result.getResults().size() : 0);
@@ -76,8 +76,7 @@ public class ImageRecognitionController {
     /**
      * 上传图片进行垃圾分类识别（支持JSON格式请求体）
      *
-     * @param imageBase64 Base64编码的图片数据
-     * @param userId      用户ID
+     * @param request 图像识别请求
      * @return 识别结果
      */
     @PostMapping(path = "/recognize", consumes = "application/json")
@@ -90,8 +89,7 @@ public class ImageRecognitionController {
                 throw new IllegalArgumentException("缺少必需的参数: imageBase64");
             }
             
-            GarbageRecognitionVO result = (GarbageRecognitionVO) garbageRecognitionService.recognizeImage(imageBase64, userId);
-            return result;
+            return garbageRecognitionService.recognizeGarbage(imageBase64, userId);
         } catch (Exception e) {
             log.error("图像识别失败", e);
             GarbageRecognitionVO errorResult = new GarbageRecognitionVO();

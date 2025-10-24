@@ -50,6 +50,16 @@
           </el-col>
           
           <el-col :span="8">
+            <el-card class="feature-card carbon-footprint" @click="goToCarbonFootprint">
+              <div class="card-content">
+                <el-icon :size="50"><Coin /></el-icon>
+                <h3>碳足迹</h3>
+                <p>查看碳减排统计</p>
+              </div>
+            </el-card>
+          </el-col>
+          
+          <el-col :span="8">
             <el-card class="feature-card science" @click="goToScience">
               <div class="card-content">
                 <el-icon :size="50"><Reading /></el-icon>
@@ -58,8 +68,10 @@
               </div>
             </el-card>
           </el-col>
-          
-          <el-col :span="8">
+        </el-row>
+        
+        <el-row :gutter="20" style="margin-top: 20px;">
+          <el-col :span="24">
             <el-card class="feature-card settings" @click="goToSettings">
               <div class="card-content">
                 <el-icon :size="50"><Setting /></el-icon>
@@ -71,11 +83,22 @@
         </el-row>
       </el-main>
     </el-container>
+    
+    <!-- 今日碳减排悬浮卡片 -->
+    <div class="carbon-floating-card" @click="goToCarbonFootprint">
+      <div class="card-content">
+        <el-icon :size="20"><Coin /></el-icon>
+        <span class="text">今日碳减排: {{ formatNumber(todayCarbonReduction) }} kg</span>
+      </div>
+    </div>
   </div>
 </template>
 
 <script>
-import { Picture, Search, Document, Reading, Setting, MagicStick } from '@element-plus/icons-vue'
+import { ref, onMounted } from 'vue'
+import { Picture, Search, Document, Reading, Setting, MagicStick, Coin } from '@element-plus/icons-vue'
+import { carbonAPI } from '@/api/garbage'
+import { useRouter } from 'vue-router'
 
 export default {
   name: 'Home',
@@ -85,26 +108,68 @@ export default {
     Document,
     Reading,
     Setting,
-    MagicStick
+    MagicStick,
+    Coin
   },
-  methods: {
-    goToImageRecognition() {
-      this.$router.push('/image')
-    },
-    goToTextSearch() {
-      this.$router.push('/search')
-    },
-    goToGarbageThrow() {
-      this.$router.push('/throw')
-    },
-    goToRecords() {
-      this.$router.push('/records')
-    },
-    goToScience() {
-      this.$router.push('/science')
-    },
-    goToSettings() {
-      this.$router.push('/settings')
+  setup() {
+    const router = useRouter()
+    const todayCarbonReduction = ref(0)
+    
+    const loadCarbonData = async () => {
+      try {
+        const response = await carbonAPI.getCarbonFootprint()
+        todayCarbonReduction.value = response.data.todayCarbonReduction || 0
+      } catch (error) {
+        console.error('加载碳足迹数据失败:', error)
+      }
+    }
+    
+    const goToImageRecognition = () => {
+      router.push('/image')
+    }
+    
+    const goToTextSearch = () => {
+      router.push('/search')
+    }
+    
+    const goToGarbageThrow = () => {
+      router.push('/throw')
+    }
+    
+    const goToRecords = () => {
+      router.push('/records')
+    }
+    
+    const goToCarbonFootprint = () => {
+      router.push('/carbon')
+    }
+    
+    const goToScience = () => {
+      router.push('/science')
+    }
+    
+    const goToSettings = () => {
+      router.push('/settings')
+    }
+    
+    const formatNumber = (num) => {
+      return num ? num.toFixed(2) : '0.00'
+    }
+    
+    onMounted(() => {
+      loadCarbonData()
+    })
+    
+    return {
+      todayCarbonReduction,
+      goToImageRecognition,
+      goToTextSearch,
+      goToGarbageThrow,
+      goToRecords,
+      goToCarbonFootprint,
+      goToScience,
+      goToSettings,
+      formatNumber
     }
   }
 }
@@ -115,6 +180,7 @@ export default {
   padding: 20px;
   background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
   min-height: 100vh;
+  position: relative;
 }
 
 .el-header {
@@ -134,7 +200,7 @@ export default {
 .feature-card {
   cursor: pointer;
   transition: all 0.3s ease;
-  height: 200px;
+  height: 180px;
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
@@ -167,6 +233,11 @@ export default {
 
 .feature-card.records {
   background: linear-gradient(135deg, #909399 0%, #c0c4cc 100%);
+  color: white;
+}
+
+.feature-card.carbon-footprint {
+  background: linear-gradient(135deg, #52c41a 0%, #73d13d 100%);
   color: white;
 }
 
@@ -205,5 +276,35 @@ export default {
 
 .feature-card:hover .card-content .el-icon {
   transform: scale(1.2);
+}
+
+.carbon-floating-card {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: linear-gradient(135deg, #52c41a 0%, #73d13d 100%);
+  color: white;
+  border-radius: 20px;
+  padding: 10px 15px;
+  cursor: pointer;
+  box-shadow: 0 2px 12px 0 rgba(82, 196, 26, 0.3);
+  z-index: 1000;
+  transition: all 0.3s ease;
+}
+
+.carbon-floating-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px 0 rgba(82, 196, 26, 0.4);
+}
+
+.carbon-floating-card .card-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.carbon-floating-card .text {
+  font-size: 14px;
+  font-weight: 500;
 }
 </style>

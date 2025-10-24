@@ -2,170 +2,110 @@
   <div class="records">
     <el-page-header @back="goBack" content="分类记录" />
     
-    <el-card class="records-card">
-      <div class="records-header">
-        <h3>
-          <el-icon color="#909399"><Document /></el-icon>
-          历史记录
-        </h3>
-        <div class="header-actions">
-          <el-button 
-            type="danger" 
-            :icon="Delete" 
-            @click="clearAllRecords"
-            :disabled="records.length === 0"
-          >
-            清空记录
-          </el-button>
+    <el-card class="main-card">
+      <template #header>
+        <div class="card-header">
+          <div class="header-left">
+            <el-button @click="loadRecords" :icon="Refresh">刷新</el-button>
+          </div>
+          <div class="header-right">
+            <el-button type="primary" @click="goToCarbonFootprint">碳足迹统计</el-button>
+          </div>
         </div>
-      </div>
+      </template>
       
-      <div class="records-content" v-if="records.length > 0">
-        <el-timeline>
-          <el-timeline-item
-            v-for="record in records"
-            :key="record.id"
-            :timestamp="formatDate(record.createdAt)"
-            placement="top"
-          >
-            <el-card class="record-item-card">
-              <div class="record-header">
-                <div class="record-title">
-                  <el-tag :type="getQueryTypeTag(record.queryType)">
-                    {{ getQueryTypeName(record.queryType) }}
-                  </el-tag>
-                  <h4>{{ record.garbageName || '未知垃圾' }}</h4>
-                </div>
-                <el-button 
-                  :icon="Delete" 
-                  type="danger" 
-                  circle 
-                  size="small" 
-                  @click="deleteRecord(record.id)"
-                />
-              </div>
-              <div class="record-details">
-                <div class="category-info">
-                  <span class="label">分类：</span>
-                  <el-tag :type="getCategoryType(record.category)">
-                    {{ record.category || '未知分类' }}
-                  </el-tag>
-                </div>
-                <div class="suggestion-info" v-if="record.suggestion">
-                  <span class="label">建议：</span>
-                  <span>{{ record.suggestion }}</span>
-                </div>
-              </div>
-            </el-card>
-          </el-timeline-item>
-        </el-timeline>
-        
-        <div class="pagination-container">
-          <el-pagination
-            v-model:current-page="currentPage"
-            v-model:page-size="pageSize"
-            :page-sizes="[5, 10, 20, 50]"
-            :total="totalRecords"
-            layout="total, sizes, prev, pager, next, jumper"
-            @size-change="handleSizeChange"
-            @current-change="handleCurrentChange"
-          />
-        </div>
-      </div>
+      <el-table :data="records" style="width: 100%" v-loading="loading">
+        <el-table-column prop="garbageName" label="垃圾名称" />
+        <el-table-column prop="category" label="分类">
+          <template #default="scope">
+            <el-tag :type="getCategoryType(scope.row.category)">
+              {{ scope.row.category }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="method" label="识别方式" />
+        <el-table-column prop="createTime" label="识别时间">
+          <template #default="scope">
+            {{ formatTime(scope.row.createTime) }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="carbonReduction" label="碳减排(kg CO₂)">
+          <template #default="scope">
+            {{ formatNumber(scope.row.carbonReduction) }}
+          </template>
+        </el-table-column>
+        <el-table-column label="操作">
+          <template #default="scope">
+            <el-button @click="deleteRecord(scope.row.id)" type="danger" size="small">删除</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
       
-      <div class="empty-records" v-else>
-        <el-empty description="暂无分类记录">
-          <el-button type="primary" @click="goToHome">开始分类</el-button>
-        </el-empty>
+      <div class="pagination-container">
+        <el-pagination
+          v-model:current-page="currentPage"
+          v-model:page-size="pageSize"
+          :page-sizes="[10, 20, 50]"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
       </div>
     </el-card>
   </div>
 </template>
 
 <script>
-import { Document, Delete } from '@element-plus/icons-vue'
+import { ref, onMounted } from 'vue'
 import { recordAPI } from '@/api/garbage'
+import { Refresh } from '@element-plus/icons-vue'
+import { useRouter } from 'vue-router'
 
 export default {
   name: 'Records',
-  components: {
-    Document,
-    Delete
-  },
-  data() {
-    return {
-      records: [],
-      currentPage: 1,
-      pageSize: 10,
-      totalRecords: 0
-    }
-  },
-  mounted() {
-    this.loadRecords()
-  },
-  methods: {
-    goBack() {
-      this.$router.go(-1)
-    },
+  setup() {
+    const records = ref([])
+    const loading = ref(false)
+    const currentPage = ref(1)
+    const pageSize = ref(10)
+    const total = ref(0)
     
-    goToHome() {
-      this.$router.push('/')
-    },
+    const router = useRouter()
     
-    async loadRecords() {
+    const loadRecords = async () => {
       try {
-        const response = await recordAPI.getRecords('anonymous', this.currentPage - 1, this.pageSize)
-        this.records = response.data.content || response.data
-        this.totalRecords = response.data.totalElements || this.records.length
+        loading.value = true
+        const response = await recordAPI.getRecords('anonymous', currentPage.value - 1, pageSize.value)
+        records.value = response.data.content
+        total.value = response.data.totalElements
       } catch (error) {
         console.error('加载记录失败:', error)
-        this.$message.error('加载记录失败: ' + error.message)
+      } finally {
+        loading.value = false
       }
-    },
+    }
     
-    async deleteRecord(recordId) {
+    const deleteRecord = async (id) => {
       try {
-        await recordAPI.deleteRecord(recordId)
-        this.$message.success('删除成功')
-        this.loadRecords() // 重新加载记录
+        await recordAPI.deleteRecord(id)
+        loadRecords()
       } catch (error) {
-        this.$message.error('删除失败: ' + error.message)
+        console.error('删除记录失败:', error)
       }
-    },
+    }
     
-    async clearAllRecords() {
-      try {
-        // 这里应该调用清空所有记录的API
-        this.$message.info('清空记录功能正在开发中')
-      } catch (error) {
-        this.$message.error('清空失败: ' + error.message)
-      }
-    },
+    const handleSizeChange = (val) => {
+      pageSize.value = val
+      loadRecords()
+    }
     
-    formatDate(dateString) {
-      const date = new Date(dateString)
-      return date.toLocaleString('zh-CN')
-    },
+    const handleCurrentChange = (val) => {
+      currentPage.value = val
+      loadRecords()
+    }
     
-    getQueryTypeName(queryType) {
-      const typeMap = {
-        1: '图像识别',
-        2: '语音识别',
-        3: '文字查询'
-      }
-      return typeMap[queryType] || '未知方式'
-    },
-    
-    getQueryTypeTag(queryType) {
-      const typeMap = {
-        1: 'success',
-        2: 'warning',
-        3: 'primary'
-      }
-      return typeMap[queryType] || 'info'
-    },
-    
-    getCategoryType(category) {
+    const getCategoryType = (category) => {
       const typeMap = {
         '可回收垃圾': 'success',
         '有害垃圾': 'danger',
@@ -173,16 +113,45 @@ export default {
         '其他垃圾': 'info'
       }
       return typeMap[category] || 'info'
-    },
+    }
     
-    handleSizeChange(newSize) {
-      this.pageSize = newSize
-      this.loadRecords()
-    },
+    const formatTime = (time) => {
+      if (!time) return ''
+      return new Date(time).toLocaleString('zh-CN')
+    }
     
-    handleCurrentChange(newPage) {
-      this.currentPage = newPage
-      this.loadRecords()
+    const formatNumber = (num) => {
+      return num ? num.toFixed(2) : '0.00'
+    }
+    
+    const goBack = () => {
+      router.go(-1)
+    }
+    
+    const goToCarbonFootprint = () => {
+      router.push('/carbon')
+    }
+    
+    onMounted(() => {
+      loadRecords()
+    })
+    
+    return {
+      records,
+      loading,
+      currentPage,
+      pageSize,
+      total,
+      Refresh,
+      loadRecords,
+      deleteRecord,
+      handleSizeChange,
+      handleCurrentChange,
+      getCategoryType,
+      formatTime,
+      formatNumber,
+      goBack,
+      goToCarbonFootprint
     }
   }
 }
@@ -195,77 +164,21 @@ export default {
   min-height: 100vh;
 }
 
-.records-card {
+.main-card {
   margin-top: 20px;
   border-radius: 12px;
   box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
 }
 
-.records-header {
+.card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
-}
-
-.records-header h3 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #303133;
-}
-
-.record-item-card {
-  margin-bottom: 10px;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-}
-
-.record-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-}
-
-.record-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.record-title h4 {
-  margin: 0;
-  color: #303133;
-}
-
-.record-details {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.category-info, .suggestion-info {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
-
-.label {
-  font-weight: bold;
-  color: #606266;
-  white-space: nowrap;
 }
 
 .pagination-container {
+  margin-top: 20px;
   display: flex;
   justify-content: center;
-  margin-top: 20px;
-  padding: 20px 0;
-}
-
-.empty-records {
-  text-align: center;
-  padding: 40px 0;
 }
 </style>

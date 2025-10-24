@@ -1,13 +1,16 @@
 package com.atguigu.zhinenglajifenleizhushousheji.service;
 
 import com.atguigu.zhinenglajifenleizhushousheji.entity.GarbageInfo;
+import com.atguigu.zhinenglajifenleizhushousheji.entity.GarbageRecord;
 import com.atguigu.zhinenglajifenleizhushousheji.repository.GarbageInfoRepository;
+import com.atguigu.zhinenglajifenleizhushousheji.repository.GarbageRecordRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -17,6 +20,12 @@ public class TextSearchService {
     
     @Autowired
     private GarbageInfoRepository garbageInfoRepository;
+    
+    @Autowired
+    private GarbageRecordRepository garbageRecordRepository;
+    
+    @Autowired
+    private GarbageInfoService garbageInfoService;
     
     @Autowired
     private RedisTemplate<String, Object> redisTemplate;
@@ -88,6 +97,69 @@ public class TextSearchService {
             return garbageInfoRepository.findByCategory(category);
         } else {
             return garbageInfoRepository.findByCategoryAndNameContainingIgnoreCase(category, keyword);
+        }
+    }
+    
+    /**
+     * 保存搜索记录，用于碳足迹计算
+     *
+     * @param userId 用户ID
+     * @param garbageInfo 垃圾信息
+     * @param keyword 搜索关键词
+     */
+    public void saveSearchRecord(String userId, GarbageInfo garbageInfo, String keyword) {
+        try {
+            GarbageRecord record = new GarbageRecord();
+            record.setUserId(userId);
+            record.setGarbageName(garbageInfo.getName());
+            record.setCategory(garbageInfo.getCategory());
+            record.setMethod("text");
+            record.setCreateTime(LocalDateTime.now());
+            
+            // 如果有碳减排系数信息，计算碳减排量（默认按1个单位计算）
+            if (garbageInfo.getCarbonReductionCoefficient() != null) {
+                double carbonReduction = garbageInfo.getCarbonReductionCoefficient();
+                record.setCarbonReduction(carbonReduction);
+                // 默认单位数量为1
+                record.setWeight("个".equals(garbageInfo.getUnit()) ? 1.0 : 
+                               "kg".equals(garbageInfo.getUnit()) ? 1.0 : 1.0);
+            }
+            
+            garbageRecordRepository.save(record);
+            log.info("保存文本搜索记录成功: 用户{}搜索{}，分类为{}", userId, garbageInfo.getName(), garbageInfo.getCategory());
+        } catch (Exception e) {
+            log.error("保存文本搜索记录异常", e);
+        }
+    }
+    
+    /**
+     * 保存搜索记录，用于碳足迹计算（针对数据库中不存在的垃圾）
+     *
+     * @param userId 用户ID
+     * @param garbageName 垃圾名称
+     * @param keyword 搜索关键词
+     */
+    public void saveSearchRecordForUnknownGarbage(String userId, String garbageName, String keyword) {
+        try {
+            GarbageRecord record = new GarbageRecord();
+            record.setUserId(userId);
+            record.setGarbageName(garbageName);
+            record.setCategory("未知");
+            record.setMethod("text");
+            record.setCreateTime(LocalDateTime.now());
+            
+            // 尝试估算碳减排系数
+            Double estimatedCoefficient = garbageInfoService.estimateCarbonReductionCoefficient(garbageName);
+            if (estimatedCoefficient != null) {
+                record.setCarbonReduction(estimatedCoefficient);
+                record.setWeight(1.0); // 默认单位数量为1
+                log.info("为垃圾 {} 估算碳减排系数: {}", garbageName, estimatedCoefficient);
+            }
+            
+            garbageRecordRepository.save(record);
+            log.info("保存未知垃圾的文本搜索记录成功: 用户{}搜索{}", userId, garbageName);
+        } catch (Exception e) {
+            log.error("保存未知垃圾的文本搜索记录异常", e);
         }
     }
 }

@@ -44,4 +44,12 @@ public interface GarbageRecordRepository extends JpaRepository<GarbageRecord, Lo
      * @return 记录列表
      */
     List<GarbageRecord> findByUserIdAndGarbageNameContainingIgnoreCase(String userId, String name);
+    
+    /**
+     * 根据分类查询记录
+     *
+     * @param category 分类
+     * @return 记录列表
+     */
+    List<GarbageRecord> findByCategoryOrderByCreateTimeDesc(String category);
 }

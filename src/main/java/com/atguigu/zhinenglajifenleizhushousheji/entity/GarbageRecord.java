@@ -1,57 +1,126 @@
 package com.atguigu.zhinenglajifenleizhushousheji.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
 import java.time.LocalDateTime;
 
-@Data
 @Entity
 @Table(name = "garbage_record")
 public class GarbageRecord {
-    
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
-    /**
-     * 用户ID
-     */
     @Column(name = "user_id")
     private String userId;
     
-    /**
-     * 垃圾名称
-     */
     @Column(name = "garbage_name")
     private String garbageName;
     
-    /**
-     * 垃圾分类
-     */
     @Column(name = "category")
     private String category;
     
-    /**
-     * 识别方式 (image/speech/text)
-     */
-    @Column(name = "recognition_type")
-    private String recognitionType;
+    @Column(name = "method")
+    private String method; // 识别方式：image, text, voice, throw
     
-    /**
-     * 置信度
-     */
-    @Column(name = "confidence")
-    private Double confidence;
-    
-    /**
-     * 创建时间
-     */
     @Column(name = "create_time")
     private LocalDateTime createTime;
     
-    /**
-     * 备注
-     */
-    @Column(name = "remark")
-    private String remark;
+    @Column(name = "weight")
+    private Double weight; // 垃圾重量(kg)
+    
+    @Column(name = "carbon_reduction")
+    private Double carbonReduction; // 碳减排量(kg CO2)
+    
+    // Constructors
+    public GarbageRecord() {}
+    
+    public GarbageRecord(String userId, String garbageName, String category, 
+                        String method, LocalDateTime createTime, Double weight, Double carbonReduction) {
+        this.userId = userId;
+        this.garbageName = garbageName;
+        this.category = category;
+        this.method = method;
+        this.createTime = createTime;
+        this.weight = weight;
+        this.carbonReduction = carbonReduction;
+    }
+    
+    // Getters and Setters
+    public Long getId() {
+        return id;
+    }
+    
+    public void setId(Long id) {
+        this.id = id;
+    }
+    
+    public String getUserId() {
+        return userId;
+    }
+    
+    public void setUserId(String userId) {
+        this.userId = userId;
+    }
+    
+    public String getGarbageName() {
+        return garbageName;
+    }
+    
+    public void setGarbageName(String garbageName) {
+        this.garbageName = garbageName;
+    }
+    
+    public String getCategory() {
+        return category;
+    }
+    
+    public void setCategory(String category) {
+        this.category = category;
+    }
+    
+    public String getMethod() {
+        return method;
+    }
+    
+    public void setMethod(String method) {
+        this.method = method;
+    }
+    
+    public LocalDateTime getCreateTime() {
+        return createTime;
+    }
+    
+    public void setCreateTime(LocalDateTime createTime) {
+        this.createTime = createTime;
+    }
+    
+    public Double getWeight() {
+        return weight;
+    }
+    
+    public void setWeight(Double weight) {
+        this.weight = weight;
+    }
+    
+    public Double getCarbonReduction() {
+        return carbonReduction;
+    }
+    
+    public void setCarbonReduction(Double carbonReduction) {
+        this.carbonReduction = carbonReduction;
+    }
+    
+    @Override
+    public String toString() {
+        return "GarbageRecord{" +
+                "id=" + id +
+                ", userId='" + userId + '\'' +
+                ", garbageName='" + garbageName + '\'' +
+                ", category='" + category + '\'' +
+                ", method='" + method + '\'' +
+                ", createTime=" + createTime +
+                ", weight=" + weight +
+                ", carbonReduction=" + carbonReduction +
+                '}';
+    }
 }

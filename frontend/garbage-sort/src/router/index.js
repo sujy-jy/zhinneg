@@ -30,6 +30,11 @@ const routes = [
     component: () => import('@/views/Records.vue')
   },
   {
+    path: '/carbon',
+    name: 'CarbonFootprint',
+    component: () => import('@/views/CarbonFootprint.vue')
+  },
+  {
     path: '/science',
     name: 'Science',
     component: () => import('@/views/Science.vue')

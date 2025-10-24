@@ -3,13 +3,12 @@ package com.atguigu.zhinenglajifenleizhushousheji.controller;
 import com.atguigu.zhinenglajifenleizhushousheji.entity.GarbageRecord;
 import com.atguigu.zhinenglajifenleizhushousheji.service.RecordService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/records")
-@CrossOrigin // 移除origins参数，使用全局CORS配置
+@CrossOrigin
 public class RecordController {
 
     @Autowired
@@ -22,8 +21,11 @@ public class RecordController {
      * @return 识别记录列表
      */
     @GetMapping("/user/{userId}")
-    public List<GarbageRecord> getRecordsByUserId(@PathVariable String userId) {
-        return recordService.findAllRecordsByUserId(userId);
+    public Page<GarbageRecord> getRecordsByUserId(
+            @PathVariable String userId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return recordService.findRecordsByUserId(userId, page, size);
     }
 
     /**

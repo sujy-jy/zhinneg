@@ -1,46 +1,199 @@
 package com.atguigu.zhinenglajifenleizhushousheji.vo;
 
-import lombok.Data;
-
 import java.util.List;
 
-@Data
 public class GarbageRecognitionVO {
-    /**
-     * 识别结果列表
-     */
-    private List<RecognitionResult> results;
-    
-    /**
-     * 是否识别成功
-     */
     private Boolean success;
+    private String errorMsg;
+    private String garbageName;
+    private String category;
+    private String description;
+    private String processingMethod;
+    private Double confidence;
+    private Double carbonReductionCoefficient; // 碳减排系数
+    private String unit; // 单位
+    private List<RecognitionResult> results; // 识别结果列表
+    
+    // Constructors
+    public GarbageRecognitionVO() {}
+    
+    // Getters and Setters
+    public Boolean getSuccess() {
+        return success;
+    }
+    
+    public void setSuccess(Boolean success) {
+        this.success = success;
+    }
+    
+    public String getErrorMsg() {
+        return errorMsg;
+    }
+    
+    public void setErrorMsg(String errorMsg) {
+        this.errorMsg = errorMsg;
+    }
+    
+    public String getGarbageName() {
+        return garbageName;
+    }
+    
+    public void setGarbageName(String garbageName) {
+        this.garbageName = garbageName;
+    }
+    
+    public String getCategory() {
+        return category;
+    }
+    
+    public void setCategory(String category) {
+        this.category = category;
+    }
+    
+    public String getDescription() {
+        return description;
+    }
+    
+    public void setDescription(String description) {
+        this.description = description;
+    }
+    
+    public String getProcessingMethod() {
+        return processingMethod;
+    }
+    
+    public void setProcessingMethod(String processingMethod) {
+        this.processingMethod = processingMethod;
+    }
+    
+    public Double getConfidence() {
+        return confidence;
+    }
+    
+    public void setConfidence(Double confidence) {
+        this.confidence = confidence;
+    }
+    
+    public Double getCarbonReductionCoefficient() {
+        return carbonReductionCoefficient;
+    }
+    
+    public void setCarbonReductionCoefficient(Double carbonReductionCoefficient) {
+        this.carbonReductionCoefficient = carbonReductionCoefficient;
+    }
+    
+    public String getUnit() {
+        return unit;
+    }
+    
+    public void setUnit(String unit) {
+        this.unit = unit;
+    }
+    
+    public List<RecognitionResult> getResults() {
+        return results;
+    }
+    
+    public void setResults(List<RecognitionResult> results) {
+        this.results = results;
+    }
+    
+    @Override
+    public String toString() {
+        return "GarbageRecognitionVO{" +
+                "success=" + success +
+                ", errorMsg='" + errorMsg + '\'' +
+                ", garbageName='" + garbageName + '\'' +
+                ", category='" + category + '\'' +
+                ", description='" + description + '\'' +
+                ", processingMethod='" + processingMethod + '\'' +
+                ", confidence=" + confidence +
+                ", carbonReductionCoefficient=" + carbonReductionCoefficient +
+                ", unit='" + unit + '\'' +
+                ", results=" + results +
+                '}';
+    }
     
     /**
-     * 错误信息
+     * 识别结果内部类
      */
-    private String errorMsg;
-    
-    @Data
     public static class RecognitionResult {
-        /**
-         * 垃圾类别
-         */
-        private String category;
+        private String name;         // 物品名称
+        private String category;     // 分类
+        private Double confidence;   // 置信度
+        private String suggestion;   // 处理建议
+        private Double carbonReductionCoefficient; // 碳减排系数
+        private String unit; // 单位
         
-        /**
-         * 置信度
-         */
-        private Double confidence;
+        // Constructors
+        public RecognitionResult() {}
         
-        /**
-         * 垃圾名称
-         */
-        private String name;
+        public RecognitionResult(String name, String category, Double confidence, String suggestion) {
+            this.name = name;
+            this.category = category;
+            this.confidence = confidence;
+            this.suggestion = suggestion;
+        }
         
-        /**
-         * 处理建议
-         */
-        private String suggestion;
+        // Getters and Setters
+        public String getName() {
+            return name;
+        }
+        
+        public void setName(String name) {
+            this.name = name;
+        }
+        
+        public String getCategory() {
+            return category;
+        }
+        
+        public void setCategory(String category) {
+            this.category = category;
+        }
+        
+        public Double getConfidence() {
+            return confidence;
+        }
+        
+        public void setConfidence(Double confidence) {
+            this.confidence = confidence;
+        }
+        
+        public String getSuggestion() {
+            return suggestion;
+        }
+        
+        public void setSuggestion(String suggestion) {
+            this.suggestion = suggestion;
+        }
+        
+        public Double getCarbonReductionCoefficient() {
+            return carbonReductionCoefficient;
+        }
+        
+        public void setCarbonReductionCoefficient(Double carbonReductionCoefficient) {
+            this.carbonReductionCoefficient = carbonReductionCoefficient;
+        }
+        
+        public String getUnit() {
+            return unit;
+        }
+        
+        public void setUnit(String unit) {
+            this.unit = unit;
+        }
+        
+        @Override
+        public String toString() {
+            return "RecognitionResult{" +
+                    "name='" + name + '\'' +
+                    ", category='" + category + '\'' +
+                    ", confidence=" + confidence +
+                    ", suggestion='" + suggestion + '\'' +
+                    ", carbonReductionCoefficient=" + carbonReductionCoefficient +
+                    ", unit='" + unit + '\'' +
+                    '}';
+        }
     }
 }

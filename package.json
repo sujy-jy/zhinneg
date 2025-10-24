@@ -1,7 +1,9 @@
 {
   "dependencies": {
+    "@types/echarts": "^4.9.22",
     "aframe": "^1.7.1",
     "ar.js": "^2.2.2",
+    "echarts": "^6.0.0",
     "vue-router": "^4.6.3"
   }
 }

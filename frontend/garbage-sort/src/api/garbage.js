@@ -38,7 +38,6 @@ export const searchAPI = {
   getPopular() {
     return request.get('/search/popular')
   },
-  
   // 按分类搜索
   searchByCategory(category, keyword) {
     return request.get('/search/category', { params: { category, keyword } })
@@ -49,17 +48,17 @@ export const searchAPI = {
 export const recordAPI = {
   // 保存记录
   saveRecord(record) {
-    return request.post('/record/save', record)
+    return request.post('/records/save', record)
   },
   
   // 获取记录列表
   getRecords(userId, page = 0, size = 10) {
-    return request.get('/record/list', { params: { userId, page, size } })
+    return request.get(`/records/user/${userId}`, { params: { page, size } })
   },
   
   // 删除记录
   deleteRecord(id) {
-    return request.delete(`/record/delete/${id}`)
+    return request.delete(`/records/${id}`)
   }
 }
 
@@ -96,6 +95,55 @@ export const throwAPI = {
   // 获取所有垃圾信息
   getAllGarbageItems() {
     return request.get('/throw/garbage-list')
+  }
+}
+
+// 碳足迹相关API
+export const carbonAPI = {
+  // 获取碳足迹数据
+  getCarbonFootprint(userId = 'anonymous') {
+    return request.get('/carbon/footprint', { params: { userId } })
+  },
+  
+  // 手动添加碳减排记录
+  addCarbonRecord(userId = 'anonymous', garbageName, weight) {
+    return request.post('/carbon/add', null, { params: { userId, garbageName, weight } })
+  }
+}
+
+// 垃圾盲盒相关API
+export const blindBoxAPI = {
+  // 开始游戏
+  startGame(userId = 'anonymous', difficulty = 1) {
+    return request.get('/blindbox/start', { params: { userId, difficulty } })
+  },
+  
+  // 回答问题
+  answerQuestion(userId = 'anonymous', questionId, answer) {
+    return request.post('/blindbox/answer', null, { params: { userId, questionId, answer } })
+  },
+  
+  // 获取用户徽章
+  getUserBadges(userId = 'anonymous') {
+    return request.get('/blindbox/badges', { params: { userId } })
+  },
+  
+  // 获取错题本
+  getWrongAnswers(userId = 'anonymous') {
+    return request.get('/blindbox/wrong-answers', { params: { userId } })
+  }
+}
+
+// 垃圾信息相关API
+export const garbageAPI = {
+  // 获取最常见的未知垃圾统计
+  getUnknownGarbageStatistics(limit = 10) {
+    return request.get('/garbage-info/unknown-statistics', { params: { limit } })
+  },
+  
+  // 估算垃圾的碳减排系数
+  estimateCarbonReduction(garbageName) {
+    return request.get('/garbage-info/estimate-carbon', { params: { garbageName } })
   }
 }
 
