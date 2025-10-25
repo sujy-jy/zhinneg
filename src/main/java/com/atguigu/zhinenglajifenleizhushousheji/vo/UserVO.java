@@ -1,0 +1,71 @@
+package com.atguigu.zhinenglajifenleizhushousheji.vo;
+
+public class UserVO {
+    private Boolean success;
+    private String errorMsg;
+    private Long userId;
+    private String username;
+    private String password;
+    private Long familyId;
+    private String familyName;
+    
+    // Constructors
+    public UserVO() {}
+    
+    // Getters and Setters
+    public Boolean getSuccess() {
+        return success;
+    }
+    
+    public void setSuccess(Boolean success) {
+        this.success = success;
+    }
+    
+    public String getErrorMsg() {
+        return errorMsg;
+    }
+    
+    public void setErrorMsg(String errorMsg) {
+        this.errorMsg = errorMsg;
+    }
+    
+    public Long getUserId() {
+        return userId;
+    }
+    
+    public void setUserId(Long userId) {
+        this.userId = userId;
+    }
+    
+    public String getUsername() {
+        return username;
+    }
+    
+    public void setUsername(String username) {
+        this.username = username;
+    }
+    
+    public String getPassword() {
+        return password;
+    }
+    
+    public void setPassword(String password) {
+        this.password = password;
+    }
+    
+    public Long getFamilyId() {
+        return familyId;
+    }
+    
+    public void setFamilyId(Long familyId) {
+        this.familyId = familyId;
+    }
+    
+    public String getFamilyName() {
+        return familyName;
+    }
+    
+    public void setFamilyName(String familyName) {
+        this.familyName = familyName;
+    }
+}

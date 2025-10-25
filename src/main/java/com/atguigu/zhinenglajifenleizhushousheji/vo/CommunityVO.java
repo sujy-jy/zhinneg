@@ -1,0 +1,75 @@
+package com.atguigu.zhinenglajifenleizhushousheji.vo;
+
+import com.atguigu.zhinenglajifenleizhushousheji.entity.CommunityStats;
+
+import java.util.List;
+
+public class CommunityVO {
+    private Boolean success;
+    private String errorMsg;
+    private String communityName;
+    private String address;
+    private String contactInfo;
+    private List<CommunityStats> communityStats;
+    private CommunityStats currentMonthStats;
+    
+    // Constructors
+    public CommunityVO() {}
+    
+    // Getters and Setters
+    public Boolean getSuccess() {
+        return success;
+    }
+    
+    public void setSuccess(Boolean success) {
+        this.success = success;
+    }
+    
+    public String getErrorMsg() {
+        return errorMsg;
+    }
+    
+    public void setErrorMsg(String errorMsg) {
+        this.errorMsg = errorMsg;
+    }
+    
+    public String getCommunityName() {
+        return communityName;
+    }
+    
+    public void setCommunityName(String communityName) {
+        this.communityName = communityName;
+    }
+    
+    public String getAddress() {
+        return address;
+    }
+    
+    public void setAddress(String address) {
+        this.address = address;
+    }
+    
+    public String getContactInfo() {
+        return contactInfo;
+    }
+    
+    public void setContactInfo(String contactInfo) {
+        this.contactInfo = contactInfo;
+    }
+    
+    public List<CommunityStats> getCommunityStats() {
+        return communityStats;
+    }
+    
+    public void setCommunityStats(List<CommunityStats> communityStats) {
+        this.communityStats = communityStats;
+    }
+    
+    public CommunityStats getCurrentMonthStats() {
+        return currentMonthStats;
+    }
+    
+    public void setCurrentMonthStats(CommunityStats currentMonthStats) {
+        this.currentMonthStats = currentMonthStats;
+    }
+}

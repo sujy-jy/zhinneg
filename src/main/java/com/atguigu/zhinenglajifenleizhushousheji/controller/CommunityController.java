@@ -1,0 +1,56 @@
+package com.atguigu.zhinenglajifenleizhushousheji.controller;
+
+import com.atguigu.zhinenglajifenleizhushousheji.service.CommunityService;
+import com.atguigu.zhinenglajifenleizhushousheji.vo.CommunityVO;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/community")
+@CrossOrigin
+public class CommunityController {
+    
+    private static final Logger log = LoggerFactory.getLogger(CommunityController.class);
+    
+    @Autowired
+    private CommunityService communityService;
+    
+    /**
+     * 获取社区信息和统计数据
+     * 
+     * @param communityName 社区名称
+     * @return 社区信息
+     */
+    @GetMapping("/info")
+    public CommunityVO getCommunityInfo(@RequestParam String communityName) {
+        try {
+            log.info("获取社区 {} 的信息", communityName);
+            return communityService.getCommunityInfo(communityName);
+        } catch (Exception e) {
+            log.error("获取社区信息失败", e);
+            CommunityVO errorResult = new CommunityVO();
+            errorResult.setSuccess(false);
+            errorResult.setErrorMsg("获取社区信息失败: " + e.getMessage());
+            return errorResult;
+        }
+    }
+    
+    /**
+     * 获取社区环保排名
+     * 
+     * @param month 月份
+     * @return 排名列表
+     */
+    @GetMapping("/ranking")
+    public Object getCommunityRanking(@RequestParam String month) {
+        try {
+            log.info("获取 {} 月份的社区环保排名", month);
+            return communityService.generateCommunityRanking(month);
+        } catch (Exception e) {
+            log.error("获取社区排名失败", e);
+            return "获取社区排名失败: " + e.getMessage();
+        }
+    }
+}
