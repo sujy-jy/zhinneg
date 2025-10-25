@@ -62,6 +62,10 @@ public class GarbageRecord {
         this.userId = userId;
     }
     
+    public void setUserId(Long userId) {
+        this.userId = userId != null ? userId.toString() : null;
+    }
+    
     public String getGarbageName() {
         return garbageName;
     }

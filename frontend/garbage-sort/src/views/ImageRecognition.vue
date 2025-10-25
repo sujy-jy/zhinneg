@@ -252,7 +252,9 @@ export default {
           }
           
           try {
-            const response = await imageAPI.recognizeImage(base64)
+            // 获取当前登录用户的ID
+            const userId = localStorage.getItem('userId') || 'anonymous';
+            const response = await imageAPI.recognizeImage(base64, userId)
             this.result = response.data
             if (this.result.success) {
               this.$message.success('识别完成')

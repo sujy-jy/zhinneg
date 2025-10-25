@@ -49,3 +49,20 @@ CREATE TABLE IF NOT EXISTS user_wrong_answer (
     wrong_time DATETIME NOT NULL,         -- 答错时间
     wrong_count INT NOT NULL              -- 答错次数
 );
+
+-- 用户表
+CREATE TABLE IF NOT EXISTS users (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(100) NOT NULL UNIQUE,
+    password VARCHAR(100) NOT NULL,
+    created_at DATETIME NOT NULL,
+    family_id BIGINT                      -- 家庭ID
+);
+
+-- 家庭表
+CREATE TABLE IF NOT EXISTS families (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    family_name VARCHAR(100) NOT NULL,
+    created_at DATETIME NOT NULL,
+    total_carbon_reduction DOUBLE DEFAULT 0.0
+);

@@ -1,39 +1,74 @@
 package com.atguigu.zhinenglajifenleizhushousheji.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
 import java.time.LocalDateTime;
 
-@Data
 @Entity
-@Table(name = "`user`")
+@Table(name = "users")
 public class User {
-    
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
-    /**
-     * 用户名
-     */
-    @Column(name = "username", unique = true)
+    @Column(unique = true, nullable = false)
     private String username;
     
-    /**
-     * 密码
-     */
-    @Column(name = "password")
+    @Column(nullable = false)
     private String password;
     
-    /**
-     * 邮箱
-     */
-    @Column(name = "email")
-    private String email;
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
     
-    /**
-     * 创建时间
-     */
-    @Column(name = "create_time")
-    private LocalDateTime createTime;
+    @Column(name = "family_id")
+    private Long familyId;
+    
+    // Constructors
+    public User() {}
+    
+    public User(String username, String password) {
+        this.username = username;
+        this.password = password;
+        this.createdAt = LocalDateTime.now();
+    }
+    
+    // Getters and Setters
+    public Long getId() {
+        return id;
+    }
+    
+    public void setId(Long id) {
+        this.id = id;
+    }
+    
+    public String getUsername() {
+        return username;
+    }
+    
+    public void setUsername(String username) {
+        this.username = username;
+    }
+    
+    public String getPassword() {
+        return password;
+    }
+    
+    public void setPassword(String password) {
+        this.password = password;
+    }
+    
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+    
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+    
+    public Long getFamilyId() {
+        return familyId;
+    }
+    
+    public void setFamilyId(Long familyId) {
+        this.familyId = familyId;
+    }
 }

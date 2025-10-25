@@ -106,7 +106,9 @@ export default {
       }
       
       try {
-        const response = await searchAPI.searchText(this.searchKeyword)
+        // 获取当前登录用户的ID
+        const userId = localStorage.getItem('userId') || 'anonymous';
+        const response = await searchAPI.searchText(this.searchKeyword, userId)
         this.searchResults = response.data
         this.$message.success('查询完成')
       } catch (error) {

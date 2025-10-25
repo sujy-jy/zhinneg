@@ -2,7 +2,17 @@
   <div class="home">
     <el-container>
       <el-header>
-        <h1 style="margin: 0; padding: 0;">智能垃圾分类助手</h1>
+        <div class="header-content">
+          <h1>智能垃圾分类助手</h1>
+          <div class="user-info" v-if="isLoggedIn">
+            <span>欢迎, {{ username }}!</span>
+            <el-button type="text" @click="handleLogout">退出</el-button>
+          </div>
+          <div class="auth-buttons" v-else>
+            <el-button type="text" @click="goToLogin">登录</el-button>
+            <el-button type="text" @click="goToRegister">注册</el-button>
+          </div>
+        </div>
       </el-header>
       
       <el-main>
@@ -101,14 +111,51 @@ export default {
   setup() {
     const router = useRouter()
     const todayCarbonReduction = ref(0)
+    const isLoggedIn = ref(false)
+    const username = ref('')
     
     const loadCarbonData = async () => {
       try {
-        const response = await carbonAPI.getCarbonFootprint()
+        const userId = localStorage.getItem('userId') || 'anonymous';
+        const response = await carbonAPI.getCarbonFootprint(userId)
         todayCarbonReduction.value = response.data.todayCarbonReduction || 0
       } catch (error) {
         console.error('加载碳足迹数据失败:', error)
       }
+    }
+    
+    const checkLoginStatus = () => {
+      // 检查本地存储中的登录状态
+      const loggedIn = localStorage.getItem('isLoggedIn') === 'true';
+      const storedUsername = localStorage.getItem('username');
+      
+      if (loggedIn && storedUsername) {
+        isLoggedIn.value = true
+        username.value = storedUsername
+      } else {
+        isLoggedIn.value = false
+        username.value = ''
+        // 未登录则跳转到登录页面
+        router.push('/login')
+      }
+    }
+    
+    const handleLogout = () => {
+      // 清除登录状态
+      localStorage.removeItem('isLoggedIn')
+      localStorage.removeItem('username')
+      isLoggedIn.value = false
+      username.value = ''
+      // 跳转到登录页面
+      router.push('/login')
+    }
+    
+    const goToLogin = () => {
+      router.push('/login')
+    }
+    
+    const goToRegister = () => {
+      router.push('/register')
     }
     
     const goToImageRecognition = () => {
@@ -141,10 +188,16 @@ export default {
     
     onMounted(() => {
       loadCarbonData()
+      checkLoginStatus()
     })
     
     return {
       todayCarbonReduction,
+      isLoggedIn,
+      username,
+      goToLogin,
+      goToRegister,
+      handleLogout,
       goToImageRecognition,
       goToSpeechRecognition,
       goToGarbageThrow,
@@ -167,10 +220,31 @@ export default {
 .el-header {
   background-color: #409eff;
   color: white;
-  text-align: center;
-  line-height: 60px;
   border-radius: 8px;
   margin-bottom: 20px;
+  padding: 0;
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
+  height: 60px;
+}
+
+.header-content h1 {
+  margin: 0;
+  padding: 0;
+}
+
+.user-info, .auth-buttons {
+  display: flex;
+  align-items: center;
+}
+
+.user-info span {
+  margin-right: 15px;
 }
 
 .feature-card {

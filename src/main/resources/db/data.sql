@@ -260,3 +260,24 @@ INSERT INTO blind_box_question (question, category, tip, difficulty) VALUES
 ('废金属不锈钢储物盒', '可回收垃圾', '不锈钢储物盒属于可回收垃圾', 1),
 ('废金属铝制储物盒', '可回收垃圾', '铝制储物盒属于可回收垃圾', 1),
 ('废金属铁制储物盒', '可回收垃圾', '铁制储物盒属于可回收垃圾', 1);
+
+-- 插入家庭数据
+INSERT INTO families (family_name, created_at, total_carbon_reduction) VALUES
+('张氏一家', NOW(), 25.6),
+('李氏家庭', NOW(), 18.3),
+('王氏家族', NOW(), 32.7),
+('刘氏小家', NOW(), 12.4),
+('陈氏大家庭', NOW(), 45.2);
+
+-- 插入用户数据
+INSERT INTO users (username, password, created_at, family_id) VALUES
+('zhangsan', '123456', NOW(), 1),
+('lisi', '123456', NOW(), 2),
+('wangwu', '123456', NOW(), 3),
+('liuliu', '123456', NOW(), 4),
+('chenqi', '123456', NOW(), 5),
+('xiaoming', '123456', NOW(), NULL),
+('xiaohong', '123456', NOW(), NULL),
+('xiaogang', '123456', NOW(), NULL),
+('xiaoli', '123456', NOW(), NULL),
+('xiaozhang', '123456', NOW(), NULL);

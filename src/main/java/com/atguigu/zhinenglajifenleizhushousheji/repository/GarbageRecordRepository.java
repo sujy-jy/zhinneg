@@ -4,52 +4,29 @@ import com.atguigu.zhinenglajifenleizhushousheji.entity.GarbageRecord;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Repository
 public interface GarbageRecordRepository extends JpaRepository<GarbageRecord, Long> {
-    
-    /**
-     * 根据用户ID查询垃圾分类记录
-     *
-     * @param userId 用户ID
-     * @return 记录列表
-     */
     List<GarbageRecord> findByUserIdOrderByCreateTimeDesc(String userId);
     
-    /**
-     * 根据用户ID查询垃圾分类记录（分页）
-     *
-     * @param userId 用户ID
-     * @param pageable 分页参数
-     * @return 记录分页数据
-     */
+    // 分页查询用户记录
     Page<GarbageRecord> findByUserIdOrderByCreateTimeDesc(String userId, Pageable pageable);
     
-    /**
-     * 根据分类查询记录
-     *
-     * @param category 分类
-     * @return 记录列表
-     */
+    // 根据用户ID和时间范围查找记录
+    List<GarbageRecord> findByUserIdAndCreateTimeBetween(String userId, LocalDateTime start, LocalDateTime end);
+    
+    // 根据分类查找记录
     List<GarbageRecord> findByCategory(String category);
     
-    /**
-     * 根据用户ID和垃圾名称查询记录
-     *
-     * @param userId 用户ID
-     * @param name   垃圾名称
-     * @return 记录列表
-     */
-    List<GarbageRecord> findByUserIdAndGarbageNameContainingIgnoreCase(String userId, String name);
-    
-    /**
-     * 根据分类查询记录
-     *
-     * @param category 分类
-     * @return 记录列表
-     */
-    List<GarbageRecord> findByCategoryOrderByCreateTimeDesc(String category);
+    // 获取所有用户的月度碳减排量
+    @Query("SELECT r.userId, SUM(r.carbonReduction) FROM GarbageRecord r " +
+           "WHERE r.createTime >= :startOfMonth " +
+           "GROUP BY r.userId")
+    List<Object[]> getMonthlyCarbonReductionForAllUsers(@Param("startOfMonth") LocalDateTime startOfMonth);
 }

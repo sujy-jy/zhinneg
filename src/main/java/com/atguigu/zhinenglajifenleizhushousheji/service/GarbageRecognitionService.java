@@ -179,7 +179,12 @@ public class GarbageRecognitionService {
     private void saveRecognitionRecord(String userId, GarbageRecognitionVO result, String method) {
         try {
             GarbageRecord record = new GarbageRecord();
-            record.setUserId(userId);
+            // 设置用户ID
+            if ("anonymous".equals(userId)) {
+                record.setUserId(userId); // 匿名用户保持字符串
+            } else {
+                record.setUserId(Long.valueOf(userId)); // 注册用户使用Long类型
+            }
             record.setGarbageName(result.getGarbageName());
             record.setCategory(result.getCategory());
             record.setMethod(method);
@@ -210,7 +215,12 @@ public class GarbageRecognitionService {
     private void saveIndividualRecognitionRecord(String userId, GarbageRecognitionVO.RecognitionResult result, String method) {
         try {
             GarbageRecord record = new GarbageRecord();
-            record.setUserId(userId);
+            // 设置用户ID
+            if ("anonymous".equals(userId)) {
+                record.setUserId(userId); // 匿名用户保持字符串
+            } else {
+                record.setUserId(Long.valueOf(userId)); // 注册用户使用Long类型
+            }
             record.setGarbageName(result.getName());
             record.setCategory(result.getCategory());
             record.setMethod(method);

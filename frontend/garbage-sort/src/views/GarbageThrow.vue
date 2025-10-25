@@ -308,7 +308,9 @@ export default {
       if (!this.currentGarbage) return
       
       try {
-        const response = await throwAPI.recognizeThrownGarbage(this.currentGarbage.name)
+        // 获取当前登录用户的ID
+        const userId = localStorage.getItem('userId') || 'anonymous';
+        const response = await throwAPI.recognizeThrownGarbage(this.currentGarbage.name, userId)
         this.recognitionResult = response.data
         
         if (response.data.success) {
@@ -400,7 +402,9 @@ export default {
       if (!this.currentGarbage) return
       
       try {
-        const response = await throwAPI.recognizeThrownGarbage(this.currentGarbage.name)
+        // 获取当前登录用户的ID
+        const userId = localStorage.getItem('userId') || 'anonymous';
+        const response = await throwAPI.recognizeThrownGarbage(this.currentGarbage.name, userId)
         this.recognitionResult = response.data
         
         if (!response.data.success) {

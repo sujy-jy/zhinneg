@@ -126,7 +126,7 @@ export const throwAPI = {
   }
 }
 
-// 碳足迹相关API
+// 碳足迹相关
 export const carbonAPI = {
   // 获取碳足迹数据
   getCarbonFootprint(userId = 'anonymous') {
@@ -175,26 +175,36 @@ export const garbageAPI = {
   }
 }
 
-// 复杂垃圾分类指南相关API
-export const complexGuideAPI = {
-  // 查询混合垃圾处理步骤
-  getMixedGarbageSteps(name) {
-    return request.get('/complex-guide/mixed-steps', { params: { name } })
+// 用户相关API
+export const userAPI = {
+  // 用户注册
+  register(userData) {
+    return request.post('/user/register', userData)
   },
   
-  // 查询特殊垃圾处理规范
-  getSpecialGarbageMethod(name) {
-    return request.get('/complex-guide/special-method', { params: { name } })
+  // 用户登录
+  login(userData) {
+    return request.post('/user/login', userData)
   },
   
-  // 获取常见混合垃圾示例
-  getCommonMixedExamples() {
-    return request.get('/complex-guide/common-mixed')
+  // 用户登出
+  logout() {
+    return request.post('/user/logout')
   },
   
-  // 获取常见特殊垃圾示例
-  getCommonSpecialExamples() {
-    return request.get('/complex-guide/common-special')
+  // 检查登录状态
+  status() {
+    return request.get('/user/status')
+  },
+  
+  // 创建家庭账户
+  createFamily(familyData) {
+    return request.post('/user/family/create', familyData)
+  },
+  
+  // 加入家庭账户
+  joinFamily(familyData) {
+    return request.post('/user/family/join', familyData)
   }
 }
 

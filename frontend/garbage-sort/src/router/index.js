@@ -1,5 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import Home from '../views/Home.vue'
+import Login from '../views/Login.vue'
+import Register from '../views/Register.vue'
 import ImageRecognition from '../views/ImageRecognition.vue'
 import TextSearch from '../views/TextSearch.vue'
 import GarbageThrow from '../views/GarbageThrow.vue'
@@ -14,6 +16,21 @@ import SpeechRecognition from '../views/SpeechRecognition.vue'
 const routes = [
   {
     path: '/',
+    name: 'Default',
+    redirect: '/login'
+  },
+  {
+    path: '/login',
+    name: 'Login',
+    component: Login
+  },
+  {
+    path: '/register',
+    name: 'Register',
+    component: Register
+  },
+  {
+    path: '/home',
     name: 'Home',
     component: Home
   },
@@ -73,5 +90,25 @@ const router = createRouter({
   history: createWebHistory(),
   routes
 })
+
+// 添加路由守卫
+router.beforeEach(async (to, from, next) => {
+  // 检查目标路由是否需要认证（除了登录和注册页面）
+  if (to.name !== 'Login' && to.name !== 'Register') {
+    // 这里应该检查用户的登录状态
+    // 简单起见，我们检查localStorage中是否有用户信息
+    const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+    if (!isLoggedIn) {
+      // 未登录，重定向到登录页面
+      next({ name: 'Login' });
+    } else {
+      // 已登录，允许访问
+      next();
+    }
+  } else {
+    // 访问登录或注册页面，直接允许
+    next();
+  }
+});
 
 export default router
