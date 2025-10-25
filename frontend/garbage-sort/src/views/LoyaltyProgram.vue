@@ -235,7 +235,7 @@
 <script>
 import { ref, reactive, onMounted, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { Coin, Document, ShoppingCart, Gift } from '@element-plus/icons-vue'
+import { Coin, Document, ShoppingCart } from '@element-plus/icons-vue'
 import QRCode from 'qrcode'
 import { ElMessage } from 'element-plus'
 
@@ -244,8 +244,7 @@ export default {
   components: {
     Coin,
     Document,
-    ShoppingCart,
-    Gift
+    ShoppingCart
   },
   setup() {
     const router = useRouter()
