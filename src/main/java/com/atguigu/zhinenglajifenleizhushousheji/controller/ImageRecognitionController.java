@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -31,8 +32,17 @@ public class ImageRecognitionController {
     @PostMapping("/recognize")
     public GarbageRecognitionVO recognizeImage(@RequestParam("imageBase64") String imageBase64,
                                                @RequestParam(value = "userId", defaultValue = "anonymous") String userId) {
-        log.info("收到图像识别请求，用户ID: {}", userId);
+        log.info("收到图像识别请求，用户ID: {}, Base64数据长度: {}", userId, imageBase64.length());
         try {
+            // 检查Base64数据长度
+            if (imageBase64.length() > 67 * 1024 * 1024) { // 约50MB原始数据的Base64大小
+                log.warn("Base64数据过大，长度: {} 字符", imageBase64.length());
+                GarbageRecognitionVO errorResult = new GarbageRecognitionVO();
+                errorResult.setSuccess(false);
+                errorResult.setErrorMsg("图像数据过大，请选择较小的图片");
+                return errorResult;
+            }
+            
             GarbageRecognitionVO result = garbageRecognitionService.recognizeGarbage(imageBase64, userId);
             log.info("图像识别请求处理完成，结果: {}", result.getSuccess() ? "成功" : "失败");
             if (result.getSuccess()) {
@@ -61,9 +71,42 @@ public class ImageRecognitionController {
     public GarbageRecognitionVO uploadImage(@RequestParam("file") MultipartFile file,
                                             @RequestParam(value = "userId", defaultValue = "anonymous") String userId) {
         try {
+            log.info("收到文件上传请求，文件名: {}, 文件大小: {} bytes, 用户ID: {}", 
+                     file.getOriginalFilename(), file.getSize(), userId);
+            
+            // 检查文件大小
+            long maxSize = 50 * 1024 * 1024; // 50MB
+            if (file.getSize() > maxSize) {
+                log.warn("文件大小超出限制，文件大小: {} bytes, 最大允许: {} bytes", file.getSize(), maxSize);
+                throw new IllegalArgumentException("文件大小不能超过50MB");
+            }
+            
             // 将文件转换为Base64字符串
             String imageBase64 = Base64.getEncoder().encodeToString(file.getBytes());
+            log.info("文件转换为Base64完成，Base64字符串长度: {}", imageBase64.length());
+            
+            // 检查Base64数据长度
+            if (imageBase64.length() > 67 * 1024 * 1024) { // 约50MB原始数据的Base64大小
+                log.warn("Base64数据过大，长度: {} 字符", imageBase64.length());
+                GarbageRecognitionVO errorResult = new GarbageRecognitionVO();
+                errorResult.setSuccess(false);
+                errorResult.setErrorMsg("图像数据过大，请选择较小的图片");
+                return errorResult;
+            }
+            
             return recognizeImage(imageBase64, userId);
+        } catch (IllegalArgumentException e) {
+            log.error("文件大小超出限制", e);
+            GarbageRecognitionVO errorResult = new GarbageRecognitionVO();
+            errorResult.setSuccess(false);
+            errorResult.setErrorMsg("文件大小超出限制: " + e.getMessage());
+            return errorResult;
+        } catch (MaxUploadSizeExceededException e) {
+            log.error("文件大小超出限制", e);
+            GarbageRecognitionVO errorResult = new GarbageRecognitionVO();
+            errorResult.setSuccess(false);
+            errorResult.setErrorMsg("文件大小超出限制，请上传小于50MB的文件");
+            return errorResult;
         } catch (IOException e) {
             log.error("文件上传失败", e);
             GarbageRecognitionVO errorResult = new GarbageRecognitionVO();
@@ -87,6 +130,15 @@ public class ImageRecognitionController {
             
             if (imageBase64 == null || imageBase64.isEmpty()) {
                 throw new IllegalArgumentException("缺少必需的参数: imageBase64");
+            }
+            
+            // 检查Base64数据长度
+            if (imageBase64.length() > 67 * 1024 * 1024) { // 约50MB原始数据的Base64大小
+                log.warn("Base64数据过大，长度: {} 字符", imageBase64.length());
+                GarbageRecognitionVO errorResult = new GarbageRecognitionVO();
+                errorResult.setSuccess(false);
+                errorResult.setErrorMsg("图像数据过大，请选择较小的图片");
+                return errorResult;
             }
             
             return garbageRecognitionService.recognizeGarbage(imageBase64, userId);

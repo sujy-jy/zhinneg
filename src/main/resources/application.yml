@@ -32,8 +32,22 @@ spring:
 
   servlet:
     multipart:
-      max-file-size: 10MB
-      max-request-size: 10MB
+      max-file-size: 50MB
+      max-request-size: 50MB
+      enabled: true
+
+server:
+  tomcat:
+    max-http-post-size: 50MB
+    max-swallow-size: -1
+    accept-count: 1000
+    max-connections: 8192
+    max-threads: 200
+    min-spare-threads: 10
+    connection-timeout: 20000
+
+# 允许Bean定义覆盖，解决multipartConfigElement重复定义问题
+spring.main.allow-bean-definition-overriding: true
 
 aliyun:
   dashscope:
@@ -52,8 +66,8 @@ aliyun:
 
 garbage:
   recognition:
-    image-max-size: 2097152 # 2MB
+    image-max-size: 52428800 # 50MB
 
 logging:
   level:
-    com.atguigu.；、: debug
+    com.atguigu.: debug

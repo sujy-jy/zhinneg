@@ -1,7 +1,15 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import Home from '@/views/Home.vue'
-import ImageRecognition from '@/views/ImageRecognition.vue'
-import GarbageThrow from '@/views/GarbageThrow.vue'
+import Home from '../views/Home.vue'
+import ImageRecognition from '../views/ImageRecognition.vue'
+import TextSearch from '../views/TextSearch.vue'
+import GarbageThrow from '../views/GarbageThrow.vue'
+import Records from '../views/Records.vue'
+import CarbonFootprint from '../views/CarbonFootprint.vue'
+import Science from '../views/Science.vue'
+import Settings from '../views/Settings.vue'
+import Admin from '../views/Admin.vue'
+import BlindBox from '../views/BlindBox.vue'
+import SpeechRecognition from '../views/SpeechRecognition.vue'
 
 const routes = [
   {
@@ -15,34 +23,49 @@ const routes = [
     component: ImageRecognition
   },
   {
+    path: '/search',
+    name: 'TextSearch',
+    component: TextSearch
+  },
+  {
     path: '/throw',
     name: 'GarbageThrow',
     component: GarbageThrow
   },
   {
-    path: '/search',
-    name: 'TextSearch',
-    component: () => import('@/views/TextSearch.vue')
-  },
-  {
     path: '/records',
     name: 'Records',
-    component: () => import('@/views/Records.vue')
+    component: Records
   },
   {
     path: '/carbon',
     name: 'CarbonFootprint',
-    component: () => import('@/views/CarbonFootprint.vue')
+    component: CarbonFootprint
   },
   {
     path: '/science',
     name: 'Science',
-    component: () => import('@/views/Science.vue')
+    component: Science
   },
   {
     path: '/settings',
     name: 'Settings',
-    component: () => import('@/views/Settings.vue')
+    component: Settings
+  },
+  {
+    path: '/admin',
+    name: 'Admin',
+    component: Admin
+  },
+  {
+    path: '/blindbox',
+    name: 'BlindBox',
+    component: BlindBox
+  },
+  {
+    path: '/speech',
+    name: 'SpeechRecognition',
+    component: SpeechRecognition
   }
 ]
 

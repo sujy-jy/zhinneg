@@ -1,134 +1,177 @@
 <template>
   <div class="image-recognition">
-    <el-page-header @back="goBack" content="图像识别" />
-    
-    <el-card class="main-card">
-      <div class="upload-section">
-        <h3>
-          <el-icon color="#409eff"><Picture /></el-icon>
-          上传图片
-        </h3>
-        <el-upload
-          class="upload-demo"
-          drag
-          action="#"
-          :auto-upload="false"
-          :on-change="handleFileChange"
-          :show-file-list="false"
-        >
-          <el-icon class="el-icon--upload"><upload-filled /></el-icon>
-          <div class="el-upload__text">
-            将文件拖到此处，或<em>点击上传</em>
+    <el-page-header @back="goBack" title="返回">
+      <template #content>
+        <span class="font-bold">图像识别</span>
+      </template>
+    </el-page-header>
+
+    <el-row :gutter="20">
+      <el-col :span="12">
+        <el-card class="main-card">
+          <div slot="header">
+            <h3><el-icon><Picture /></el-icon>上传图片</h3>
           </div>
-          <template #tip>
-            <div class="el-upload__tip">
-              <el-alert
-                title="jpg/png文件，且不超过2MB"
-                type="info"
-                :closable="false"
-                show-icon
-                size="small"
-              />
+          
+          <div class="upload-section">
+            <el-upload
+              class="upload-demo"
+              drag
+              :auto-upload="false"
+              :on-change="handleFileChange"
+              :show-file-list="false"
+              accept="image/*"
+            >
+              <el-icon class="el-icon--upload"><UploadFilled /></el-icon>
+              <div class="el-upload__text">
+                将图片拖到此处，或<em>点击上传</em>
+              </div>
+              <div class="el-upload__tip" slot="tip">
+                请上传jpg、png等格式的图片，大小不超过50MB
+              </div>
+            </el-upload>
+            
+            <div class="image-preview" v-if="previewImage">
+              <h4>图片预览</h4>
+              <img :src="previewImage" class="preview-image" alt="预览图片">
             </div>
-          </template>
-        </el-upload>
-        
-        <div class="examples-section">
-          <h4>可识别的垃圾类型示例：</h4>
-          <el-tabs type="border-card">
-            <el-tab-pane label="可回收垃圾">
-              <div class="example-grid">
-                <el-tag v-for="item in recyclableExamples" :key="item" type="success">{{ item }}</el-tag>
-              </div>
-            </el-tab-pane>
-            <el-tab-pane label="有害垃圾">
-              <div class="example-grid">
-                <el-tag v-for="item in hazardousExamples" :key="item" type="danger">{{ item }}</el-tag>
-              </div>
-            </el-tab-pane>
-            <el-tab-pane label="厨余垃圾">
-              <div class="example-grid">
-                <el-tag v-for="item in kitchenExamples" :key="item" type="warning">{{ item }}</el-tag>
-              </div>
-            </el-tab-pane>
-            <el-tab-pane label="其他垃圾">
-              <div class="example-grid">
-                <el-tag v-for="item in otherExamples" :key="item">{{ item }}</el-tag>
-              </div>
-            </el-tab-pane>
-          </el-tabs>
-        </div>
-        
-        <div v-if="previewImage" class="image-preview">
-          <el-divider>预览图片</el-divider>
-          <img :src="previewImage" alt="预览图片" class="preview-image" />
-        </div>
-        
-        <el-button 
-          type="primary" 
-          @click="recognizeImage" 
-          :loading="loading"
-          :disabled="!imageFile"
-          style="margin-top: 20px;"
-          size="large"
-          round
-        >
-          <el-icon><MagicStick /></el-icon>
-          识别垃圾分类
-        </el-button>
-      </div>
-    </el-card>
-    
-    <el-card class="result-card" v-if="result">
-      <div class="result-section">
-        <h3>
-          <el-icon color="#67c23a"><Document /></el-icon>
-          识别结果
-        </h3>
-        <div v-if="result.success">
-          <el-table :data="result.results" style="width: 100%" stripe>
-            <el-table-column prop="name" label="垃圾名称" width="180">
-              <template #default="scope">
-                <el-tag>{{ scope.row.name }}</el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="category" label="分类" width="180">
-              <template #default="scope">
-                <el-tag :type="getCategoryType(scope.row.category)">{{ scope.row.category }}</el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="confidence" label="置信度" width="150">
-              <template #default="scope">
-                <el-progress 
-                  :percentage="(scope.row.confidence * 100).toFixed(0)" 
-                  :status="scope.row.confidence > 0.9 ? 'success' : 'warning'"
-                />
-              </template>
-            </el-table-column>
-            <el-table-column prop="suggestion" label="处理建议" />
-          </el-table>
-        </div>
-        <div v-else>
-          <el-alert
-            :title="result.errorMsg"
-            type="error"
-            show-icon
-          />
-        </div>
-      </div>
-    </el-card>
+            
+            <div class="action-buttons">
+              <el-button 
+                type="primary" 
+                @click="recognizeImage" 
+                :loading="loading"
+                size="large"
+                :disabled="!imageFile"
+              >
+                <el-icon><MagicStick /></el-icon>
+                开始识别
+              </el-button>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
+      
+      <el-col :span="12">
+        <el-card class="examples-section">
+          <div slot="header">
+            <h3><el-icon><Document /></el-icon>常见垃圾示例</h3>
+          </div>
+          
+          <h4>可回收垃圾</h4>
+          <div class="example-grid">
+            <el-tag v-for="item in recyclableExamples" :key="item" type="success">{{ item }}</el-tag>
+          </div>
+          
+          <h4>有害垃圾</h4>
+          <div class="example-grid">
+            <el-tag v-for="item in hazardousExamples" :key="item" type="danger">{{ item }}</el-tag>
+          </div>
+          
+          <h4>厨余垃圾</h4>
+          <div class="example-grid">
+            <el-tag v-for="item in kitchenExamples" :key="item" type="warning">{{ item }}</el-tag>
+          </div>
+          
+          <h4>其他垃圾</h4>
+          <div class="example-grid">
+            <el-tag v-for="item in otherExamples" :key="item" type="info">{{ item }}</el-tag>
+          </div>
+        </el-card>
+      </el-col>
+    </el-row>
+
+    <el-row :gutter="20" v-if="result && result.success">
+      <el-col :span="24">
+        <el-card class="result-card">
+          <div slot="header">
+            <h3><el-icon><MagicStick /></el-icon>识别结果</h3>
+          </div>
+          
+          <div class="result-content">
+            <el-alert
+              v-if="result.results && result.results.length > 0"
+              :title="'共识别到 ' + result.results.length + ' 个垃圾物品'"
+              type="success"
+              show-icon
+              :closable="false"
+            >
+            </el-alert>
+            
+            <el-alert
+              v-else
+              title="未识别到垃圾物品"
+              type="warning"
+              show-icon
+              :closable="false"
+            >
+            </el-alert>
+            
+            <div class="results-grid" v-if="result.results && result.results.length > 0">
+              <el-card 
+                v-for="(item, index) in result.results" 
+                :key="index" 
+                class="result-item"
+                :class="getCategoryType(item.category)"
+              >
+                <div class="result-header">
+                  <h4>{{ item.name }}</h4>
+                  <el-tag :type="getCategoryType(item.category)">{{ item.category }}</el-tag>
+                </div>
+                
+                <div class="result-details">
+                  <p><strong>置信度:</strong> {{ (item.confidence * 100).toFixed(2) }}%</p>
+                  <p><strong>处理建议:</strong> {{ item.suggestion }}</p>
+                  <p v-if="item.carbonReductionCoefficient">
+                    <strong>碳减排系数:</strong> {{ item.carbonReductionCoefficient }} kg/{{ item.unit || '个' }}
+                  </p>
+                  
+                  <!-- 复杂垃圾处理步骤 -->
+                  <div v-if="item.complexProcessingSteps && item.complexProcessingSteps.length > 0" class="complex-steps">
+                    <p><strong>复杂垃圾处理步骤:</strong></p>
+                    <ol>
+                      <li v-for="(step, stepIndex) in item.complexProcessingSteps" :key="stepIndex">
+                        {{ step }}
+                      </li>
+                    </ol>
+                  </div>
+                  
+                  <!-- 特殊垃圾处理规范 -->
+                  <div v-if="item.specialHandling" class="special-handling">
+                    <p><strong>特殊处理规范:</strong> {{ item.specialHandling }}</p>
+                  </div>
+                </div>
+              </el-card>
+            </div>
+            
+            <div class="overall-result" v-if="result.garbageName">
+              <h4>主要垃圾信息</h4>
+              <el-descriptions :column="1" border>
+                <el-descriptions-item label="垃圾名称">{{ result.garbageName }}</el-descriptions-item>
+                <el-descriptions-item label="分类">{{ result.category }}</el-descriptions-item>
+                <el-descriptions-item label="描述">{{ result.description }}</el-descriptions-item>
+                <el-descriptions-item label="处理方法">{{ result.processingMethod }}</el-descriptions-item>
+                <el-descriptions-item label="碳减排系数" v-if="result.carbonReductionCoefficient">
+                  {{ result.carbonReductionCoefficient }} kg/{{ result.unit || '个' }}
+                </el-descriptions-item>
+              </el-descriptions>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
+    </el-row>
   </div>
 </template>
 
 <script>
-import { UploadFilled, Picture, MagicStick, Document } from '@element-plus/icons-vue'
+import { Picture, UploadFilled, MagicStick, Document } from '@element-plus/icons-vue'
 import { imageAPI } from '@/api/garbage'
 
 export default {
   name: 'ImageRecognition',
   components: {
-    UploadFilled,
     Picture,
+    UploadFilled,
     MagicStick,
     Document
   },
@@ -159,7 +202,6 @@ export default {
       otherExamples: [
         '烟蒂', '纸巾', '陶瓷碎片', '尿不湿', '一次性餐具', 
         '尘土', '头发', '宠物粪便', '破损陶瓷', '卫生纸',
-        '塑料袋', '破旧鞋子', '猫砂', '榴莲壳', '坚果壳',
         '大骨头', '污染纸张', '一次性杯子', '口香糖', '橡皮泥'
       ]
     }
@@ -170,8 +212,23 @@ export default {
     },
     
     handleFileChange(file) {
+      // 检查文件大小
+      const maxSize = 50 * 1024 * 1024; // 50MB
+      if (file.raw.size > maxSize) {
+        this.$message.error('图片文件过大，请选择小于50MB的图片')
+        return false
+      }
+      
+      // 检查文件类型
+      const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/bmp', 'image/webp']
+      if (!allowedTypes.includes(file.raw.type)) {
+        this.$message.error('不支持的文件类型，请上传图片文件')
+        return false
+      }
+      
       this.imageFile = file.raw
       this.previewImage = URL.createObjectURL(file.raw)
+      return true
     },
     
     async recognizeImage() {
@@ -186,15 +243,32 @@ export default {
         const reader = new FileReader()
         reader.onload = async (e) => {
           const base64 = e.target.result.split(',')[1] // 去掉data:image部分
+          
+          // 检查Base64数据大小
+          if (base64.length > 67 * 1024 * 1024) { // 约50MB原始数据的Base64大小
+            this.$message.error('图片数据过大，请选择较小的图片')
+            this.loading = false
+            return
+          }
+          
           try {
             const response = await imageAPI.recognizeImage(base64)
             this.result = response.data
-            this.$message.success('识别完成')
+            if (this.result.success) {
+              this.$message.success('识别完成')
+            } else {
+              this.$message.error('识别失败: ' + this.result.errorMsg)
+            }
           } catch (error) {
-            this.$message.error('识别失败: ' + error.message)
+            console.error('识别失败:', error)
+            this.$message.error('识别失败: ' + (error.response?.data?.errorMsg || error.message || '未知错误'))
           } finally {
             this.loading = false
           }
+        }
+        reader.onerror = () => {
+          this.$message.error('读取图片文件失败')
+          this.loading = false
         }
         reader.readAsDataURL(this.imageFile)
       } catch (error) {
@@ -277,5 +351,73 @@ export default {
 
 .upload-demo :deep(.el-upload-dragger:hover) {
   border-color: #409eff;
+}
+
+.action-buttons {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.result-content {
+  padding: 20px 0;
+}
+
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+  margin: 20px 0;
+}
+
+.result-item {
+  border-radius: 8px;
+  transition: all 0.3s;
+}
+
+.result-item:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+
+.result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.result-header h4 {
+  margin: 0;
+  color: #303133;
+}
+
+.result-details p {
+  margin: 8px 0;
+  color: #606266;
+}
+
+.result-details ol {
+  margin: 8px 0 8px 20px;
+  color: #606266;
+}
+
+.result-details ol li {
+  margin: 5px 0;
+}
+
+.overall-result {
+  margin-top: 30px;
+}
+
+.overall-result h4 {
+  color: #303133;
+  margin-bottom: 15px;
+}
+
+.complex-steps, .special-handling {
+  margin-top: 10px;
+  padding: 10px;
+  background-color: #f5f7fa;
+  border-radius: 4px;
 }
 </style>

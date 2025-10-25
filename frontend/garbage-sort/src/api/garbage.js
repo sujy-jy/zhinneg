@@ -10,6 +10,11 @@ const request = axios.create({
 export const imageAPI = {
   // 上传图片进行识别
   recognizeImage(imageBase64, userId = 'anonymous') {
+    // 检查Base64字符串长度（大约相当于文件大小）
+    if (imageBase64.length > 50 * 1024 * 1024 * 4 / 3) { // 约50MB的Base64大小
+      throw new Error('图片文件过大，请选择小于50MB的图片');
+    }
+    
     const formData = new FormData()
     formData.append('imageBase64', imageBase64)
     formData.append('userId', userId)
@@ -18,6 +23,11 @@ export const imageAPI = {
   
   // 上传文件进行识别
   uploadImage(file, userId = 'anonymous') {
+    // 检查文件大小
+    if (file.size > 50 * 1024 * 1024) { // 50MB
+      throw new Error('图片文件过大，请选择小于50MB的图片');
+    }
+    
     const formData = new FormData()
     formData.append('file', file)
     formData.append('userId', userId)
@@ -41,6 +51,24 @@ export const searchAPI = {
   // 按分类搜索
   searchByCategory(category, keyword) {
     return request.get('/search/category', { params: { category, keyword } })
+  }
+}
+
+// 语音识别相关API
+export const speechAPI = {
+  // 上传音频文件进行语音识别和垃圾分类查询
+  recognizeSpeech(audioFile, userId = 'anonymous') {
+    // 检查文件大小
+    if (audioFile.size > 50 * 1024 * 1024) { // 50MB
+      throw new Error('音频文件过大，请选择小于50MB的音频文件');
+    }
+    
+    const formData = new FormData()
+    formData.append('audioFile', audioFile)
+    formData.append('userId', userId)
+    return request.post('/speech/recognize', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    })
   }
 }
 
@@ -144,6 +172,29 @@ export const garbageAPI = {
   // 估算垃圾的碳减排系数
   estimateCarbonReduction(garbageName) {
     return request.get('/garbage-info/estimate-carbon', { params: { garbageName } })
+  }
+}
+
+// 复杂垃圾分类指南相关API
+export const complexGuideAPI = {
+  // 查询混合垃圾处理步骤
+  getMixedGarbageSteps(name) {
+    return request.get('/complex-guide/mixed-steps', { params: { name } })
+  },
+  
+  // 查询特殊垃圾处理规范
+  getSpecialGarbageMethod(name) {
+    return request.get('/complex-guide/special-method', { params: { name } })
+  },
+  
+  // 获取常见混合垃圾示例
+  getCommonMixedExamples() {
+    return request.get('/complex-guide/common-mixed')
+  },
+  
+  // 获取常见特殊垃圾示例
+  getCommonSpecialExamples() {
+    return request.get('/complex-guide/common-special')
   }
 }
 

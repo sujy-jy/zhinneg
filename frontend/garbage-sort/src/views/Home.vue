@@ -18,11 +18,11 @@
           </el-col>
           
           <el-col :span="8">
-            <el-card class="feature-card text-search" @click="goToTextSearch">
+            <el-card class="feature-card speech-recognition" @click="goToSpeechRecognition">
               <div class="card-content">
-                <el-icon :size="50"><Search /></el-icon>
-                <h3>文字查询</h3>
-                <p>输入文字查询分类</p>
+                <el-icon :size="50"><Microphone /></el-icon>
+                <h3>语音识别</h3>
+                <p>语音查询垃圾分类</p>
               </div>
             </el-card>
           </el-col>
@@ -40,65 +40,51 @@
         
         <el-row :gutter="20" style="margin-top: 20px;">
           <el-col :span="8">
-            <el-card class="feature-card records" @click="goToRecords">
-              <div class="card-content">
-                <el-icon :size="50"><Document /></el-icon>
-                <h3>分类记录</h3>
-                <p>查看历史分类记录</p>
+            <el-card class="stats-card" @click="goToRecords">
+              <div class="stats-content">
+                <el-icon :size="30"><Document /></el-icon>
+                <div class="stats-text">
+                  <h4>分类记录</h4>
+                  <p>查看历史记录</p>
+                </div>
               </div>
             </el-card>
           </el-col>
           
           <el-col :span="8">
-            <el-card class="feature-card carbon-footprint" @click="goToCarbonFootprint">
-              <div class="card-content">
-                <el-icon :size="50"><Coin /></el-icon>
-                <h3>碳足迹</h3>
-                <p>查看碳减排统计</p>
+            <el-card class="stats-card" @click="goToCarbonFootprint">
+              <div class="stats-content">
+                <el-icon :size="30"><Coin /></el-icon>
+                <div class="stats-text">
+                  <h4>碳足迹</h4>
+                  <p>{{ formatNumber(todayCarbonReduction) }}kg CO₂</p>
+                </div>
               </div>
             </el-card>
           </el-col>
           
           <el-col :span="8">
-            <el-card class="feature-card science" @click="goToScience">
-              <div class="card-content">
-                <el-icon :size="50"><Reading /></el-icon>
-                <h3>科普知识</h3>
-                <p>学习垃圾分类知识</p>
-              </div>
-            </el-card>
-          </el-col>
-        </el-row>
-        
-        <el-row :gutter="20" style="margin-top: 20px;">
-          <el-col :span="24">
-            <el-card class="feature-card settings" @click="goToSettings">
-              <div class="card-content">
-                <el-icon :size="50"><Setting /></el-icon>
-                <h3>系统设置</h3>
-                <p>配置系统参数</p>
+            <el-card class="stats-card" @click="goToScience">
+              <div class="stats-content">
+                <el-icon :size="30"><Reading /></el-icon>
+                <div class="stats-text">
+                  <h4>科普知识</h4>
+                  <p>学习环保知识</p>
+                </div>
               </div>
             </el-card>
           </el-col>
         </el-row>
       </el-main>
     </el-container>
-    
-    <!-- 今日碳减排悬浮卡片 -->
-    <div class="carbon-floating-card" @click="goToCarbonFootprint">
-      <div class="card-content">
-        <el-icon :size="20"><Coin /></el-icon>
-        <span class="text">今日碳减排: {{ formatNumber(todayCarbonReduction) }} kg</span>
-      </div>
-    </div>
   </div>
 </template>
 
 <script>
 import { ref, onMounted } from 'vue'
-import { Picture, Search, Document, Reading, Setting, MagicStick, Coin } from '@element-plus/icons-vue'
-import { carbonAPI } from '@/api/garbage'
 import { useRouter } from 'vue-router'
+import { Picture, Search, Document, Reading, Setting, MagicStick, Coin, Microphone } from '@element-plus/icons-vue'
+import { carbonAPI } from '@/api/garbage'
 
 export default {
   name: 'Home',
@@ -109,7 +95,8 @@ export default {
     Reading,
     Setting,
     MagicStick,
-    Coin
+    Coin,
+    Microphone
   },
   setup() {
     const router = useRouter()
@@ -128,8 +115,8 @@ export default {
       router.push('/image')
     }
     
-    const goToTextSearch = () => {
-      router.push('/search')
+    const goToSpeechRecognition = () => {
+      router.push('/speech')
     }
     
     const goToGarbageThrow = () => {
@@ -148,10 +135,6 @@ export default {
       router.push('/science')
     }
     
-    const goToSettings = () => {
-      router.push('/settings')
-    }
-    
     const formatNumber = (num) => {
       return num ? num.toFixed(2) : '0.00'
     }
@@ -163,12 +146,11 @@ export default {
     return {
       todayCarbonReduction,
       goToImageRecognition,
-      goToTextSearch,
+      goToSpeechRecognition,
       goToGarbageThrow,
       goToRecords,
       goToCarbonFootprint,
       goToScience,
-      goToSettings,
       formatNumber
     }
   }
@@ -177,10 +159,9 @@ export default {
 
 <style scoped>
 .home {
-  padding: 20px;
   background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
   min-height: 100vh;
-  position: relative;
+  padding: 20px;
 }
 
 .el-header {
@@ -190,121 +171,76 @@ export default {
   line-height: 60px;
   border-radius: 8px;
   margin-bottom: 20px;
-  box-shadow: 0 2px 12px 0 rgba(64, 158, 255, 0.3);
-  padding: 0 20px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .feature-card {
-  cursor: pointer;
-  transition: all 0.3s ease;
-  height: 180px;
   border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: all 0.3s;
+  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .feature-card:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 12px 24px 0 rgba(0, 0, 0, 0.15);
-}
-
-.feature-card.image-recognition {
-  background: linear-gradient(135deg, #67c23a 0%, #95de64 100%);
-  color: white;
-}
-
-.feature-card.speech-recognition {
-  background: linear-gradient(135deg, #409eff 0%, #64b5f6 100%);
-  color: white;
-}
-
-.feature-card.text-search {
-  background: linear-gradient(135deg, #e6a23c 0%, #ebb563 100%);
-  color: white;
-}
-
-.feature-card.garbage-throw {
-  background: linear-gradient(135deg, #f56c6c 0%, #fab6b6 100%);
-  color: white;
-}
-
-.feature-card.records {
-  background: linear-gradient(135deg, #909399 0%, #c0c4cc 100%);
-  color: white;
-}
-
-.feature-card.carbon-footprint {
-  background: linear-gradient(135deg, #52c41a 0%, #73d13d 100%);
-  color: white;
-}
-
-.feature-card.science {
-  background: linear-gradient(135deg, #ff9800 0%, #ffc947 100%);
-  color: white;
-}
-
-.feature-card.settings {
-  background: linear-gradient(135deg, #303133 0%, #606266 100%);
-  color: white;
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
 }
 
 .card-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
+  text-align: center;
 }
 
 .card-content h3 {
-  margin: 15px 0 5px 0;
-  font-size: 18px;
-  font-weight: 600;
+  margin: 10px 0 5px 0;
+  color: #303133;
 }
 
 .card-content p {
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 14px;
+  margin: 0;
+  color: #909399;
 }
 
-.card-content .el-icon {
-  transition: transform 0.3s ease;
+.image-recognition {
+  background: linear-gradient(135deg, #ffd700 0%, #ffa500 100%);
 }
 
-.feature-card:hover .card-content .el-icon {
-  transform: scale(1.2);
+.speech-recognition {
+  background: linear-gradient(135deg, #409eff 0%, #64b5f6 100%);
 }
 
-.carbon-floating-card {
-  position: fixed;
-  bottom: 20px;
-  right: 20px;
-  background: linear-gradient(135deg, #52c41a 0%, #73d13d 100%);
-  color: white;
-  border-radius: 20px;
-  padding: 10px 15px;
+.garbage-throw {
+  background: linear-gradient(135deg, #67c23a 0%, #95d475 100%);
+}
+
+.stats-card {
+  border-radius: 12px;
   cursor: pointer;
-  box-shadow: 0 2px 12px 0 rgba(82, 196, 26, 0.3);
-  z-index: 1000;
-  transition: all 0.3s ease;
+  transition: all 0.3s;
 }
 
-.carbon-floating-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 16px 0 rgba(82, 196, 26, 0.4);
+.stats-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
-.carbon-floating-card .card-content {
+.stats-content {
   display: flex;
   align-items: center;
-  gap: 8px;
 }
 
-.carbon-floating-card .text {
-  font-size: 14px;
-  font-weight: 500;
+.stats-text {
+  margin-left: 15px;
+}
+
+.stats-text h4 {
+  margin: 0 0 5px 0;
+  color: #303133;
+}
+
+.stats-text p {
+  margin: 0;
+  color: #909399;
 }
 </style>
