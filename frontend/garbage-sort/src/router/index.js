@@ -12,6 +12,8 @@ import Settings from '../views/Settings.vue'
 import Admin from '../views/Admin.vue'
 import BlindBox from '../views/BlindBox.vue'
 import SpeechRecognition from '../views/SpeechRecognition.vue'
+import Regional from '../views/Regional.vue'
+import Community from '../views/Community.vue'
 
 const routes = [
   {
@@ -83,6 +85,16 @@ const routes = [
     path: '/speech',
     name: 'SpeechRecognition',
     component: SpeechRecognition
+  },
+  {
+    path: '/regional',
+    name: 'Regional',
+    component: Regional
+  },
+  {
+    path: '/community',
+    name: 'Community',
+    component: Community
   }
 ]
 

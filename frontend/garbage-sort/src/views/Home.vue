@@ -85,6 +85,32 @@
             </el-card>
           </el-col>
         </el-row>
+        
+        <el-row :gutter="20" style="margin-top: 20px;">
+          <el-col :span="8">
+            <el-card class="stats-card" @click="goToRegional">
+              <div class="stats-content">
+                <el-icon :size="30"><Location /></el-icon>
+                <div class="stats-text">
+                  <h4>区域服务</h4>
+                  <p>查看投放点信息</p>
+                </div>
+              </div>
+            </el-card>
+          </el-col>
+          
+          <el-col :span="8">
+            <el-card class="stats-card" @click="goToCommunity">
+              <div class="stats-content">
+                <el-icon :size="30"><House /></el-icon>
+                <div class="stats-text">
+                  <h4>社区统计</h4>
+                  <p>查看环保排名</p>
+                </div>
+              </div>
+            </el-card>
+          </el-col>
+        </el-row>
       </el-main>
     </el-container>
   </div>
@@ -93,7 +119,7 @@
 <script>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { Picture, Search, Document, Reading, Setting, MagicStick, Coin, Microphone } from '@element-plus/icons-vue'
+import { Picture, Search, Document, Reading, Setting, MagicStick, Coin, Microphone, Location, House } from '@element-plus/icons-vue'
 import { carbonAPI } from '@/api/garbage'
 
 export default {
@@ -106,7 +132,9 @@ export default {
     Setting,
     MagicStick,
     Coin,
-    Microphone
+    Microphone,
+    Location,
+    House
   },
   setup() {
     const router = useRouter()
@@ -182,6 +210,14 @@ export default {
       router.push('/science')
     }
     
+    const goToRegional = () => {
+      router.push('/regional')
+    }
+    
+    const goToCommunity = () => {
+      router.push('/community')
+    }
+    
     const formatNumber = (num) => {
       return num ? num.toFixed(2) : '0.00'
     }
@@ -204,6 +240,8 @@ export default {
       goToRecords,
       goToCarbonFootprint,
       goToScience,
+      goToRegional,
+      goToCommunity,
       formatNumber
     }
   }

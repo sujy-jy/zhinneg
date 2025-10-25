@@ -66,3 +66,61 @@ CREATE TABLE IF NOT EXISTS families (
     created_at DATETIME NOT NULL,
     total_carbon_reduction DOUBLE DEFAULT 0.0
 );
+
+-- 区域表
+CREATE TABLE IF NOT EXISTS regions (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    region_name VARCHAR(100) NOT NULL,
+    classification_rule TEXT, -- 分类规则描述
+    created_at DATETIME NOT NULL
+);
+
+-- 社区表
+CREATE TABLE IF NOT EXISTS communities (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    community_name VARCHAR(100) NOT NULL,
+    address TEXT,
+    region_id BIGINT,
+    contact_info TEXT,
+    created_at DATETIME NOT NULL,
+    FOREIGN KEY (region_id) REFERENCES regions(id)
+);
+
+-- 投放点表
+CREATE TABLE IF NOT EXISTS disposal_points (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    point_name VARCHAR(100) NOT NULL,
+    address TEXT,
+    longitude DOUBLE,
+    latitude DOUBLE,
+    region_id BIGINT,
+    operating_hours TEXT, -- 营运时间，JSON格式存储不同类型垃圾的时间
+    created_at DATETIME NOT NULL,
+    FOREIGN KEY (region_id) REFERENCES regions(id)
+);
+
+-- 预约表
+CREATE TABLE IF NOT EXISTS appointments (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id VARCHAR(100) NOT NULL,
+    disposal_point_id BIGINT NOT NULL,
+    appointment_time DATETIME NOT NULL,
+    garbage_type VARCHAR(50),
+    status VARCHAR(20), -- PENDING, CONFIRMED, COMPLETED, CANCELLED
+    created_at DATETIME NOT NULL,
+    FOREIGN KEY (disposal_point_id) REFERENCES disposal_points(id)
+);
+
+-- 社区统计表
+CREATE TABLE IF NOT EXISTS community_stats (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    community_id BIGINT NOT NULL,
+    month VARCHAR(10), -- 统计月份，格式：YYYY-MM
+    classification_accuracy DOUBLE, -- 分类正确率
+    waste_reduction DOUBLE, -- 垃圾减量（kg）
+    carbon_reduction DOUBLE, -- 碳减排量（kg）
+    participation_rate DOUBLE, -- 参与率
+    ranking INT, -- 排名
+    created_at DATETIME NOT NULL,
+    FOREIGN KEY (community_id) REFERENCES communities(id)
+);

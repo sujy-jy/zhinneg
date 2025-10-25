@@ -208,6 +208,39 @@ export const userAPI = {
   }
 }
 
+// 区域化相关API
+export const regionalAPI = {
+  // 获取区域化信息
+  getRegionalInfo(regionName, userId = 'anonymous') {
+    return request.get('/regional/info', { params: { regionName, userId } });
+  },
+  
+  // 创建预约
+  createAppointment(userId, disposalPointId, appointmentTime, garbageType) {
+    return request.post('/regional/appointment', null, { 
+      params: { userId, disposalPointId, appointmentTime, garbageType } 
+    });
+  },
+  
+  // 取消预约
+  cancelAppointment(appointmentId) {
+    return request.delete(`/regional/appointment/${appointmentId}`);
+  }
+}
+
+// 社区相关API
+export const communityAPI = {
+  // 获取社区信息
+  getCommunityInfo(communityName) {
+    return request.get('/community/info', { params: { communityName } });
+  },
+  
+  // 获取社区排名
+  getCommunityRanking(month) {
+    return request.get('/community/ranking', { params: { month } });
+  }
+}
+
 // 系统相关API
 export const systemAPI = {
   // 清理缓存
