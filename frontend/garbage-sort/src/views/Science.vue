@@ -38,6 +38,18 @@
           <el-button type="primary" @click="goToTips">查看贴士</el-button>
         </div>
       </el-card>
+      
+      <el-card class="feature-card">
+        <template #header>
+          <div class="card-header">
+            <span>非遗+环保</span>
+          </div>
+        </template>
+        <div class="card-content">
+          <p>传统文化与现代环保理念的融合</p>
+          <el-button type="primary" @click="goToCulturalHeritage">查看内容</el-button>
+        </div>
+      </el-card>
     </div>
   </div>
 </template>
@@ -65,10 +77,16 @@ export default {
       console.log('跳转到环保小贴士页面')
     }
     
+    const goToCulturalHeritage = () => {
+      // 跳转到非遗+环保页面
+      router.push('/cultural')
+    }
+    
     return {
       goToCategoryGuide,
       goToBlindBox,
-      goToTips
+      goToTips,
+      goToCulturalHeritage
     }
   }
 }

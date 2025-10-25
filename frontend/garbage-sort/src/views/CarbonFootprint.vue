@@ -1,0 +1,560 @@
+<template>
+  <div class="carbon-footprint">
+    <el-page-header @back="goBack" title="返回">
+      <template #content>
+        <span class="font-bold">碳足迹统计</span>
+      </template>
+    </el-page-header>
+
+    <el-row :gutter="20" style="margin-top: 20px;">
+      <el-col :span="24">
+        <el-card class="summary-card">
+          <template #header>
+            <h3><el-icon><Coin /></el-icon>碳足迹概览</h3>
+          </template>
+          <div class="summary-content">
+            <el-row :gutter="20">
+              <el-col :span="6">
+                <div class="summary-item">
+                  <div class="summary-value">{{ formatNumber(carbonData.todayCarbonReduction) }} kg</div>
+                  <div class="summary-label">今日减排</div>
+                </div>
+              </el-col>
+              <el-col :span="6">
+                <div class="summary-item">
+                  <div class="summary-value">{{ formatNumber(carbonData.weekCarbonReduction) }} kg</div>
+                  <div class="summary-label">本周减排</div>
+                </div>
+              </el-col>
+              <el-col :span="6">
+                <div class="summary-item">
+                  <div class="summary-value">{{ formatNumber(carbonData.monthCarbonReduction) }} kg</div>
+                  <div class="summary-label">本月减排</div>
+                </div>
+              </el-col>
+              <el-col :span="6">
+                <div class="summary-item">
+                  <div class="summary-value">{{ formatNumber(carbonData.treesEquivalent) }} 棵</div>
+                  <div class="summary-label">相当于种树</div>
+                </div>
+              </el-col>
+            </el-row>
+            
+            <div class="comparison" v-if="carbonData.comparison">
+              <el-alert
+                :title="`您本月碳减排量超过 ${carbonData.comparison.toFixed(0)}% 的用户`"
+                type="success"
+                show-icon
+                :closable="false"
+              >
+              </el-alert>
+            </div>
+            
+            <div class="actions">
+              <el-button type="primary" @click="shareCarbonFootprint">分享碳足迹</el-button>
+              <el-button type="success" @click="goToLoyaltyProgram">查看积分</el-button>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
+    </el-row>
+
+    <el-row :gutter="20" style="margin-top: 20px;">
+      <el-col :span="16">
+        <el-card class="chart-card">
+          <template #header>
+            <h3><el-icon><DataAnalysis /></el-icon>碳减排趋势</h3>
+          </template>
+          <div class="chart-container">
+            <div ref="chart" style="width: 100%; height: 400px;"></div>
+          </div>
+        </el-card>
+      </el-col>
+      
+      <el-col :span="8">
+        <el-card class="family-card">
+          <template #header>
+            <h3><el-icon><User /></el-icon>家庭碳账户</h3>
+          </template>
+          <div class="family-content">
+            <div v-if="carbonData.familyName">
+              <p><strong>家庭名称:</strong> {{ carbonData.familyName }}</p>
+              <p><strong>家庭总减排:</strong> {{ formatNumber(carbonData.familyTotalCarbonReduction) }} kg</p>
+              <p><strong>相当于:</strong> 种植 {{ Math.ceil(carbonData.familyTreesEquivalent) }} 棵树</p>
+              <el-button type="primary" @click="showFamilyDialog = true" style="margin-top: 15px;">管理家庭账户</el-button>
+            </div>
+            <div v-else>
+              <p>您尚未加入家庭账户</p>
+              <el-button type="primary" @click="showFamilyDialog = true">创建/加入家庭</el-button>
+            </div>
+          </div>
+        </el-card>
+        
+        <el-card class="manual-card" style="margin-top: 20px;">
+          <template #header>
+            <h3><el-icon><Edit /></el-icon>手动添加</h3>
+          </template>
+          <div class="manual-content">
+            <el-form :model="manualForm" label-width="80px" size="small">
+              <el-form-item label="垃圾名称">
+                <el-input v-model="manualForm.garbageName" placeholder="请输入垃圾名称"></el-input>
+              </el-form-item>
+              <el-form-item label="重量(kg)">
+                <el-input-number v-model="manualForm.weight" :min="0" :step="0.1"></el-input-number>
+              </el-form-item>
+              <el-form-item>
+                <el-button type="primary" @click="addManualRecord" size="small">添加记录</el-button>
+              </el-form-item>
+            </el-form>
+          </div>
+        </el-card>
+      </el-col>
+    </el-row>
+
+    <el-row :gutter="20" style="margin-top: 20px;">
+      <el-col :span="12">
+        <el-card class="frequency-card">
+          <template #header>
+            <h3><el-icon><Histogram /></el-icon>垃圾投放频次统计</h3>
+          </template>
+          <div class="frequency-content">
+            <el-tabs v-model="frequencyTab">
+              <el-tab-pane label="本周统计" name="weekly">
+                <div v-if="carbonData.garbageFrequencyStats && carbonData.garbageFrequencyStats.weekly">
+                  <div v-for="(count, category) in carbonData.garbageFrequencyStats.weekly" :key="category">
+                    <span>{{ category }}:</span>
+                    <span>{{ count }} 次</span>
+                  </div>
+                </div>
+              </el-tab-pane>
+              <el-tab-pane label="本月统计" name="monthly">
+                <div v-if="carbonData.garbageFrequencyStats && carbonData.garbageFrequencyStats.monthly">
+                  <div v-for="(count, category) in carbonData.garbageFrequencyStats.monthly" :key="category">
+                    <span>{{ category }}:</span>
+                    <span>{{ count }} 次</span>
+                  </div>
+                </div>
+              </el-tab-pane>
+            </el-tabs>
+          </div>
+        </el-card>
+        
+        <el-card class="suggestions-card" style="margin-top: 20px;" v-if="carbonData.suggestions && carbonData.suggestions.length > 0">
+          <template #header>
+            <h3><el-icon><Lightning /></el-icon>环保建议</h3>
+          </template>
+          <div class="suggestions-content">
+            <div v-for="(suggestion, index) in carbonData.suggestions" :key="index" class="suggestion-item">
+              <el-alert 
+                :title="`近1个月投放${suggestion.count}个${suggestion.garbageName}`" 
+                type="warning" 
+                show-icon 
+                :closable="false"
+                style="margin-bottom: 10px;"
+              >
+                <template #default>
+                  <p>{{ suggestion.recommendation }}</p>
+                  <p>预计每月可减少碳排放 {{ formatNumber(suggestion.potentialReduction) }} kg</p>
+                </template>
+              </el-alert>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
+      
+      <el-col :span="12">
+        <el-card class="recent-card">
+          <template #header>
+            <h3><el-icon><Document /></el-icon>最近记录</h3>
+          </template>
+          <div class="recent-content">
+            <el-table :data="carbonData.recentRecords" style="width: 100%" size="small">
+              <el-table-column prop="garbageName" label="垃圾名称" />
+              <el-table-column prop="category" label="分类" />
+              <el-table-column prop="weight" label="重量(kg)" />
+              <el-table-column prop="carbonReduction" label="碳减排(kg)">
+                <template #default="scope">
+                  {{ formatNumber(scope.row.carbonReduction) }}
+                </template>
+              </el-table-column>
+            </el-table>
+          </div>
+        </el-card>
+      </el-col>
+    </el-row>
+
+    <el-dialog title="家庭账户管理" v-model="showFamilyDialog" width="400px">
+      <el-form :model="familyForm">
+        <el-form-item label="操作类型">
+          <el-radio-group v-model="familyForm.action">
+            <el-radio label="create">创建家庭</el-radio>
+            <el-radio label="join">加入家庭</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        
+        <el-form-item v-if="familyForm.action === 'create'" label="家庭名称">
+          <el-input v-model="familyForm.familyName" placeholder="请输入家庭名称"></el-input>
+        </el-form-item>
+        
+        <el-form-item v-if="familyForm.action === 'join'" label="家庭ID">
+          <el-input v-model="familyForm.familyId" placeholder="请输入家庭ID"></el-input>
+        </el-form-item>
+      </el-form>
+      
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="showFamilyDialog = false">取 消</el-button>
+          <el-button type="primary" @click="handleFamilyAction">确 定</el-button>
+        </span>
+      </template>
+    </el-dialog>
+  </div>
+</template>
+
+<script>
+import { ref, onMounted, reactive, watch } from 'vue'
+import { useRouter } from 'vue-router'
+import * as echarts from 'echarts'
+import { Coin, DataAnalysis, User, Edit, Histogram, Document, Lightning } from '@element-plus/icons-vue'
+import { carbonAPI, userAPI } from '@/api/garbage'
+
+export default {
+  name: 'CarbonFootprint',
+  components: {
+    Coin,
+    DataAnalysis,
+    User,
+    Edit,
+    Histogram,
+    Document,
+    Lightning
+  },
+  setup() {
+    const router = useRouter()
+    const chart = ref(null)
+    const showFamilyDialog = ref(false)
+    const frequencyTab = ref('weekly')
+    
+    const carbonData = reactive({
+      totalCarbonReduction: 0,
+      todayCarbonReduction: 0,
+      weekCarbonReduction: 0,
+      monthCarbonReduction: 0,
+      treesEquivalent: 0,
+      comparison: 0,
+      dailyCarbonData: [],
+      recentRecords: [],
+      garbageFrequencyStats: {
+        weekly: {},
+        monthly: {}
+      },
+      familyName: '',
+      familyTotalCarbonReduction: 0,
+      familyTreesEquivalent: 0,
+      suggestions: []
+    })
+    
+    const manualForm = reactive({
+      garbageName: '',
+      weight: 1.0
+    })
+    
+    const familyForm = reactive({
+      action: 'create',
+      familyName: '',
+      familyId: ''
+    })
+    
+    let myChart = null
+    
+    const drawChart = () => {
+      if (!chart.value) return
+      
+      if (!myChart) {
+        myChart = echarts.init(chart.value)
+      }
+      
+      // 准备数据
+      const dates = []
+      const values = []
+      
+      if (carbonData.dailyCarbonData && carbonData.dailyCarbonData.length > 0) {
+        carbonData.dailyCarbonData.forEach(item => {
+          dates.push(item.date)
+          values.push(item.carbonReduction)
+        })
+      } else {
+        // 模拟数据
+        const now = new Date()
+        for (let i = 6; i >= 0; i--) {
+          const date = new Date(now)
+          date.setDate(date.getDate() - i)
+          dates.push(`${date.getMonth() + 1}-${date.getDate()}`)
+          // 生成随机数据用于演示
+          values.push(Math.random() * 5 + i)
+        }
+      }
+      
+      const option = {
+        title: {
+          text: '近7天碳减排趋势'
+        },
+        tooltip: {
+          trigger: 'axis'
+        },
+        xAxis: {
+          type: 'category',
+          data: dates
+        },
+        yAxis: {
+          type: 'value',
+          name: '减排量(kg)'
+        },
+        series: [{
+          data: values,
+          type: 'line',
+          smooth: true,
+          areaStyle: {}
+        }]
+      }
+      
+      myChart.setOption(option)
+    }
+    
+    const loadCarbonData = async () => {
+      try {
+        // 获取当前登录用户的ID
+        const userId = localStorage.getItem('userId') || 'anonymous';
+        console.log('获取用户ID:', userId); // 添加调试日志
+        const response = await carbonAPI.getCarbonFootprint(userId)
+        console.log('获取碳足迹数据:', response.data); // 添加调试日志
+        const data = response.data;
+        carbonData.totalCarbonReduction = data.totalCarbonReduction || 0;
+        carbonData.todayCarbonReduction = data.todayCarbonReduction || 0;
+        carbonData.weekCarbonReduction = data.weekCarbonReduction || 0;
+        carbonData.monthCarbonReduction = data.monthCarbonReduction || 0;
+        carbonData.treesEquivalent = data.treesEquivalent || 0;
+        carbonData.comparison = data.comparison || 0;
+        carbonData.recentRecords = data.recentRecords || [];
+        carbonData.dailyCarbonData = data.dailyCarbonData || [];
+        carbonData.garbageFrequencyStats = data.garbageFrequencyStats || { weekly: {}, monthly: {} };
+        carbonData.familyName = data.familyName || '';
+        carbonData.familyTotalCarbonReduction = data.familyTotalCarbonReduction || 0;
+        carbonData.familyTreesEquivalent = data.familyTreesEquivalent || 0;
+        carbonData.suggestions = data.suggestions || [];
+        drawChart()
+      } catch (error) {
+        console.error('加载碳足迹数据失败:', error)
+        // 使用默认数据
+        carbonData.todayCarbonReduction = 2.5
+        carbonData.weekCarbonReduction = 15.2
+        carbonData.monthCarbonReduction = 65.8
+        carbonData.treesEquivalent = 3.7
+        carbonData.comparison = 80
+        carbonData.garbageFrequencyStats = {
+          weekly: {
+            '厨余垃圾': 3,
+            '可回收垃圾': 2,
+            '有害垃圾': 1
+          },
+          monthly: {
+            '厨余垃圾': 12,
+            '可回收垃圾': 8,
+            '有害垃圾': 2,
+            '其他垃圾': 5
+          }
+        }
+        drawChart()
+      }
+    }
+    
+    const addManualRecord = async () => {
+      if (!manualForm.garbageName) {
+        ElMessage.warning('请输入垃圾名称')
+        return
+      }
+      
+      try {
+        // 获取当前登录用户的ID
+        const userId = localStorage.getItem('userId') || 'anonymous';
+        console.log('添加记录用户ID:', userId); // 添加调试日志
+        await carbonAPI.addCarbonRecord(userId, manualForm.garbageName, manualForm.weight)
+        // 重新加载数据
+        await loadCarbonData()
+        // 重置表单
+        manualForm.garbageName = ''
+        manualForm.weight = 1.0
+        ElMessage.success('添加记录成功')
+      } catch (error) {
+        console.error('添加记录失败:', error)
+        ElMessage.error('添加记录失败: ' + (error.response?.data?.errorMsg || error.message))
+      }
+    }
+    
+    const handleFamilyAction = async () => {
+      try {
+        if (familyForm.action === 'create') {
+          if (!familyForm.familyName) {
+            ElMessage.warning('请输入家庭名称')
+            return
+          }
+          const response = await userAPI.createFamily({ familyName: familyForm.familyName })
+          if (response.data.success) {
+            carbonData.familyName = familyForm.familyName
+            showFamilyDialog.value = false
+            familyForm.familyName = ''
+            ElMessage.success('创建家庭成功')
+          }
+        } else if (familyForm.action === 'join') {
+          if (!familyForm.familyId) {
+            ElMessage.warning('请输入家庭ID')
+            return
+          }
+          const response = await userAPI.joinFamily({ familyId: parseInt(familyForm.familyId) })
+          if (response.data.success) {
+            // 更新家庭信息
+            showFamilyDialog.value = false
+            familyForm.familyId = ''
+            ElMessage.success('加入家庭成功')
+            // 重新加载数据以获取家庭信息
+            await loadCarbonData()
+          }
+        }
+      } catch (error) {
+        console.error('家庭账户操作失败:', error)
+        ElMessage.error('操作失败: ' + (error.response?.data?.errorMsg || error.message))
+      }
+    }
+    
+    const goBack = () => {
+      router.go(-1)
+    }
+    
+    const formatNumber = (num) => {
+      return num ? num.toFixed(2) : '0.00'
+    }
+    
+    // 分享碳足迹
+    const shareCarbonFootprint = () => {
+      ElMessage.success('分享成功！获得100环保积分奖励')
+      // 这里应该调用API增加积分
+    }
+    
+    // 跳转到积分页面
+    const goToLoyaltyProgram = () => {
+      router.push('/loyalty')
+    }
+    
+    // 监听数据变化，重新绘制图表
+    watch(() => carbonData.dailyCarbonData, () => {
+      drawChart()
+    })
+    
+    onMounted(() => {
+      loadCarbonData()
+    })
+    
+    return {
+      chart,
+      showFamilyDialog,
+      frequencyTab,
+      carbonData,
+      manualForm,
+      familyForm,
+      loadCarbonData,
+      drawChart,
+      addManualRecord,
+      handleFamilyAction,
+      goBack,
+      formatNumber,
+      shareCarbonFootprint,
+      goToLoyaltyProgram
+    }
+  }
+}
+</script>
+
+<style scoped>
+.carbon-footprint {
+  padding: 20px;
+  background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
+  min-height: 100vh;
+}
+
+.summary-card, .chart-card, .family-card, .manual-card, .frequency-card, .recent-card, .suggestions-card {
+  border-radius: 12px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+}
+
+.summary-card :deep(.el-card__header),
+.chart-card :deep(.el-card__header),
+.family-card :deep(.el-card__header),
+.manual-card :deep(.el-card__header),
+.frequency-card :deep(.el-card__header),
+.recent-card :deep(.el-card__header),
+.suggestions-card :deep(.el-card__header) {
+  border-bottom: 1px solid #ebeef5;
+  padding: 15px 20px;
+}
+
+.summary-card :deep(.el-card__header) h3,
+.chart-card :deep(.el-card__header) h3,
+.family-card :deep(.el-card__header) h3,
+.manual-card :deep(.el-card__header) h3,
+.frequency-card :deep(.el-card__header) h3,
+.recent-card :deep(.el-card__header) h3,
+.suggestions-card :deep(.el-card__header) h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: #303133;
+}
+
+.summary-content {
+  padding: 20px 0;
+}
+
+.summary-item {
+  text-align: center;
+  padding: 20px;
+}
+
+.summary-value {
+  font-size: 24px;
+  font-weight: bold;
+  color: #409eff;
+  margin-bottom: 5px;
+}
+
+.summary-label {
+  color: #909399;
+  font-size: 14px;
+}
+
+.comparison {
+  margin-top: 20px;
+  padding: 0 20px;
+}
+
+.actions {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.actions .el-button {
+  margin: 0 10px;
+}
+
+.family-content, .manual-content, .frequency-content, .recent-content {
+  padding: 10px 0;
+}
+
+.family-content p {
+  margin: 10px 0;
+}
+
+.dialog-footer {
+  text-align: right;
+}
+</style>

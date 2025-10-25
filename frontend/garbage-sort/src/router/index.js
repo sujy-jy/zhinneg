@@ -14,6 +14,9 @@ import BlindBox from '../views/BlindBox.vue'
 import SpeechRecognition from '../views/SpeechRecognition.vue'
 import Regional from '../views/Regional.vue'
 import Community from '../views/Community.vue'
+import LoyaltyProgram from '../views/LoyaltyProgram.vue'
+import Challenges from '../views/Challenges.vue'
+import CulturalHeritage from '../views/CulturalHeritage.vue'
 
 const routes = [
   {
@@ -95,6 +98,21 @@ const routes = [
     path: '/community',
     name: 'Community',
     component: Community
+  },
+  {
+    path: '/loyalty',
+    name: 'LoyaltyProgram',
+    component: LoyaltyProgram
+  },
+  {
+    path: '/challenges',
+    name: 'Challenges',
+    component: Challenges
+  },
+  {
+    path: '/cultural',
+    name: 'CulturalHeritage',
+    component: CulturalHeritage
   }
 ]
 

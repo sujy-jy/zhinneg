@@ -110,6 +110,44 @@
               </div>
             </el-card>
           </el-col>
+          
+          <el-col :span="8">
+            <el-card class="stats-card" @click="goToLoyaltyProgram">
+              <div class="stats-content">
+                <el-icon :size="30"><Medal /></el-icon>
+                <div class="stats-text">
+                  <h4>环保积分</h4>
+                  <p>兑换丰富权益</p>
+                </div>
+              </div>
+            </el-card>
+          </el-col>
+        </el-row>
+        
+        <el-row :gutter="20" style="margin-top: 20px;">
+          <el-col :span="8">
+            <el-card class="stats-card" @click="goToChallenges">
+              <div class="stats-content">
+                <el-icon :size="30"><Trophy /></el-icon>
+                <div class="stats-text">
+                  <h4>环保挑战</h4>
+                  <p>参与挑战赢积分</p>
+                </div>
+              </div>
+            </el-card>
+          </el-col>
+          
+          <el-col :span="8">
+            <el-card class="stats-card" @click="goToCulturalHeritage">
+              <div class="stats-content">
+                <el-icon :size="30"><MagicStick /></el-icon>
+                <div class="stats-text">
+                  <h4>非遗+环保</h4>
+                  <p>传统文化新体验</p>
+                </div>
+              </div>
+            </el-card>
+          </el-col>
         </el-row>
       </el-main>
     </el-container>
@@ -119,7 +157,7 @@
 <script>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { Picture, Search, Document, Reading, Setting, MagicStick, Coin, Microphone, Location, House } from '@element-plus/icons-vue'
+import { Picture, Search, Document, Reading, Setting, MagicStick, Coin, Microphone, Location, House, Medal, Trophy } from '@element-plus/icons-vue'
 import { carbonAPI } from '@/api/garbage'
 
 export default {
@@ -134,7 +172,9 @@ export default {
     Coin,
     Microphone,
     Location,
-    House
+    House,
+    Medal,
+    Trophy
   },
   setup() {
     const router = useRouter()
@@ -218,6 +258,18 @@ export default {
       router.push('/community')
     }
     
+    const goToLoyaltyProgram = () => {
+      router.push('/loyalty')
+    }
+    
+    const goToChallenges = () => {
+      router.push('/challenges')
+    }
+    
+    const goToCulturalHeritage = () => {
+      router.push('/cultural')
+    }
+    
     const formatNumber = (num) => {
       return num ? num.toFixed(2) : '0.00'
     }
@@ -242,6 +294,9 @@ export default {
       goToScience,
       goToRegional,
       goToCommunity,
+      goToLoyaltyProgram,
+      goToChallenges,
+      goToCulturalHeritage,
       formatNumber
     }
   }
