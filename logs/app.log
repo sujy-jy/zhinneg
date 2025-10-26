@@ -9802,3 +9802,89 @@ com.atguigu.zhinenglajifenleizhushousheji.exception.BusinessException: 图像识
 2025-10-26 21:29:09.470 [http-nio-8080-exec-10] INFO  c.a.z.ai.DashScopeImageModel - 结果4: 名称=瓜果皮, 分类=厨余垃圾, 置信度=0.99, 建议=请投放至厨余垃圾桶。
 2025-10-26 21:29:09.499 [http-nio-8080-exec-10] INFO  c.a.z.c.ImageRecognitionController - 图像识别请求处理完成，结果: 成功
 2025-10-26 21:29:09.499 [http-nio-8080-exec-10] INFO  c.a.z.c.ImageRecognitionController - 识别到 4 个垃圾物品
+2025-10-26 21:32:33.033 [http-nio-8080-exec-4] INFO  c.a.z.c.ImageRecognitionController - 收到文件上传请求，文件名: 微信图片_20251018164104_589_9.jpg, 文件大小: 107459 bytes, 用户ID: 1
+2025-10-26 21:32:33.034 [http-nio-8080-exec-4] INFO  c.a.z.c.ImageRecognitionController - 文件转换为Base64完成，Base64字符串长度: 143280
+2025-10-26 21:32:33.034 [http-nio-8080-exec-4] INFO  c.a.z.c.ImageRecognitionController - 收到图像识别请求，用户ID: 1, Base64数据长度: 143280
+2025-10-26 21:32:33.034 [http-nio-8080-exec-4] INFO  c.a.z.s.GarbageRecognitionService - 用户 1 开始识别垃圾
+2025-10-26 21:32:33.034 [http-nio-8080-exec-4] INFO  c.a.z.ai.DashScopeImageModel - 开始调用DashScope图像识别API，Base64数据长度: 143280
+2025-10-26 21:32:40.047 [http-nio-8080-exec-4] INFO  c.a.z.ai.DashScopeImageModel - DashScope API调用成功
+2025-10-26 21:32:40.047 [http-nio-8080-exec-4] INFO  c.a.z.ai.DashScopeImageModel - 开始解析识别结果
+2025-10-26 21:32:40.047 [http-nio-8080-exec-4] INFO  c.a.z.ai.DashScopeImageModel - API返回内容: ```json
+[
+  {
+    "name": "塑料瓶",
+    "category": "可回收垃圾",
+    "confidence": 0.98,
+    "suggestion": "请将瓶身的标签撕下后，清洗干净并压扁，放入可回收垃圾桶。",
+    "complexProcessingSteps": [
+      "撕下瓶身标签",
+      "用清水冲洗干净",
+      "压扁塑料瓶以减少体积"
+    ],
+    "specialHandling": "",
+    "carbonReductionCoefficient": 0.15,
+    "unit": "个",
+    "recyclingValue": 0.2,
+    "environmentalTip": "塑料瓶回收后可制成新的塑料制品，减少对石油资源的依赖。",
+    "degradationTime": 450
+  },
+  {
+    "name": "纸团",
+    "category": "可回收垃圾",
+    "confidence": 0.97,
+    "suggestion": "请将纸团与其他废纸一起收集，放入可回收垃圾桶。",
+    "complexProcessingSteps": [
+      "确保纸团干燥无水渍",
+      "与其他废纸混合收集"
+    ],
+    "specialHandling": "",
+    "carbonReductionCoefficient": 0.03,
+    "unit": "个",
+    "recyclingValue": 0.05,
+    "environmentalTip": "废纸回收可减少树木砍伐，保护森林资源。",
+    "degradationTime": 2
+  },
+  {
+    "name": "易拉罐",
+    "category": "可回收垃圾",
+    "confidence": 0.96,
+    "suggestion": "请将易拉罐清洗干净后，放入可回收垃圾桶。",
+    "complexProcessingSteps": [
+      "用清水冲洗干净",
+      "去除残留液体"
+    ],
+    "specialHandling": "",
+    "carbonReductionCoefficient": 0.2,
+    "unit": "个",
+    "recyclingValue": 0.3,
+    "environmentalTip": "金属回收可节约能源，减少矿石开采。",
+    "degradationTime": 100
+  },
+  {
+    "name": "香蕉皮",
+    "category": "厨余垃圾",
+    "confidence": 0.99,
+    "suggestion": "请将香蕉皮单独收集，放入厨余垃圾桶。",
+    "complexProcessingSteps": [
+      "避免与其他垃圾混合",
+      "尽快处理以防止异味"
+    ],
+    "specialHandling": "厨余垃圾应进行堆肥处理，转化为有机肥料。",
+    "carbonReductionCoefficient": 0.01,
+    "unit": "个",
+    "recyclingValue": 0.01,
+    "environmentalTip": "厨余垃圾通过堆肥可以减少垃圾填埋量，改善土壤质量。",
+    "degradationTime": 1
+  }
+]
+```
+2025-10-26 21:32:40.047 [http-nio-8080-exec-4] INFO  c.a.z.ai.DashScopeImageModel - 解析后的识别结果数量: 4
+2025-10-26 21:32:40.047 [http-nio-8080-exec-4] INFO  c.a.z.ai.DashScopeImageModel - 结果1: 名称=塑料瓶, 分类=可回收垃圾, 置信度=0.98, 建议=请将瓶身的标签撕下后，清洗干净并压扁，放入可回收垃圾桶。
+2025-10-26 21:32:40.047 [http-nio-8080-exec-4] INFO  c.a.z.ai.DashScopeImageModel - 结果2: 名称=纸团, 分类=可回收垃圾, 置信度=0.97, 建议=请将纸团与其他废纸一起收集，放入可回收垃圾桶。
+2025-10-26 21:32:40.047 [http-nio-8080-exec-4] INFO  c.a.z.ai.DashScopeImageModel - 结果3: 名称=易拉罐, 分类=可回收垃圾, 置信度=0.96, 建议=请将易拉罐清洗干净后，放入可回收垃圾桶。
+2025-10-26 21:32:40.047 [http-nio-8080-exec-4] INFO  c.a.z.ai.DashScopeImageModel - 结果4: 名称=瓜果皮, 分类=厨余垃圾, 置信度=0.99, 建议=请投放至厨余垃圾桶。
+2025-10-26 21:32:40.075 [http-nio-8080-exec-4] INFO  c.a.z.c.ImageRecognitionController - 图像识别请求处理完成，结果: 成功
+2025-10-26 21:32:40.075 [http-nio-8080-exec-4] INFO  c.a.z.c.ImageRecognitionController - 识别到 4 个垃圾物品
+2025-10-26 21:37:06.394 [http-nio-8080-exec-8] INFO  c.a.z.c.CarbonFootprintController - 获取用户 1 的碳足迹数据
+2025-10-26 21:40:00.847 [http-nio-8080-exec-9] INFO  c.a.z.c.CarbonFootprintController - 获取用户 1 的碳足迹数据
+2025-10-26 21:43:16.773 [http-nio-8080-exec-10] INFO  c.a.z.c.CarbonFootprintController - 获取用户 1 的碳足迹数据

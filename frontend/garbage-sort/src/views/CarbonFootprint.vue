@@ -40,6 +40,33 @@
               </el-col>
             </el-row>
             
+            <!-- 碳排目标进度条 -->
+            <div class="carbon-goal" v-if="carbonData.monthlyGoal">
+              <h4>本月减碳目标</h4>
+              <el-progress 
+                :percentage="Math.min(100, Math.round((carbonData.monthCarbonReduction / carbonData.monthlyGoal.target) * 100))" 
+                :status="getGoalStatus()"
+                :stroke-width="20"
+                striped
+                striped-flow
+              />
+              <div class="goal-details">
+                <span>已达成: {{ formatNumber(carbonData.monthCarbonReduction) }}kg</span>
+                <span>目标: {{ formatNumber(carbonData.monthlyGoal.target) }}kg</span>
+                <span v-if="carbonData.monthlyGoal.remaining > 0">
+                  还需减碳: {{ formatNumber(carbonData.monthlyGoal.remaining) }}kg
+                </span>
+              </div>
+              <div class="goal-suggestions" v-if="carbonData.monthlyGoal.suggestions && carbonData.monthlyGoal.suggestions.length > 0">
+                <p><strong>建议行动:</strong></p>
+                <ul>
+                  <li v-for="(suggestion, index) in carbonData.monthlyGoal.suggestions" :key="index">
+                    {{ suggestion }}
+                  </li>
+                </ul>
+              </div>
+            </div>
+            
             <div class="comparison" v-if="carbonData.comparison">
               <el-alert
                 :title="`您本月碳减排量超过 ${carbonData.comparison.toFixed(0)}% 的用户`"
@@ -47,6 +74,30 @@
                 show-icon
                 :closable="false"
               >
+              </el-alert>
+            </div>
+            
+            <!-- 场景化碳排对比 -->
+            <div class="scenario-comparison" v-if="carbonData.weekCarbonReduction > 0">
+              <h4>场景化碳排对比</h4>
+              <el-alert type="info" show-icon :closable="false">
+                <template #default>
+                  <p>本周您通过垃圾分类减少碳排 {{ formatNumber(carbonData.weekCarbonReduction) }}kg，相当于：</p>
+                  <div class="comparison-items">
+                    <div class="comparison-item">
+                      少开 {{ Math.round(carbonData.weekCarbonReduction / 0.2) }} 公里汽车
+                      <span class="comparison-note">(约 0.2kg 碳排/公里)</span>
+                    </div>
+                    <div class="comparison-item">
+                      使用 {{ Math.round(carbonData.weekCarbonReduction / 0.05) }} 次可降解袋
+                      <span class="comparison-note">(比传统袋减碳 0.05kg/次)</span>
+                    </div>
+                    <div class="comparison-item">
+                      节约 {{ Math.round(carbonData.weekCarbonReduction / 0.15) }} 度电
+                      <span class="comparison-note">(约 0.15kg 碳排/度)</span>
+                    </div>
+                  </div>
+                </template>
               </el-alert>
             </div>
             
@@ -215,6 +266,7 @@
 import { ref, onMounted, reactive, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import * as echarts from 'echarts'
+import { ElMessage } from 'element-plus'
 import { Coin, DataAnalysis, User, Edit, Histogram, Document, Lightning } from '@element-plus/icons-vue'
 import { carbonAPI, userAPI } from '@/api/garbage'
 
@@ -251,7 +303,15 @@ export default {
       familyName: '',
       familyTotalCarbonReduction: 0,
       familyTreesEquivalent: 0,
-      suggestions: []
+      suggestions: [],
+      // 新增碳排目标数据
+      monthlyGoal: {
+        target: 0,
+        current: 0,
+        remaining: 0,
+        progress: 0,
+        suggestions: []
+      }
     })
     
     const manualForm = reactive({
@@ -321,6 +381,15 @@ export default {
       myChart.setOption(option)
     }
     
+    // 获取目标状态
+    const getGoalStatus = () => {
+      if (!carbonData.monthlyGoal) return ''
+      const progress = (carbonData.monthCarbonReduction / carbonData.monthlyGoal.target) * 100
+      if (progress >= 100) return 'success'
+      if (progress >= 75) return 'warning'
+      return ''
+    }
+    
     const loadCarbonData = async () => {
       try {
         // 获取当前登录用户的ID
@@ -342,6 +411,20 @@ export default {
         carbonData.familyTotalCarbonReduction = data.familyTotalCarbonReduction || 0;
         carbonData.familyTreesEquivalent = data.familyTreesEquivalent || 0;
         carbonData.suggestions = data.suggestions || [];
+        
+        // 设置月度目标数据
+        carbonData.monthlyGoal = {
+          target: 50, // 默认目标50kg
+          current: carbonData.monthCarbonReduction,
+          remaining: Math.max(0, 50 - carbonData.monthCarbonReduction),
+          progress: Math.min(100, (carbonData.monthCarbonReduction / 50) * 100),
+          suggestions: [
+            '每周少点 1 次外卖（减碳 2kg/次）',
+            '步行代替 3 次短途出行（减碳 1.5kg/次）',
+            '使用可重复利用购物袋（减碳 0.1kg/次）'
+          ]
+        }
+        
         drawChart()
       } catch (error) {
         console.error('加载碳足迹数据失败:', error)
@@ -364,6 +447,20 @@ export default {
             '其他垃圾': 5
           }
         }
+        
+        // 设置默认月度目标数据
+        carbonData.monthlyGoal = {
+          target: 50,
+          current: carbonData.monthCarbonReduction,
+          remaining: Math.max(0, 50 - carbonData.monthCarbonReduction),
+          progress: Math.min(100, (carbonData.monthCarbonReduction / 50) * 100),
+          suggestions: [
+            '每周少点 1 次外卖（减碳 2kg/次）',
+            '步行代替 3 次短途出行（减碳 1.5kg/次）',
+            '使用可重复利用购物袋（减碳 0.1kg/次）'
+          ]
+        }
+        
         drawChart()
       }
     }
@@ -468,7 +565,8 @@ export default {
       goBack,
       formatNumber,
       shareCarbonFootprint,
-      goToLoyaltyProgram
+      goToLoyaltyProgram,
+      getGoalStatus
     }
   }
 }
@@ -530,6 +628,70 @@ export default {
 .summary-label {
   color: #909399;
   font-size: 14px;
+}
+
+/* 碳排目标样式 */
+.carbon-goal {
+  margin: 20px 0;
+  padding: 15px;
+  background-color: #f0f9eb;
+  border-radius: 8px;
+  border: 1px solid #e1f3d8;
+}
+
+.carbon-goal h4 {
+  margin: 0 0 10px 0;
+  color: #67c23a;
+}
+
+.goal-details {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  font-size: 14px;
+  color: #606266;
+}
+
+.goal-suggestions {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #606266;
+}
+
+.goal-suggestions ul {
+  margin: 5px 0 0 0;
+  padding-left: 20px;
+}
+
+.goal-suggestions li {
+  margin-bottom: 3px;
+}
+
+/* 场景化碳排对比样式 */
+.scenario-comparison {
+  margin: 20px 0;
+}
+
+.scenario-comparison h4 {
+  margin: 0 0 10px 0;
+  color: #409eff;
+}
+
+.comparison-items {
+  margin-top: 10px;
+}
+
+.comparison-item {
+  margin-bottom: 8px;
+  padding: 8px;
+  background-color: #ecf5ff;
+  border-radius: 4px;
+}
+
+.comparison-note {
+  font-size: 12px;
+  color: #909399;
+  margin-left: 5px;
 }
 
 .comparison {
