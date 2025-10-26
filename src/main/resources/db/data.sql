@@ -77,12 +77,24 @@ INSERT INTO green_alternatives (original_product, original_category, alternative
 
 -- 插入虚拟绿色商品数据
 INSERT INTO green_products (name, description, price, carbon_reduction, points_ratio, image_url, created_at) VALUES
-('可降解垃圾袋', '由可降解材料制成的环保垃圾袋，30个装', 200, 0.5, 3, 'https://example.com/images/biodegradable-bags.jpg', NOW()),
-('竹制餐具套装', '由天然竹子制成的一次性餐具套装，包含碗、盘、筷子、勺子', 350, 0.8, 3, 'https://example.com/images/bamboo-utensils.jpg', NOW()),
-('无塑包装零食礼盒', '采用无塑料包装的有机坚果零食礼盒', 500, 0.3, 3, 'https://example.com/images/plastic-free-snacks.jpg', NOW()),
-('环保购物袋', '由可回收材料制成的时尚购物袋，5个装', 150, 0.2, 3, 'https://example.com/images/eco-bags.jpg', NOW()),
-('竹纤维毛巾', '由天然竹纤维制成的抗菌毛巾', 280, 0.4, 3, 'https://example.com/images/bamboo-towel.jpg', NOW()),
-('太阳能充电宝', '内置太阳能板的便携式充电宝', 800, 1.2, 3, 'https://example.com/images/solar-powerbank.jpg', NOW());
+('可降解垃圾袋', '由可降解材料制成的环保垃圾袋，30个装', 200, 0.5, 3, '/images/degradable_bag.jpg', NOW()),
+('竹制餐具套装', '由天然竹子制成的一次性餐具套装，包含碗、盘、筷子、勺子', 350, 0.8, 3, '/images/bamboo_ware_set.jpg', NOW()),
+('无塑包装零食礼盒', '采用无塑料包装的有机坚果零食礼盒', 500, 0.3, 3, '/images/plastic_free_packaged.jpg', NOW()),
+('环保购物袋', '由可回收材料制成的时尚购物袋，5个装', 150, 0.2, 3, '/images/eco_friendly_shopping_bag.jpg', NOW()),
+('竹纤维毛巾', '由天然竹纤维制成的抗菌毛巾', 280, 0.4, 3, '/images/bamboo_fiber_towel.jpg', NOW()),
+('太阳能充电宝', '内置太阳能板的便携式充电宝', 800, 1.2, 3, '/images/solar_power_bank.jpg', NOW()),
+('可降解牙刷', '由玉米淀粉等可降解材料制成的环保牙刷，3支装', 120, 0.1, 3, '/images/biodegradable_toothbrush.jpg', NOW()),
+('竹制砧板', '由天然竹子制成的抗菌砧板', 300, 0.6, 3, '/images/bamboo_chopping_board.jpg', NOW()),
+('环保保温杯', '由不锈钢制成的双层保温杯，无塑料部件', 450, 0.7, 3, '/images/eco_water_bottle.jpg', NOW()),
+('有机棉T恤', '由100%有机棉制成的舒适T恤', 380, 0.9, 3, '/images/organic_cotton_tshirt.jpg', NOW()),
+('可重复使用硅胶食品袋', '食品级硅胶制成，可重复使用的食品储存袋，5件套', 250, 0.3, 3, '/images/biodegradable_toothbrush.jpg', NOW()),
+('椰子纤维床垫', '由天然椰子纤维制成的环保床垫', 1200, 2.0, 3, '/images/coconut_mattress.jpg', NOW()),
+('竹纤维床单', '由天然竹纤维制成的透气抗菌床单', 550, 0.8, 3, '/images/bamboo_bed_sheet.jpg', NOW()),
+('可降解花盆', '由可降解材料制成的植物花盆，可直接种植', 80, 0.15, 3, '/images/biodegradable_plant_pot.jpg', NOW()),
+('再生玻璃水杯', '由回收玻璃制成的透明水杯', 200, 0.4, 3, '/images/recycled_glass_cup.jpg', NOW()),
+('环保笔记本', '由再生纸和天然装订材料制成的笔记本', 60, 0.25, 3, '/images/eco_notebook.jpg', NOW()),
+('竹制办公用品套装', '包含竹制笔筒、尺子、文件夹等的办公用品套装', 280, 0.5, 3, '/images/bamboo_office_supply_set.jpg', NOW()),
+('太阳能庭院灯', '利用太阳能充电的LED庭院灯', 350, 0.9, 3, '/images/solar_garden_lamp.jpg', NOW());
 
 -- 插入虚拟交易记录示例数据（可选）
 -- INSERT INTO virtual_transactions (user_id, product_id, product_name, amount, points_earned, carbon_reduction, transaction_time, status) VALUES

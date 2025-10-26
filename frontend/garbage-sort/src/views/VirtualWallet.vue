@@ -176,7 +176,7 @@ export default {
     const purchasedProduct = ref(null)
     
     // 默认商品图片
-    const defaultProductImage = ref('https://example.com/images/default-product.jpg')
+    const defaultProductImage = ref('/images/default-product.jpg')
     
     // 返回上一页
     const goBack = () => {

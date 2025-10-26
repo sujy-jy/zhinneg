@@ -311,21 +311,21 @@ export default {
             name: '可降解垃圾袋', 
             description: '环保可降解垃圾袋20个装', 
             points: 300, 
-            image: '/images/rewards/biodegradable-bags.jpg' 
+            image: '/images/rewards/Degradable_Waste.jpg.jpg' 
           },
           { 
             id: 2, 
             name: '环保购物袋', 
             description: '时尚环保购物袋', 
             points: 300, 
-            image: '/images/rewards/shopping-bag.jpg' 
+            image: '/images/rewards/Friendly_Shopping_Bag.jpg' 
           },
           { 
             id: 3, 
             name: '免费上门回收服务', 
             description: '社区回收点免费上门回收服务一次', 
             points: 500, 
-            image: '/images/rewards/pickup-service.jpg' 
+            image: '/images/rewards/doorstep-recycling-service.jpg' 
           }
         ]
         
