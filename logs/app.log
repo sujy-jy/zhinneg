@@ -7369,3 +7369,124 @@ java.lang.IllegalStateException: 用户未登录
 	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:659)
 	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63)
 	at java.base/java.lang.Thread.run(Thread.java:833)
+2025-10-26 18:44:52.508 [http-nio-8080-exec-6] INFO  c.a.z.c.ImageRecognitionController - 收到文件上传请求，文件名: 解决 SQL 插入值与列数不匹配问题 (3).png, 文件大小: 2352817 bytes, 用户ID: 1
+2025-10-26 18:44:52.560 [http-nio-8080-exec-6] INFO  c.a.z.c.ImageRecognitionController - 文件转换为Base64完成，Base64字符串长度: 3137092
+2025-10-26 18:44:52.560 [http-nio-8080-exec-6] INFO  c.a.z.c.ImageRecognitionController - 收到图像识别请求，用户ID: 1, Base64数据长度: 3137092
+2025-10-26 18:44:52.560 [http-nio-8080-exec-6] INFO  c.a.z.s.GarbageRecognitionService - 用户 1 开始识别垃圾
+2025-10-26 18:44:52.562 [http-nio-8080-exec-6] INFO  c.a.z.ai.DashScopeImageModel - 开始调用DashScope图像识别API，Base64数据长度: 3137092
+2025-10-26 18:44:58.139 [http-nio-8080-exec-6] INFO  c.a.z.ai.DashScopeImageModel - DashScope API调用成功
+2025-10-26 18:44:58.139 [http-nio-8080-exec-6] INFO  c.a.z.ai.DashScopeImageModel - 开始解析识别结果
+2025-10-26 18:44:58.139 [http-nio-8080-exec-6] INFO  c.a.z.ai.DashScopeImageModel - API返回内容: ```json
+[
+  {
+    "name": "牛奶盒",
+    "category": "可回收垃圾",
+    "confidence": 0.98,
+    "suggestion": "清洗干净后压扁，放入可回收物垃圾桶。",
+    "complexProcessingSteps": [
+      "1. 将牛奶盒内的残留液体倒出。",
+      "2. 用清水冲洗干净，去除残留物。",
+      "3. 压扁牛奶盒以减少体积。",
+      "4. 放入可回收物垃圾桶。"
+    ],
+    "specialHandling": "",
+    "carbonReductionCoefficient": 0.03,
+    "unit": "个"
+  },
+  {
+    "name": "橘子皮",
+    "category": "厨余垃圾",
+    "confidence": 0.99,
+    "suggestion": "直接投入厨余垃圾桶。",
+    "complexProcessingSteps": [
+      "1. 将橘子皮与其他厨余垃圾一起收集。",
+      "2. 投入指定的厨余垃圾桶中。"
+    ],
+    "specialHandling": "",
+    "carbonReductionCoefficient": 0.02,
+    "unit": "个"
+  },
+  {
+    "name": "电池",
+    "category": "有害垃圾",
+    "confidence": 0.99,
+    "suggestion": "投入有害垃圾专用收集容器或指定回收点。",
+    "complexProcessingSteps": [
+      "1. 将电池单独存放，避免与其他垃圾混合。",
+      "2. 投入社区或公共场所设置的有害垃圾回收箱。",
+      "3. 或者联系当地环卫部门进行专业回收。"
+    ],
+    "specialHandling": "电池含有重金属和电解液，不可随意丢弃，需专门处理以防止污染环境。",
+    "carbonReductionCoefficient": 0.15,
+    "unit": "节"
+  }
+]
+```
+2025-10-26 18:44:58.163 [http-nio-8080-exec-6] INFO  c.a.z.ai.DashScopeImageModel - 解析后的识别结果数量: 3
+2025-10-26 18:44:58.164 [http-nio-8080-exec-6] INFO  c.a.z.ai.DashScopeImageModel - 结果1: 名称=牛奶盒, 分类=可回收垃圾, 置信度=0.98, 建议=清洗干净后压扁，放入可回收物垃圾桶。
+2025-10-26 18:44:58.164 [http-nio-8080-exec-6] INFO  c.a.z.ai.DashScopeImageModel - 结果2: 名称=瓜果皮, 分类=厨余垃圾, 置信度=0.99, 建议=请投放至厨余垃圾桶。
+2025-10-26 18:44:58.164 [http-nio-8080-exec-6] INFO  c.a.z.ai.DashScopeImageModel - 结果3: 名称=电池, 分类=有害垃圾, 置信度=0.99, 建议=投入有害垃圾专用收集容器或指定回收点。
+2025-10-26 18:44:58.198 [http-nio-8080-exec-6] INFO  c.a.z.s.GarbageRecognitionService - 用户 1 识别到新垃圾物品: 牛奶盒
+2025-10-26 18:44:58.236 [http-nio-8080-exec-6] INFO  c.a.z.s.GarbageRecognitionService - 为垃圾 牛奶盒 估算碳减排系数: 0.12783333333333335
+2025-10-26 18:44:58.302 [http-nio-8080-exec-6] INFO  c.a.z.s.GarbageRecognitionService - 为垃圾 电池 估算碳减排系数: 0.02
+2025-10-26 18:44:58.307 [http-nio-8080-exec-6] INFO  c.a.z.c.ImageRecognitionController - 图像识别请求处理完成，结果: 成功
+2025-10-26 18:44:58.307 [http-nio-8080-exec-6] INFO  c.a.z.c.ImageRecognitionController - 识别到 3 个垃圾物品
+2025-10-26 18:44:58.382 [http-nio-8080-exec-5] ERROR c.a.z.e.GlobalExceptionHandler - 系统异常
+java.lang.IllegalStateException: 用户未登录
+	at com.atguigu.zhinenglajifenleizhushousheji.controller.RecordController.saveRecord(RecordController.java:30)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:255)
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:188)
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:118)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:926)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:831)
+	at org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:87)
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:1089)
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:979)
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1014)
+	at org.springframework.web.servlet.FrameworkServlet.doPost(FrameworkServlet.java:914)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:590)
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:885)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:658)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:206)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:150)
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:51)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:175)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:150)
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:175)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:150)
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:175)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:150)
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:201)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:175)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:150)
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:167)
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:90)
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:482)
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:115)
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:93)
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:74)
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:344)
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:391)
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63)
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:896)
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1736)
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1191)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:659)
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63)
+	at java.base/java.lang.Thread.run(Thread.java:833)
+2025-10-26 18:44:58.391 [http-nio-8080-exec-8] INFO  c.a.z.c.GreenAlternativeController - 获取垃圾 牛奶盒 的绿色替代品
+2025-10-26 18:44:58.391 [http-nio-8080-exec-8] INFO  c.a.z.s.GreenAlternativeService - 查找垃圾 牛奶盒 的绿色替代品
+2025-10-26 18:45:02.787 [http-nio-8080-exec-9] INFO  c.a.z.c.CarbonFootprintController - 获取用户 1 的碳足迹数据
+2025-10-26 18:46:09.986 [SpringApplicationShutdownHook] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+2025-10-26 18:46:09.995 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2025-10-26 18:46:09.999 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.

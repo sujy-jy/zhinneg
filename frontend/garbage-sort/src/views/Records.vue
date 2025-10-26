@@ -76,7 +76,7 @@ export default {
     const loadRecords = async () => {
       try {
         loading.value = true
-        const response = await recordAPI.getRecords('anonymous', currentPage.value - 1, pageSize.value)
+        const response = await recordAPI.getRecordsByUserId('anonymous', currentPage.value - 1, pageSize.value)
         records.value = response.data.content
         total.value = response.data.totalElements
       } catch (error) {
