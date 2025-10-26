@@ -1,29 +1,27 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import Home from '../views/Home.vue'
-import Login from '../views/Login.vue'
-import Register from '../views/Register.vue'
-import ImageRecognition from '../views/ImageRecognition.vue'
-import TextSearch from '../views/TextSearch.vue'
-import SpeechRecognition from '../views/SpeechRecognition.vue'
-import GarbageThrow from '../views/GarbageThrow.vue'
-import CarbonFootprint from '../views/CarbonFootprint.vue'
-import Records from '../views/Records.vue'
-import Settings from '../views/Settings.vue'
-import BlindBox from '../views/BlindBox.vue'
-import Science from '../views/Science.vue'
-import CulturalHeritage from '../views/CulturalHeritage.vue'
-import Challenges from '../views/Challenges.vue'
-import LoyaltyProgram from '../views/LoyaltyProgram.vue'
-import Regional from '../views/Regional.vue'
-import Community from '../views/Community.vue'
-import EcoProductSearch from '../views/EcoProductSearch.vue'
-import GreenAlternatives from '../views/GreenAlternatives.vue'
+import Login from '@/views/Login.vue'
+import Register from '@/views/Register.vue'
+import Home from '@/views/Home.vue'
+import ImageRecognition from '@/views/ImageRecognition.vue'
+import TextSearch from '@/views/TextSearch.vue'
+import SpeechRecognition from '@/views/SpeechRecognition.vue'
+import GarbageThrow from '@/views/GarbageThrow.vue'
+import CarbonFootprint from '@/views/CarbonFootprint.vue'
+import Records from '@/views/Records.vue'
+import BlindBox from '@/views/BlindBox.vue'
+import Science from '@/views/Science.vue'
+import Regional from '@/views/Regional.vue'
+import Community from '@/views/Community.vue'
+import LoyaltyProgram from '@/views/LoyaltyProgram.vue'
+import EcoProductSearch from '@/views/EcoProductSearch.vue'
+import GreenAlternatives from '@/views/GreenAlternatives.vue'
+import Settings from '@/views/Settings.vue'
+import VirtualWallet from '@/views/VirtualWallet.vue'
 
 const routes = [
   {
     path: '/',
-    name: 'Home',
-    component: Home
+    redirect: '/login'
   },
   {
     path: '/login',
@@ -37,7 +35,7 @@ const routes = [
   },
   {
     path: '/home',
-    name: 'HomeRedirect',
+    name: 'Home',
     component: Home
   },
   {
@@ -71,11 +69,6 @@ const routes = [
     component: Records
   },
   {
-    path: '/settings',
-    name: 'Settings',
-    component: Settings
-  },
-  {
     path: '/blindbox',
     name: 'BlindBox',
     component: BlindBox
@@ -84,21 +77,6 @@ const routes = [
     path: '/science',
     name: 'Science',
     component: Science
-  },
-  {
-    path: '/cultural',
-    name: 'CulturalHeritage',
-    component: CulturalHeritage
-  },
-  {
-    path: '/challenges',
-    name: 'Challenges',
-    component: Challenges
-  },
-  {
-    path: '/loyalty',
-    name: 'LoyaltyProgram',
-    component: LoyaltyProgram
   },
   {
     path: '/regional',
@@ -111,6 +89,11 @@ const routes = [
     component: Community
   },
   {
+    path: '/loyalty',
+    name: 'LoyaltyProgram',
+    component: LoyaltyProgram
+  },
+  {
     path: '/eco-product-search',
     name: 'EcoProductSearch',
     component: EcoProductSearch
@@ -119,6 +102,16 @@ const routes = [
     path: '/green-alternatives',
     name: 'GreenAlternatives',
     component: GreenAlternatives
+  },
+  {
+    path: '/settings',
+    name: 'Settings',
+    component: Settings
+  },
+  {
+    path: '/virtual-wallet',
+    name: 'VirtualWallet',
+    component: VirtualWallet
   }
 ]
 

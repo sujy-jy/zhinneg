@@ -74,3 +74,16 @@ INSERT INTO green_alternatives (original_product, original_category, alternative
 ('废纸巾', '其他垃圾', '竹纤维纸巾', '其他垃圾', '天然品牌', '由竹纤维制成的环保纸巾', 0.02, 0.01, 0.01, '1-2个月', '1个月', '属于其他垃圾，但可自然降解，对环境友好', 'https://example.com/bamboo-tissue', NOW()),
 ('废纸巾', '其他垃圾', '有机棉手帕', '其他垃圾', '手工品牌', '由有机棉制成的可重复使用手帕', 0.02, 0.001, 0.019, '1-2个月', '可重复使用', '属于其他垃圾，但可重复使用，减少浪费', 'https://example.com/cotton-handkerchief', NOW()),
 ('烟蒂', '其他垃圾', '电子烟', '其他垃圾', '科技品牌', '可充电电子烟，减少一次性烟蒂', 0.1, 0.02, 0.08, '不可降解', '可重复使用', '属于其他垃圾，但可重复使用，减少浪费', 'https://example.com/e-cigarette', NOW());
+
+-- 插入虚拟绿色商品数据
+INSERT INTO green_products (name, description, price, carbon_reduction, points_ratio, image_url, created_at) VALUES
+('可降解垃圾袋', '由可降解材料制成的环保垃圾袋，30个装', 200, 0.5, 3, 'https://example.com/images/biodegradable-bags.jpg', NOW()),
+('竹制餐具套装', '由天然竹子制成的一次性餐具套装，包含碗、盘、筷子、勺子', 350, 0.8, 3, 'https://example.com/images/bamboo-utensils.jpg', NOW()),
+('无塑包装零食礼盒', '采用无塑料包装的有机坚果零食礼盒', 500, 0.3, 3, 'https://example.com/images/plastic-free-snacks.jpg', NOW()),
+('环保购物袋', '由可回收材料制成的时尚购物袋，5个装', 150, 0.2, 3, 'https://example.com/images/eco-bags.jpg', NOW()),
+('竹纤维毛巾', '由天然竹纤维制成的抗菌毛巾', 280, 0.4, 3, 'https://example.com/images/bamboo-towel.jpg', NOW()),
+('太阳能充电宝', '内置太阳能板的便携式充电宝', 800, 1.2, 3, 'https://example.com/images/solar-powerbank.jpg', NOW());
+
+-- 插入虚拟交易记录示例数据（可选）
+-- INSERT INTO virtual_transactions (user_id, product_id, product_name, amount, points_earned, carbon_reduction, transaction_time, status) VALUES
+-- (1, 1, '可降解垃圾袋', 200, 600, 0.5, NOW(), 'SUCCESS');

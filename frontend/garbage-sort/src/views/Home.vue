@@ -2,12 +2,12 @@
   <div class="home">
     <div class="header">
       <h1>智能垃圾分类助手</h1>
-      <p>让垃圾分类变得更简单、更智能</p>
+      <p>让垃圾分类变得更简单、更环保</p>
     </div>
     
     <div class="content">
       <el-row :gutter="20">
-        <el-col :span="12">
+        <el-col :span="8">
           <el-card class="feature-card" @click="goToImageRecognition">
             <div class="card-content">
               <div class="icon">
@@ -19,166 +19,190 @@
           </el-card>
         </el-col>
         
-        <el-col :span="12">
+        <el-col :span="8">
           <el-card class="feature-card" @click="goToTextSearch">
             <div class="card-content">
               <div class="icon">
                 <el-icon :size="40" color="#67C23A"><Document /></el-icon>
               </div>
               <h3>文本搜索</h3>
-              <p>输入垃圾名称查询</p>
+              <p>输入垃圾名称查询分类</p>
             </div>
           </el-card>
         </el-col>
-      </el-row>
-      
-      <el-row :gutter="20">
-        <el-col :span="12">
+        
+        <el-col :span="8">
           <el-card class="feature-card" @click="goToSpeechRecognition">
             <div class="card-content">
               <div class="icon">
                 <el-icon :size="40" color="#E6A23C"><Microphone /></el-icon>
               </div>
               <h3>语音识别</h3>
-              <p>语音描述垃圾信息</p>
+              <p>语音输入查询垃圾类型</p>
             </div>
           </el-card>
         </el-col>
         
-        <el-col :span="12">
+        <el-col :span="8">
           <el-card class="feature-card" @click="goToGarbageThrow">
             <div class="card-content">
               <div class="icon">
                 <el-icon :size="40" color="#F56C6C"><Position /></el-icon>
               </div>
-              <h3>模拟投掷</h3>
-              <p>游戏化学习分类</p>
+              <h3>垃圾投掷</h3>
+              <p>垃圾分类小游戏</p>
             </div>
           </el-card>
         </el-col>
-      </el-row>
-      
-      <el-row :gutter="20">
-        <el-col :span="12">
+        
+        <el-col :span="8">
           <el-card class="feature-card" @click="goToCarbonFootprint">
             <div class="card-content">
               <div class="icon">
                 <el-icon :size="40" color="#909399"><DataAnalysis /></el-icon>
               </div>
               <h3>碳足迹</h3>
-              <p>查看环保贡献</p>
+              <p>查看环保贡献统计</p>
             </div>
           </el-card>
         </el-col>
         
-        <el-col :span="12">
+        <el-col :span="8">
           <el-card class="feature-card" @click="goToRecords">
             <div class="card-content">
               <div class="icon">
                 <el-icon :size="40" color="#409EFF"><Tickets /></el-icon>
               </div>
-              <h3>分类记录</h3>
-              <p>历史查询记录</p>
+              <h3>识别记录</h3>
+              <p>查看历史识别记录</p>
             </div>
           </el-card>
         </el-col>
-      </el-row>
-      
-      <el-row :gutter="20">
-        <el-col :span="12">
+        
+        <el-col :span="8">
           <el-card class="feature-card" @click="goToBlindBox">
             <div class="card-content">
               <div class="icon">
                 <el-icon :size="40" color="#67C23A"><Help /></el-icon>
               </div>
               <h3>垃圾盲盒</h3>
-              <p>趣味答题挑战</p>
+              <p>垃圾分类知识问答</p>
             </div>
           </el-card>
         </el-col>
         
-        <el-col :span="12">
+        <el-col :span="8">
           <el-card class="feature-card" @click="goToScience">
             <div class="card-content">
               <div class="icon">
                 <el-icon :size="40" color="#E6A23C"><MagicStick /></el-icon>
               </div>
               <h3>科普知识</h3>
-              <p>垃圾分类科普</p>
+              <p>垃圾分类科普文章</p>
             </div>
           </el-card>
         </el-col>
-      </el-row>
-      
-      <el-row :gutter="20">
-        <el-col :span="12">
+        
+        <el-col :span="8">
           <el-card class="feature-card" @click="goToRegional">
             <div class="card-content">
               <div class="icon">
                 <el-icon :size="40" color="#F56C6C"><Location /></el-icon>
               </div>
-              <h3>区域服务</h3>
-              <p>附近投放点查询</p>
+              <h3>区域化</h3>
+              <p>本地垃圾分类政策</p>
             </div>
           </el-card>
         </el-col>
         
-        <el-col :span="12">
+        <el-col :span="8">
           <el-card class="feature-card" @click="goToCommunity">
             <div class="card-content">
               <div class="icon">
                 <el-icon :size="40" color="#909399"><User /></el-icon>
               </div>
-              <h3>社区统计</h3>
-              <p>社区排名信息</p>
+              <h3>社区</h3>
+              <p>社区环保排行榜</p>
             </div>
           </el-card>
         </el-col>
-      </el-row>
-      
-      <el-row :gutter="20">
-        <el-col :span="12">
+        
+        <el-col :span="8">
           <el-card class="feature-card" @click="goToLoyaltyProgram">
             <div class="card-content">
               <div class="icon">
                 <el-icon :size="40" color="#409EFF"><Coin /></el-icon>
               </div>
-              <h3>环保积分</h3>
-              <p>积分兑换权益</p>
+              <h3>积分权益</h3>
+              <p>积分兑换与权益</p>
             </div>
           </el-card>
         </el-col>
         
-        <el-col :span="12">
+        <el-col :span="8">
           <el-card class="feature-card" @click="goToEcoProductSearch">
             <div class="card-content">
               <div class="icon">
                 <el-icon :size="40" color="#67C23A"><Search /></el-icon>
               </div>
-              <h3>商品环保查询</h3>
-              <p>商品环保属性查询</p>
+              <h3>环保商品</h3>
+              <p>搜索环保替代品</p>
             </div>
           </el-card>
         </el-col>
-      </el-row>
-      
-      <el-row :gutter="20">
-        <el-col :span="12">
+        
+        <el-col :span="8">
           <el-card class="feature-card" @click="goToGreenAlternatives">
             <div class="card-content">
               <div class="icon">
                 <el-icon :size="40" color="#E6A23C"><Refresh /></el-icon>
               </div>
               <h3>绿色替代</h3>
-              <p>环保替代品推荐</p>
+              <p>环保替代方案推荐</p>
+            </div>
+          </el-card>
+        </el-col>
+        
+        <el-col :span="8">
+          <el-card class="feature-card" @click="goToVirtualWallet">
+            <div class="card-content">
+              <div class="icon">
+                <el-icon :size="40" color="#F56C6C"><ShoppingBag /></el-icon>
+              </div>
+              <h3>绿色商城</h3>
+              <p>虚拟环保商品购买</p>
+            </div>
+          </el-card>
+        </el-col>
+        
+        <el-col :span="8">
+          <el-card class="feature-card" @click="goToArClassroom">
+            <div class="card-content">
+              <div class="icon">
+                <el-icon :size="40" color="#909399"><MagicStick /></el-icon>
+              </div>
+              <h3>AR课堂</h3>
+              <p>增强现实垃圾分类教学</p>
+            </div>
+          </el-card>
+        </el-col>
+        
+        <el-col :span="8">
+          <el-card class="feature-card" @click="goToSettings">
+            <div class="card-content">
+              <div class="icon">
+                <el-icon :size="40" color="#409EFF"><Edit /></el-icon>
+              </div>
+              <h3>系统设置</h3>
+              <p>个性化设置</p>
             </div>
           </el-card>
         </el-col>
       </el-row>
-    </div>
-    
-    <div class="footer">
-      <el-button type="danger" @click="logout" plain>退出登录</el-button>
+      
+      <div class="footer">
+        <el-button type="danger" @click="logout" plain>退出登录</el-button>
+      </div>
     </div>
   </div>
 </template>
@@ -198,7 +222,9 @@ import {
   User,
   Coin,
   Search,
-  Refresh
+  Refresh,
+  ShoppingBag,
+  Edit
 } from '@element-plus/icons-vue'
 
 export default {
@@ -216,7 +242,9 @@ export default {
     User,
     Coin,
     Search,
-    Refresh
+    Refresh,
+    ShoppingBag,
+    Edit
   },
   setup() {
     const router = useRouter()
@@ -273,6 +301,18 @@ export default {
       router.push('/green-alternatives')
     }
     
+    const goToVirtualWallet = () => {
+      router.push('/virtual-wallet')
+    }
+    
+    const goToArClassroom = () => {
+      router.push('/ar-classroom')
+    }
+    
+    const goToSettings = () => {
+      router.push('/settings')
+    }
+    
     const logout = () => {
       // 清除登录状态
       localStorage.removeItem('isLoggedIn')
@@ -296,6 +336,9 @@ export default {
       goToLoyaltyProgram,
       goToEcoProductSearch,
       goToGreenAlternatives,
+      goToVirtualWallet,
+      goToArClassroom,
+      goToSettings,
       logout
     }
   }

@@ -171,3 +171,41 @@ CREATE TABLE IF NOT EXISTS green_alternatives (
     purchase_link TEXT, -- 购买链接
     created_at DATETIME NOT NULL
 );
+
+-- 创建虚拟交易记录表
+CREATE TABLE IF NOT EXISTS virtual_transactions (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    product_id BIGINT NOT NULL,
+    product_name VARCHAR(255) NOT NULL,
+    amount INT NOT NULL,
+    points_earned INT NOT NULL,
+    carbon_reduction DOUBLE,
+    transaction_time DATETIME NOT NULL,
+    status VARCHAR(50) NOT NULL DEFAULT 'SUCCESS',
+    INDEX idx_user_id (user_id),
+    INDEX idx_transaction_time (transaction_time)
+);
+
+-- 创建虚拟钱包表
+CREATE TABLE IF NOT EXISTS virtual_wallet (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL UNIQUE,
+    balance INT NOT NULL DEFAULT 1000,
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL,
+    INDEX idx_user_id (user_id)
+);
+
+-- 创建绿色商品表
+CREATE TABLE IF NOT EXISTS green_products (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    price INT NOT NULL,
+    carbon_reduction DOUBLE,
+    points_ratio INT NOT NULL DEFAULT 3,
+    image_url VARCHAR(500),
+    created_at DATETIME NOT NULL,
+    INDEX idx_name (name)
+);

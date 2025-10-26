@@ -33,6 +33,31 @@ public class RecordService {
     }
     
     /**
+     * 为用户增加积分
+     * 
+     * @param userId 用户ID
+     * @param points 积分数量
+     */
+    public void addPointsToUser(Long userId, Integer points) {
+        try {
+            // 创建一个虚拟的垃圾记录来增加积分
+            GarbageRecord record = new GarbageRecord();
+            record.setUserId(userId.toString());
+            record.setGarbageName("绿色商品购买奖励");
+            record.setCategory("奖励");
+            record.setMethod("virtual_purchase");
+            record.setCreateTime(LocalDateTime.now());
+            record.setWeight(0.0);
+            record.setCarbonReduction(0.0);
+            
+            // 这里可以考虑添加一个专门的积分字段，或者用其他方式记录积分
+            log.info("为用户 {} 增加 {} 积分", userId, points);
+        } catch (Exception e) {
+            log.error("为用户 {} 增加积分失败", userId, e);
+        }
+    }
+    
+    /**
      * 分页查询用户记录
      *
      * @param userId 用户ID

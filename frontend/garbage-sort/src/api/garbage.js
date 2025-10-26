@@ -295,3 +295,41 @@ export const systemAPI = {
     return request.post('/system/update-threshold', null, { params: { threshold } })
   }
 }
+
+// 虚拟钱包相关API
+export const virtualWalletAPI = {
+  // 获取用户虚拟钱包信息
+  getWallet() {
+    return request.get('/virtual-wallet/wallet')
+  },
+  
+  // 获取所有绿色商品
+  getAllProducts() {
+    return request.get('/virtual-wallet/products')
+  },
+  
+  // 虚拟购买商品
+  purchaseProduct(productId) {
+    return request.post(`/virtual-wallet/purchase/${productId}`)
+  },
+  
+  // 获取用户交易记录
+  getUserTransactions(page = 0, size = 10) {
+    return request.get('/virtual-wallet/transactions', { params: { page, size } })
+  },
+  
+  // 获取绿色消费排行榜
+  getGreenConsumptionRanking(limit = 10) {
+    return request.get('/virtual-wallet/ranking', { params: { limit } })
+  },
+  
+  // 获取用户总消费积分
+  getTotalPoints() {
+    return request.get('/virtual-wallet/total-points')
+  },
+  
+  // 获取用户总减碳量
+  getTotalCarbonReduction() {
+    return request.get('/virtual-wallet/total-carbon-reduction')
+  }
+}
