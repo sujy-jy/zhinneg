@@ -122,7 +122,7 @@ public class ImageRecognitionController {
      * @param request 图像识别请求
      * @return 识别结果
      */
-    @PostMapping(path = "/recognize", consumes = "application/json")
+    @PostMapping(path = "/recognize", consumes = "application/json") // 合并路径，使用consumes区分
     public GarbageRecognitionVO recognizeImageJson(@RequestBody(required = false) ImageRecognitionRequest request) {
         try {
             String imageBase64 = request != null ? request.getImageBase64() : null;

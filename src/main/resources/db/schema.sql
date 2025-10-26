@@ -124,3 +124,50 @@ CREATE TABLE IF NOT EXISTS community_stats (
     created_at DATETIME NOT NULL,
     FOREIGN KEY (community_id) REFERENCES communities(id)
 );
+
+-- 科普信息表
+CREATE TABLE IF NOT EXISTS science_info (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(200) NOT NULL,
+    content TEXT NOT NULL,
+    category VARCHAR(50),
+    region VARCHAR(100),
+    created_at DATETIME NOT NULL
+);
+
+-- 环保商品表
+CREATE TABLE IF NOT EXISTS eco_products (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    product_name VARCHAR(100) NOT NULL, -- 商品名称
+    brand VARCHAR(100), -- 品牌
+    category VARCHAR(100), -- 商品分类
+    description TEXT, -- 商品描述
+    ingredients TEXT, -- 成分，JSON格式存储
+    packaging_info TEXT, -- 包装信息，JSON格式存储
+    production_carbon_emission DOUBLE, -- 生产环节碳排放 (kg CO2)
+    transport_carbon_emission DOUBLE, -- 运输环节碳排放 (kg CO2)
+    total_carbon_emission DOUBLE, -- 总碳排放 (kg CO2)
+    disposal_instructions TEXT, -- 处理建议
+    recycling_info TEXT, -- 回收信息
+    hazardous_materials TEXT, -- 有害物质信息
+    created_at DATETIME NOT NULL
+);
+
+-- 绿色替代品表
+CREATE TABLE IF NOT EXISTS green_alternatives (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    original_product VARCHAR(100) NOT NULL, -- 原始商品名称
+    original_category VARCHAR(50) NOT NULL, -- 原始商品分类
+    alternative_product VARCHAR(100) NOT NULL, -- 替代商品名称
+    alternative_category VARCHAR(50), -- 替代商品分类
+    brand VARCHAR(100), -- 品牌
+    description TEXT, -- 商品描述
+    original_carbon_emission DOUBLE, -- 原始商品碳排放 (kg CO2)
+    alternative_carbon_emission DOUBLE, -- 替代商品碳排放 (kg CO2)
+    carbon_saving DOUBLE, -- 碳减排量 (kg CO2)
+    original_degradation_time VARCHAR(100), -- 原始商品降解时间
+    alternative_degradation_time VARCHAR(100), -- 替代商品降解时间
+    disposal_instructions TEXT, -- 处理建议
+    purchase_link TEXT, -- 购买链接
+    created_at DATETIME NOT NULL
+);

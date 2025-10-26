@@ -4,25 +4,26 @@ import Login from '../views/Login.vue'
 import Register from '../views/Register.vue'
 import ImageRecognition from '../views/ImageRecognition.vue'
 import TextSearch from '../views/TextSearch.vue'
-import GarbageThrow from '../views/GarbageThrow.vue'
-import Records from '../views/Records.vue'
-import CarbonFootprint from '../views/CarbonFootprint.vue'
-import Science from '../views/Science.vue'
-import Settings from '../views/Settings.vue'
-import Admin from '../views/Admin.vue'
-import BlindBox from '../views/BlindBox.vue'
 import SpeechRecognition from '../views/SpeechRecognition.vue'
+import GarbageThrow from '../views/GarbageThrow.vue'
+import CarbonFootprint from '../views/CarbonFootprint.vue'
+import Records from '../views/Records.vue'
+import Settings from '../views/Settings.vue'
+import BlindBox from '../views/BlindBox.vue'
+import Science from '../views/Science.vue'
+import CulturalHeritage from '../views/CulturalHeritage.vue'
+import Challenges from '../views/Challenges.vue'
+import LoyaltyProgram from '../views/LoyaltyProgram.vue'
 import Regional from '../views/Regional.vue'
 import Community from '../views/Community.vue'
-import LoyaltyProgram from '../views/LoyaltyProgram.vue'
-import Challenges from '../views/Challenges.vue'
-import CulturalHeritage from '../views/CulturalHeritage.vue'
+import EcoProductSearch from '../views/EcoProductSearch.vue'
+import GreenAlternatives from '../views/GreenAlternatives.vue'
 
 const routes = [
   {
     path: '/',
-    name: 'Default',
-    redirect: '/login'
+    name: 'Home',
+    component: Home
   },
   {
     path: '/login',
@@ -36,7 +37,7 @@ const routes = [
   },
   {
     path: '/home',
-    name: 'Home',
+    name: 'HomeRedirect',
     component: Home
   },
   {
@@ -45,9 +46,14 @@ const routes = [
     component: ImageRecognition
   },
   {
-    path: '/search',
+    path: '/text',
     name: 'TextSearch',
     component: TextSearch
+  },
+  {
+    path: '/speech',
+    name: 'SpeechRecognition',
+    component: SpeechRecognition
   },
   {
     path: '/throw',
@@ -55,19 +61,14 @@ const routes = [
     component: GarbageThrow
   },
   {
-    path: '/records',
-    name: 'Records',
-    component: Records
-  },
-  {
     path: '/carbon',
     name: 'CarbonFootprint',
     component: CarbonFootprint
   },
   {
-    path: '/science',
-    name: 'Science',
-    component: Science
+    path: '/records',
+    name: 'Records',
+    component: Records
   },
   {
     path: '/settings',
@@ -75,19 +76,29 @@ const routes = [
     component: Settings
   },
   {
-    path: '/admin',
-    name: 'Admin',
-    component: Admin
-  },
-  {
     path: '/blindbox',
     name: 'BlindBox',
     component: BlindBox
   },
   {
-    path: '/speech',
-    name: 'SpeechRecognition',
-    component: SpeechRecognition
+    path: '/science',
+    name: 'Science',
+    component: Science
+  },
+  {
+    path: '/cultural',
+    name: 'CulturalHeritage',
+    component: CulturalHeritage
+  },
+  {
+    path: '/challenges',
+    name: 'Challenges',
+    component: Challenges
+  },
+  {
+    path: '/loyalty',
+    name: 'LoyaltyProgram',
+    component: LoyaltyProgram
   },
   {
     path: '/regional',
@@ -100,19 +111,14 @@ const routes = [
     component: Community
   },
   {
-    path: '/loyalty',
-    name: 'LoyaltyProgram',
-    component: LoyaltyProgram
+    path: '/eco-product-search',
+    name: 'EcoProductSearch',
+    component: EcoProductSearch
   },
   {
-    path: '/challenges',
-    name: 'Challenges',
-    component: Challenges
-  },
-  {
-    path: '/cultural',
-    name: 'CulturalHeritage',
-    component: CulturalHeritage
+    path: '/green-alternatives',
+    name: 'GreenAlternatives',
+    component: GreenAlternatives
   }
 ]
 
@@ -121,24 +127,24 @@ const router = createRouter({
   routes
 })
 
-// 添加路由守卫
-router.beforeEach(async (to, from, next) => {
-  // 检查目标路由是否需要认证（除了登录和注册页面）
-  if (to.name !== 'Login' && to.name !== 'Register') {
-    // 这里应该检查用户的登录状态
-    // 简单起见，我们检查localStorage中是否有用户信息
-    const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
-    if (!isLoggedIn) {
-      // 未登录，重定向到登录页面
-      next({ name: 'Login' });
-    } else {
-      // 已登录，允许访问
-      next();
-    }
+// 全局前置守卫
+router.beforeEach((to, from, next) => {
+  // 检查是否需要登录权限
+  const requiresAuth = !['/login', '/register'].includes(to.path)
+  
+  // 检查登录状态
+  const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true'
+  
+  if (requiresAuth && !isLoggedIn) {
+    // 需要登录但未登录，跳转到登录页
+    next('/login')
+  } else if ((to.path === '/login' || to.path === '/register') && isLoggedIn) {
+    // 已登录用户访问登录页，重定向到主页
+    next('/home')
   } else {
-    // 访问登录或注册页面，直接允许
-    next();
+    // 其他情况正常跳转
+    next()
   }
-});
+})
 
 export default router

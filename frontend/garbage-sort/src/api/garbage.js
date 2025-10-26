@@ -74,19 +74,21 @@ export const speechAPI = {
 
 // 记录相关API
 export const recordAPI = {
-  // 保存记录
+  // 保存垃圾分类记录
   saveRecord(record) {
     return request.post('/records/save', record)
   },
   
-  // 获取记录列表
-  getRecords(userId, page = 0, size = 10) {
-    return request.get(`/records/user/${userId}`, { params: { page, size } })
+  // 获取用户的识别记录
+  getRecordsByUserId(userId, page = 0, size = 10) {
+    return request.get(`/records/user/${userId}`, {
+      params: { page, size }
+    })
   },
   
-  // 删除记录
-  deleteRecord(id) {
-    return request.delete(`/records/${id}`)
+  // 删除识别记录
+  deleteRecord(recordId) {
+    return request.delete(`/records/${recordId}`)
   }
 }
 
@@ -218,7 +220,7 @@ export const regionalAPI = {
   // 创建预约
   createAppointment(userId, disposalPointId, appointmentTime, garbageType) {
     return request.post('/regional/appointment', null, { 
-      params: { userId, disposalPointId, appointmentTime, garbageType } 
+      params: { userId, disposalPointId, appointmentTimeStr: appointmentTime, garbageType } 
     });
   },
   
@@ -238,6 +240,36 @@ export const communityAPI = {
   // 获取社区排名
   getCommunityRanking(month) {
     return request.get('/community/ranking', { params: { month } });
+  }
+}
+
+// 环保商品相关API
+export const ecoProductAPI = {
+  // 搜索环保商品
+  searchEcoProducts(productName, brand, userId = 'anonymous') {
+    const params = { productName, userId };
+    if (brand) {
+      params.brand = brand;
+    }
+    return request.get('/eco-products/search', { params });
+  },
+  
+  // 添加环保商品（管理员功能）
+  addEcoProduct(productData) {
+    return request.post('/eco-products', productData);
+  }
+}
+
+// 绿色替代品相关API
+export const greenAlternativeAPI = {
+  // 获取绿色替代品
+  getGreenAlternatives(garbageName) {
+    return request.get('/green-alternatives', { params: { garbageName } });
+  },
+  
+  // 添加绿色替代品（管理员功能）
+  addGreenAlternative(alternativeData) {
+    return request.post('/green-alternatives/add', alternativeData);
   }
 }
 

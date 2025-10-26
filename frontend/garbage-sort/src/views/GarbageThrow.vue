@@ -407,6 +407,24 @@ export default {
         const response = await throwAPI.recognizeThrownGarbage(this.currentGarbage.name, userId)
         this.recognitionResult = response.data
         
+        // 保存记录到服务器（如果用户已登录）
+        if (userId && userId !== 'anonymous') {
+          const record = {
+            garbageName: this.currentGarbage.name,
+            category: this.getBinName(this.currentGarbage.category),
+            method: 'throw',
+            weight: 0.0, // 投掷游戏没有重量
+            carbonReduction: 0.1 // 示例值
+          }
+          
+          try {
+            await recordAPI.saveRecord(record)
+            console.log('记录保存成功')
+          } catch (error) {
+            console.error('记录保存失败:', error)
+          }
+        }
+        
         if (!response.data.success) {
           this.$message.error('识别失败: ' + response.data.errorMsg)
         }

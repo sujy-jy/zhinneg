@@ -6,6 +6,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.servlet.http.HttpSession;
+
 @RestController
 @RequestMapping("/api/records")
 @CrossOrigin
@@ -13,6 +15,23 @@ public class RecordController {
 
     @Autowired
     private RecordService recordService;
+
+    /**
+     * 保存垃圾分类记录
+     *
+     * @param record 记录信息
+     * @return 保存后的记录
+     */
+    @PostMapping("/save")
+    public GarbageRecord saveRecord(@RequestBody GarbageRecord record, HttpSession session) {
+        // 从session中获取用户ID
+        Long userId = (Long) session.getAttribute("userId");
+        if (userId == null) {
+            throw new IllegalStateException("用户未登录");
+        }
+        record.setUserId(userId.toString());
+        return recordService.saveRecord(record);
+    }
 
     /**
      * 获取用户的识别记录

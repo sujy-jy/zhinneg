@@ -38,13 +38,16 @@ spring:
 
 server:
   tomcat:
-    max-http-post-size: 50MB
-    max-swallow-size: -1
     accept-count: 1000
     max-connections: 8192
     max-threads: 200
     min-spare-threads: 10
     connection-timeout: 20000
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
 
 # 允许Bean定义覆盖，解决multipartConfigElement重复定义问题
 spring.main.allow-bean-definition-overriding: true

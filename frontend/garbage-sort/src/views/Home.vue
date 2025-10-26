@@ -1,233 +1,232 @@
 <template>
   <div class="home">
-    <el-container>
-      <el-header>
-        <div class="header-content">
-          <h1>智能垃圾分类助手</h1>
-          <div class="user-info" v-if="isLoggedIn">
-            <span>欢迎, {{ username }}!</span>
-            <el-button type="text" @click="handleLogout">退出</el-button>
-          </div>
-          <div class="auth-buttons" v-else>
-            <el-button type="text" @click="goToLogin">登录</el-button>
-            <el-button type="text" @click="goToRegister">注册</el-button>
-          </div>
-        </div>
-      </el-header>
+    <div class="header">
+      <h1>智能垃圾分类助手</h1>
+      <p>让垃圾分类变得更简单、更智能</p>
+    </div>
+    
+    <div class="content">
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-card class="feature-card" @click="goToImageRecognition">
+            <div class="card-content">
+              <div class="icon">
+                <el-icon :size="40" color="#409EFF"><Picture /></el-icon>
+              </div>
+              <h3>图像识别</h3>
+              <p>拍照识别垃圾类型</p>
+            </div>
+          </el-card>
+        </el-col>
+        
+        <el-col :span="12">
+          <el-card class="feature-card" @click="goToTextSearch">
+            <div class="card-content">
+              <div class="icon">
+                <el-icon :size="40" color="#67C23A"><Document /></el-icon>
+              </div>
+              <h3>文本搜索</h3>
+              <p>输入垃圾名称查询</p>
+            </div>
+          </el-card>
+        </el-col>
+      </el-row>
       
-      <el-main>
-        <el-row :gutter="20">
-          <el-col :span="8">
-            <el-card class="feature-card image-recognition" @click="goToImageRecognition">
-              <div class="card-content">
-                <el-icon :size="50"><Picture /></el-icon>
-                <h3>图像识别</h3>
-                <p>拍照识别垃圾类型</p>
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-card class="feature-card" @click="goToSpeechRecognition">
+            <div class="card-content">
+              <div class="icon">
+                <el-icon :size="40" color="#E6A23C"><Microphone /></el-icon>
               </div>
-            </el-card>
-          </el-col>
-          
-          <el-col :span="8">
-            <el-card class="feature-card speech-recognition" @click="goToSpeechRecognition">
-              <div class="card-content">
-                <el-icon :size="50"><Microphone /></el-icon>
-                <h3>语音识别</h3>
-                <p>语音查询垃圾分类</p>
-              </div>
-            </el-card>
-          </el-col>
-          
-          <el-col :span="8">
-            <el-card class="feature-card garbage-throw" @click="goToGarbageThrow">
-              <div class="card-content">
-                <el-icon :size="50"><MagicStick /></el-icon>
-                <h3>垃圾投掷</h3>
-                <p>按空格键投掷垃圾</p>
-              </div>
-            </el-card>
-          </el-col>
-        </el-row>
+              <h3>语音识别</h3>
+              <p>语音描述垃圾信息</p>
+            </div>
+          </el-card>
+        </el-col>
         
-        <el-row :gutter="20" style="margin-top: 20px;">
-          <el-col :span="8">
-            <el-card class="stats-card" @click="goToRecords">
-              <div class="stats-content">
-                <el-icon :size="30"><Document /></el-icon>
-                <div class="stats-text">
-                  <h4>分类记录</h4>
-                  <p>查看历史记录</p>
-                </div>
+        <el-col :span="12">
+          <el-card class="feature-card" @click="goToGarbageThrow">
+            <div class="card-content">
+              <div class="icon">
+                <el-icon :size="40" color="#F56C6C"><Position /></el-icon>
               </div>
-            </el-card>
-          </el-col>
-          
-          <el-col :span="8">
-            <el-card class="stats-card" @click="goToCarbonFootprint">
-              <div class="stats-content">
-                <el-icon :size="30"><Coin /></el-icon>
-                <div class="stats-text">
-                  <h4>碳足迹</h4>
-                  <p>{{ formatNumber(todayCarbonReduction) }}kg CO₂</p>
-                </div>
+              <h3>模拟投掷</h3>
+              <p>游戏化学习分类</p>
+            </div>
+          </el-card>
+        </el-col>
+      </el-row>
+      
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-card class="feature-card" @click="goToCarbonFootprint">
+            <div class="card-content">
+              <div class="icon">
+                <el-icon :size="40" color="#909399"><DataAnalysis /></el-icon>
               </div>
-            </el-card>
-          </el-col>
-          
-          <el-col :span="8">
-            <el-card class="stats-card" @click="goToScience">
-              <div class="stats-content">
-                <el-icon :size="30"><Reading /></el-icon>
-                <div class="stats-text">
-                  <h4>科普知识</h4>
-                  <p>学习环保知识</p>
-                </div>
-              </div>
-            </el-card>
-          </el-col>
-        </el-row>
+              <h3>碳足迹</h3>
+              <p>查看环保贡献</p>
+            </div>
+          </el-card>
+        </el-col>
         
-        <el-row :gutter="20" style="margin-top: 20px;">
-          <el-col :span="8">
-            <el-card class="stats-card" @click="goToRegional">
-              <div class="stats-content">
-                <el-icon :size="30"><Location /></el-icon>
-                <div class="stats-text">
-                  <h4>区域服务</h4>
-                  <p>查看投放点信息</p>
-                </div>
+        <el-col :span="12">
+          <el-card class="feature-card" @click="goToRecords">
+            <div class="card-content">
+              <div class="icon">
+                <el-icon :size="40" color="#409EFF"><Tickets /></el-icon>
               </div>
-            </el-card>
-          </el-col>
-          
-          <el-col :span="8">
-            <el-card class="stats-card" @click="goToCommunity">
-              <div class="stats-content">
-                <el-icon :size="30"><House /></el-icon>
-                <div class="stats-text">
-                  <h4>社区统计</h4>
-                  <p>查看环保排名</p>
-                </div>
+              <h3>分类记录</h3>
+              <p>历史查询记录</p>
+            </div>
+          </el-card>
+        </el-col>
+      </el-row>
+      
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-card class="feature-card" @click="goToBlindBox">
+            <div class="card-content">
+              <div class="icon">
+                <el-icon :size="40" color="#67C23A"><Help /></el-icon>
               </div>
-            </el-card>
-          </el-col>
-          
-          <el-col :span="8">
-            <el-card class="stats-card" @click="goToLoyaltyProgram">
-              <div class="stats-content">
-                <el-icon :size="30"><Medal /></el-icon>
-                <div class="stats-text">
-                  <h4>环保积分</h4>
-                  <p>兑换丰富权益</p>
-                </div>
-              </div>
-            </el-card>
-          </el-col>
-        </el-row>
+              <h3>垃圾盲盒</h3>
+              <p>趣味答题挑战</p>
+            </div>
+          </el-card>
+        </el-col>
         
-        <el-row :gutter="20" style="margin-top: 20px;">
-          <el-col :span="8">
-            <el-card class="stats-card" @click="goToChallenges">
-              <div class="stats-content">
-                <el-icon :size="30"><Trophy /></el-icon>
-                <div class="stats-text">
-                  <h4>环保挑战</h4>
-                  <p>参与挑战赢积分</p>
-                </div>
+        <el-col :span="12">
+          <el-card class="feature-card" @click="goToScience">
+            <div class="card-content">
+              <div class="icon">
+                <el-icon :size="40" color="#E6A23C"><MagicStick /></el-icon>
               </div>
-            </el-card>
-          </el-col>
-          
-          <el-col :span="8">
-            <el-card class="stats-card" @click="goToCulturalHeritage">
-              <div class="stats-content">
-                <el-icon :size="30"><MagicStick /></el-icon>
-                <div class="stats-text">
-                  <h4>非遗+环保</h4>
-                  <p>传统文化新体验</p>
-                </div>
+              <h3>科普知识</h3>
+              <p>垃圾分类科普</p>
+            </div>
+          </el-card>
+        </el-col>
+      </el-row>
+      
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-card class="feature-card" @click="goToRegional">
+            <div class="card-content">
+              <div class="icon">
+                <el-icon :size="40" color="#F56C6C"><Location /></el-icon>
               </div>
-            </el-card>
-          </el-col>
-        </el-row>
-      </el-main>
-    </el-container>
+              <h3>区域服务</h3>
+              <p>附近投放点查询</p>
+            </div>
+          </el-card>
+        </el-col>
+        
+        <el-col :span="12">
+          <el-card class="feature-card" @click="goToCommunity">
+            <div class="card-content">
+              <div class="icon">
+                <el-icon :size="40" color="#909399"><User /></el-icon>
+              </div>
+              <h3>社区统计</h3>
+              <p>社区排名信息</p>
+            </div>
+          </el-card>
+        </el-col>
+      </el-row>
+      
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-card class="feature-card" @click="goToLoyaltyProgram">
+            <div class="card-content">
+              <div class="icon">
+                <el-icon :size="40" color="#409EFF"><Coin /></el-icon>
+              </div>
+              <h3>环保积分</h3>
+              <p>积分兑换权益</p>
+            </div>
+          </el-card>
+        </el-col>
+        
+        <el-col :span="12">
+          <el-card class="feature-card" @click="goToEcoProductSearch">
+            <div class="card-content">
+              <div class="icon">
+                <el-icon :size="40" color="#67C23A"><Search /></el-icon>
+              </div>
+              <h3>商品环保查询</h3>
+              <p>商品环保属性查询</p>
+            </div>
+          </el-card>
+        </el-col>
+      </el-row>
+      
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-card class="feature-card" @click="goToGreenAlternatives">
+            <div class="card-content">
+              <div class="icon">
+                <el-icon :size="40" color="#E6A23C"><Refresh /></el-icon>
+              </div>
+              <h3>绿色替代</h3>
+              <p>环保替代品推荐</p>
+            </div>
+          </el-card>
+        </el-col>
+      </el-row>
+    </div>
+    
+    <div class="footer">
+      <el-button type="danger" @click="logout" plain>退出登录</el-button>
+    </div>
   </div>
 </template>
 
 <script>
-import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { Picture, Search, Document, Reading, Setting, MagicStick, Coin, Microphone, Location, House, Medal, Trophy } from '@element-plus/icons-vue'
-import { carbonAPI } from '@/api/garbage'
+import { 
+  Picture, 
+  Document, 
+  Microphone, 
+  Position, 
+  DataAnalysis, 
+  Tickets, 
+  Help, 
+  MagicStick,
+  Location,
+  User,
+  Coin,
+  Search,
+  Refresh
+} from '@element-plus/icons-vue'
 
 export default {
   name: 'Home',
   components: {
     Picture,
-    Search,
     Document,
-    Reading,
-    Setting,
-    MagicStick,
-    Coin,
     Microphone,
+    Position,
+    DataAnalysis,
+    Tickets,
+    Help,
+    MagicStick,
     Location,
-    House,
-    Medal,
-    Trophy
+    User,
+    Coin,
+    Search,
+    Refresh
   },
   setup() {
     const router = useRouter()
-    const todayCarbonReduction = ref(0)
-    const isLoggedIn = ref(false)
-    const username = ref('')
-    
-    const loadCarbonData = async () => {
-      try {
-        const userId = localStorage.getItem('userId') || 'anonymous';
-        const response = await carbonAPI.getCarbonFootprint(userId)
-        todayCarbonReduction.value = response.data.todayCarbonReduction || 0
-      } catch (error) {
-        console.error('加载碳足迹数据失败:', error)
-      }
-    }
-    
-    const checkLoginStatus = () => {
-      // 检查本地存储中的登录状态
-      const loggedIn = localStorage.getItem('isLoggedIn') === 'true';
-      const storedUsername = localStorage.getItem('username');
-      
-      if (loggedIn && storedUsername) {
-        isLoggedIn.value = true
-        username.value = storedUsername
-      } else {
-        isLoggedIn.value = false
-        username.value = ''
-        // 未登录则跳转到登录页面
-        router.push('/login')
-      }
-    }
-    
-    const handleLogout = () => {
-      // 清除登录状态
-      localStorage.removeItem('isLoggedIn')
-      localStorage.removeItem('username')
-      isLoggedIn.value = false
-      username.value = ''
-      // 跳转到登录页面
-      router.push('/login')
-    }
-    
-    const goToLogin = () => {
-      router.push('/login')
-    }
-    
-    const goToRegister = () => {
-      router.push('/register')
-    }
     
     const goToImageRecognition = () => {
       router.push('/image')
+    }
+    
+    const goToTextSearch = () => {
+      router.push('/text')
     }
     
     const goToSpeechRecognition = () => {
@@ -238,12 +237,16 @@ export default {
       router.push('/throw')
     }
     
+    const goToCarbonFootprint = () => {
+      router.push('/carbon')
+    }
+    
     const goToRecords = () => {
       router.push('/records')
     }
     
-    const goToCarbonFootprint = () => {
-      router.push('/carbon')
+    const goToBlindBox = () => {
+      router.push('/blindbox')
     }
     
     const goToScience = () => {
@@ -262,42 +265,38 @@ export default {
       router.push('/loyalty')
     }
     
-    const goToChallenges = () => {
-      router.push('/challenges')
+    const goToEcoProductSearch = () => {
+      router.push('/eco-product-search')
     }
     
-    const goToCulturalHeritage = () => {
-      router.push('/cultural')
+    const goToGreenAlternatives = () => {
+      router.push('/green-alternatives')
     }
     
-    const formatNumber = (num) => {
-      return num ? num.toFixed(2) : '0.00'
+    const logout = () => {
+      // 清除登录状态
+      localStorage.removeItem('isLoggedIn')
+      localStorage.removeItem('username')
+      localStorage.removeItem('userId')
+      // 跳转到登录页面
+      router.push('/login')
     }
-    
-    onMounted(() => {
-      loadCarbonData()
-      checkLoginStatus()
-    })
     
     return {
-      todayCarbonReduction,
-      isLoggedIn,
-      username,
-      goToLogin,
-      goToRegister,
-      handleLogout,
       goToImageRecognition,
+      goToTextSearch,
       goToSpeechRecognition,
       goToGarbageThrow,
-      goToRecords,
       goToCarbonFootprint,
+      goToRecords,
+      goToBlindBox,
       goToScience,
       goToRegional,
       goToCommunity,
       goToLoyaltyProgram,
-      goToChallenges,
-      goToCulturalHeritage,
-      formatNumber
+      goToEcoProductSearch,
+      goToGreenAlternatives,
+      logout
     }
   }
 }
@@ -305,109 +304,68 @@ export default {
 
 <style scoped>
 .home {
+  padding: 20px;
   background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
   min-height: 100vh;
-  padding: 20px;
 }
 
-.el-header {
-  background-color: #409eff;
-  color: white;
-  border-radius: 8px;
-  margin-bottom: 20px;
-  padding: 0;
+.header {
+  text-align: center;
+  margin-bottom: 30px;
 }
 
-.header-content {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0 20px;
-  height: 60px;
+.header h1 {
+  font-size: 28px;
+  color: #303133;
+  margin-bottom: 10px;
 }
 
-.header-content h1 {
-  margin: 0;
-  padding: 0;
+.header p {
+  font-size: 16px;
+  color: #909399;
 }
 
-.user-info, .auth-buttons {
-  display: flex;
-  align-items: center;
-}
-
-.user-info span {
-  margin-right: 15px;
+.content {
+  max-width: 800px;
+  margin: 0 auto;
 }
 
 .feature-card {
+  margin-bottom: 20px;
   border-radius: 12px;
   cursor: pointer;
-  transition: all 0.3s;
-  height: 180px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
 }
 
 .feature-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
 .card-content {
   text-align: center;
+  padding: 20px 0;
+}
+
+.icon {
+  margin-bottom: 15px;
 }
 
 .card-content h3 {
-  margin: 10px 0 5px 0;
+  margin: 0 0 10px 0;
   color: #303133;
+  font-size: 18px;
 }
 
 .card-content p {
   margin: 0;
   color: #909399;
+  font-size: 14px;
 }
 
-.image-recognition {
-  background: linear-gradient(135deg, #ffd700 0%, #ffa500 100%);
-}
-
-.speech-recognition {
-  background: linear-gradient(135deg, #409eff 0%, #64b5f6 100%);
-}
-
-.garbage-throw {
-  background: linear-gradient(135deg, #67c23a 0%, #95d475 100%);
-}
-
-.stats-card {
-  border-radius: 12px;
-  cursor: pointer;
-  transition: all 0.3s;
-}
-
-.stats-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.stats-content {
-  display: flex;
-  align-items: center;
-}
-
-.stats-text {
-  margin-left: 15px;
-}
-
-.stats-text h4 {
-  margin: 0 0 5px 0;
-  color: #303133;
-}
-
-.stats-text p {
-  margin: 0;
-  color: #909399;
+.footer {
+  text-align: center;
+  margin-top: 30px;
 }
 </style>
