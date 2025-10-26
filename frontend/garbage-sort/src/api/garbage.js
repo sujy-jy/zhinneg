@@ -273,6 +273,29 @@ export const greenAlternativeAPI = {
   }
 }
 
+// 回收相关API
+export const recyclingAPI = {
+  // 获取垃圾回收信息
+  getGarbageRecyclingInfo(garbageName) {
+    return request.get('/recycling/info', { params: { garbageName } });
+  },
+  
+  // 提交回收凭证
+  submitRecyclingReceipt(receiptData) {
+    return request.post('/recycling/receipt', receiptData);
+  },
+  
+  // 获取用户回收凭证列表
+  getUserRecyclingReceipts() {
+    return request.get('/recycling/receipts');
+  },
+  
+  // 获取所有垃圾信息
+  getAllGarbageItems() {
+    return request.get('/throw/garbage-list');
+  }
+}
+
 // 系统相关API
 export const systemAPI = {
   // 清理缓存

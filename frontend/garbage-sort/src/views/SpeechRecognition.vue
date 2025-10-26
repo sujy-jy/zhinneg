@@ -88,6 +88,43 @@
               碳减排: {{ recognitionResult.carbonReductionCoefficient }} kg/{{ recognitionResult.unit || '个' }}
             </el-tag>
           </div>
+          
+          <!-- 回收价值信息 -->
+          <div class="recycling-info" v-if="recognitionResult.recyclingValue || recognitionResult.garbageName === '旧衣服'">
+            <h4><el-icon><Coin /></el-icon> 回收价值</h4>
+            <div v-if="recognitionResult.recyclingValue">
+              <p>
+                单个回收价值约 <span class="highlight">{{ recognitionResult.recyclingValue.toFixed(2) }} 元</span>，
+                <span v-if="recognitionResult.carbonReductionCoefficient">
+                  1 吨{{ recognitionResult.garbageName }}可减少 {{ (recognitionResult.carbonReductionCoefficient * 10000).toFixed(2) }} kg 碳排放
+                </span>
+                <span v-if="recognitionResult.degradationTime">
+                  ，相当于种植 {{ Math.round(recognitionResult.degradationTime / 25) }} 棵树
+                </span>
+              </p>
+            </div>
+            <div v-if="recognitionResult.garbageName === '旧衣服'">
+              <p>
+                <span class="highlight">捐赠可帮助 3 人</span>，
+                <span v-if="recognitionResult.degradationTime">
+                  若填埋降解需 {{ recognitionResult.degradationTime }} 年，建议优先捐赠
+                </span>
+              </p>
+            </div>
+          </div>
+          
+          <!-- 全周期管理建议 -->
+          <div class="lifecycle-info" v-if="recognitionResult.environmentalTip || recognitionResult.garbageName === '外卖餐盒'">
+            <h4><el-icon><InfoFilled /></el-icon> 全周期管理建议</h4>
+            <p v-if="recognitionResult.environmentalTip">{{ recognitionResult.environmentalTip }}</p>
+            <div v-if="recognitionResult.garbageName === '外卖餐盒'">
+              <p>
+                该餐盒若为不可降解，从生产到填埋需 500 年，
+                建议后续点外卖备注「无需一次性餐具 / 使用可降解餐盒」，
+                平台已为您匹配 3 家提供可降解包装的商家
+              </p>
+            </div>
+          </div>
         </div>
         
         <div class="overall-result" v-if="recognitionResult.garbageName">
@@ -165,7 +202,7 @@
 
 <script>
 import { ref } from 'vue'
-import { Microphone, Document, Lightning } from '@element-plus/icons-vue'
+import { Microphone, Document, Lightning, Coin, InfoFilled } from '@element-plus/icons-vue'
 import { speechAPI } from '@/api/garbage'
 import { recordAPI } from '@/api/garbage'
 import { greenAlternativeAPI } from '@/api/garbage'
@@ -177,7 +214,9 @@ export default {
   components: {
     Microphone,
     Document,
-    Lightning
+    Lightning,
+    Coin,
+    InfoFilled
   },
   setup() {
     const router = useRouter()
@@ -209,14 +248,16 @@ export default {
           audioChunks.value.push(event.data)
         }
         
-        mediaRecorder.value.onstop = processAudio
+        mediaRecorder.value.onstop = async () => {
+          await processAudio()
+          stream.getTracks().forEach(track => track.stop())
+        }
+        
         mediaRecorder.value.start()
         isRecording.value = true
-        recordingTip.value = '正在录音...请说出垃圾名称'
-        
-        console.log('开始录音')
+        recordingTip.value = '正在录音...点击按钮停止录音'
       } catch (error) {
-        console.error('无法访问麦克风:', error)
+        console.error('获取麦克风权限失败:', error)
         ElMessage.error('无法访问麦克风，请检查权限设置')
       }
     }
@@ -227,12 +268,7 @@ export default {
         mediaRecorder.value.stop()
         isRecording.value = false
         isProcessing.value = true
-        recordingTip.value = '正在识别中...'
-        
-        // 停止所有音频轨道
-        mediaRecorder.value.stream.getTracks().forEach(track => track.stop())
-        
-        console.log('停止录音')
+        recordingTip.value = '正在处理中...'
       }
     }
     
@@ -240,40 +276,18 @@ export default {
     const processAudio = async () => {
       try {
         const audioBlob = new Blob(audioChunks.value, { type: 'audio/wav' })
+        const userId = localStorage.getItem('userId') || 'anonymous'
         
-        // 创建一个文件对象
-        const audioFile = new File([audioBlob], 'speech.wav', { type: 'audio/wav' })
+        // 调用API进行语音识别
+        const response = await speechAPI.recognizeSpeech(audioBlob, userId)
         
-        // 调用后端API进行语音识别
-        const response = await speechAPI.recognizeSpeech(audioFile)
-        recognitionResult.value = response.data
-        
-        if (response.data.success) {
-          // 保存记录到服务器（如果用户已登录）
-          const userId = localStorage.getItem('userId')
-          if (userId) {
-            const record = {
-              garbageName: response.garbageName,
-              category: response.category,
-              method: 'voice',
-              weight: 0.0, // 语音识别没有重量
-              carbonReduction: response.carbonReduction || 0.0
-            }
-            
-            try {
-              await recordAPI.saveRecord(record)
-              console.log('记录保存成功')
-            } catch (error) {
-              console.error('记录保存失败:', error)
-            }
-          }
+        if (response.success) {
+          recognitionResult.value = response.data
           
-          // 检查是否有绿色替代品推荐
-          checkGreenAlternatives(response.data.garbageName)
-          
-          ElMessage.success('识别成功')
+          // 检查是否有绿色替代品
+          await checkGreenAlternatives(response.data.garbageName)
         } else {
-          ElMessage.error(response.data.errorMsg || '识别失败')
+          ElMessage.error(response.errorMsg || '识别失败')
         }
       } catch (error) {
         console.error('语音识别失败:', error)
@@ -288,16 +302,18 @@ export default {
     const checkGreenAlternatives = async (garbageName) => {
       try {
         const response = await greenAlternativeAPI.getGreenAlternatives(garbageName)
-        if (response.data && response.data.length > 0) {
+        const data = response.data || response
+        if (data && data.length > 0) {
           // 将替代品信息添加到识别结果中
-          recognitionResult.value.alternatives = response.data
+          if (recognitionResult.value) {
+            recognitionResult.value.alternatives = data
+          }
         }
       } catch (error) {
         console.error('获取绿色替代品失败:', error)
       }
     }
     
-    // 获取分类标签类型
     const getCategoryType = (category) => {
       const typeMap = {
         '可回收垃圾': 'success',
@@ -532,5 +548,54 @@ export default {
 .purchase-link {
   text-align: right;
   margin-top: 15px;
+}
+
+.recycling-info {
+  background-color: #f0f9eb;
+  border: 1px solid #e1f3d8;
+  border-radius: 8px;
+  padding: 15px;
+  margin-top: 15px;
+}
+
+.recycling-info h4 {
+  margin: 0 0 10px 0;
+  color: #67c23a;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.recycling-info p {
+  margin: 8px 0;
+  color: #606266;
+  line-height: 1.5;
+}
+
+.recycling-info .highlight {
+  color: #67c23a;
+  font-weight: bold;
+}
+
+.lifecycle-info {
+  background-color: #ecf5ff;
+  border: 1px solid #d9ecff;
+  border-radius: 8px;
+  padding: 15px;
+  margin-top: 15px;
+}
+
+.lifecycle-info h4 {
+  margin: 0 0 10px 0;
+  color: #409eff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lifecycle-info p {
+  margin: 8px 0;
+  color: #606266;
+  line-height: 1.5;
 }
 </style>

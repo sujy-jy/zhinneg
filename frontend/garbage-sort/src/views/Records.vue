@@ -76,7 +76,9 @@ export default {
     const loadRecords = async () => {
       try {
         loading.value = true
-        const response = await recordAPI.getRecordsByUserId('anonymous', currentPage.value - 1, pageSize.value)
+        // 使用存储在localStorage中的userId，如果没有则使用默认的anonymous
+        const userId = localStorage.getItem('userId') || 'anonymous'
+        const response = await recordAPI.getRecordsByUserId(userId, currentPage.value - 1, pageSize.value)
         records.value = response.data.content
         total.value = response.data.totalElements
       } catch (error) {

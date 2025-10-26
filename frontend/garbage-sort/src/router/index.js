@@ -17,6 +17,7 @@ import EcoProductSearch from '@/views/EcoProductSearch.vue'
 import GreenAlternatives from '@/views/GreenAlternatives.vue'
 import Settings from '@/views/Settings.vue'
 import VirtualWallet from '@/views/VirtualWallet.vue'
+import RecyclingReceipt from '@/views/RecyclingReceipt.vue'
 
 const routes = [
   {
@@ -112,6 +113,11 @@ const routes = [
     path: '/virtual-wallet',
     name: 'VirtualWallet',
     component: VirtualWallet
+  },
+  {
+    path: '/recycling-receipt',
+    name: 'RecyclingReceipt',
+    component: RecyclingReceipt
   }
 ]
 

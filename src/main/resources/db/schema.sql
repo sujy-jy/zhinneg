@@ -6,7 +6,10 @@ CREATE TABLE IF NOT EXISTS garbage_info (
     description TEXT,
     processing_method TEXT,
     carbon_reduction_coefficient DOUBLE,  -- 碳减排系数 (kg CO2/单位)
-    unit VARCHAR(20)                      -- 单位（如"个"、"kg"等）
+    unit VARCHAR(20),                     -- 单位（如"个"、"kg"等）
+    recycling_value DOUBLE,               -- 回收价值（元/单位）
+    environmental_tip TEXT,               -- 环保提示信息
+    degradation_time INT                  -- 降解时间（年）
 );
 
 -- 垃圾记录表
@@ -208,4 +211,21 @@ CREATE TABLE IF NOT EXISTS green_products (
     image_url VARCHAR(500),
     created_at DATETIME NOT NULL,
     INDEX idx_name (name)
+);
+
+-- 回收凭证表
+CREATE TABLE IF NOT EXISTS recycling_receipts (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    garbage_name VARCHAR(100) NOT NULL,
+    weight DOUBLE, -- 重量(kg)
+    recycling_type VARCHAR(50), -- 回收类型：回收站、捐赠等
+    points_earned INT, -- 获得积分
+    carbon_reduction DOUBLE, -- 碳减排量(kg CO2)
+    receipt_image_url VARCHAR(500), -- 凭证图片URL
+    status VARCHAR(20) NOT NULL DEFAULT '待审核', -- 状态：待审核、已通过、已拒绝
+    create_time DATETIME NOT NULL,
+    audit_time DATETIME, -- 审核时间
+    INDEX idx_user_id (user_id),
+    INDEX idx_status (status)
 );

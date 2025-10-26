@@ -27,6 +27,18 @@ public class GarbageInfo {
     @Column(name = "unit")
     private String unit; // 单位（如"个"、"kg"等）
     
+    // 新增字段：回收价值（元/单位）
+    @Column(name = "recycling_value")
+    private Double recyclingValue;
+    
+    // 新增字段：环保提示信息
+    @Column(name = "environmental_tip")
+    private String environmentalTip;
+    
+    // 新增字段：处理时间（年）
+    @Column(name = "degradation_time")
+    private Integer degradationTime;
+    
     // Constructors
     public GarbageInfo() {}
     
@@ -97,6 +109,31 @@ public class GarbageInfo {
         this.unit = unit;
     }
     
+    // 新增字段的Getters和Setters
+    public Double getRecyclingValue() {
+        return recyclingValue;
+    }
+    
+    public void setRecyclingValue(Double recyclingValue) {
+        this.recyclingValue = recyclingValue;
+    }
+    
+    public String getEnvironmentalTip() {
+        return environmentalTip;
+    }
+    
+    public void setEnvironmentalTip(String environmentalTip) {
+        this.environmentalTip = environmentalTip;
+    }
+    
+    public Integer getDegradationTime() {
+        return degradationTime;
+    }
+    
+    public void setDegradationTime(Integer degradationTime) {
+        this.degradationTime = degradationTime;
+    }
+    
     @Override
     public String toString() {
         return "GarbageInfo{" +
@@ -107,6 +144,9 @@ public class GarbageInfo {
                 ", processingMethod='" + processingMethod + '\'' +
                 ", carbonReductionCoefficient=" + carbonReductionCoefficient +
                 ", unit='" + unit + '\'' +
+                ", recyclingValue=" + recyclingValue +
+                ", environmentalTip='" + environmentalTip + '\'' +
+                ", degradationTime=" + degradationTime +
                 '}';
     }
 }

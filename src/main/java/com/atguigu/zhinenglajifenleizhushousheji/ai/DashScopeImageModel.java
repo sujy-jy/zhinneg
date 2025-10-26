@@ -75,7 +75,10 @@ public class DashScopeImageModel implements AiModel {
                                     "    \"complexProcessingSteps\": [\"步骤1\", \"步骤2\"],\n" +
                                     "    \"specialHandling\": \"特殊处理规范（如果有）\",\n" +
                                     "    \"carbonReductionCoefficient\": 0.05,\n" +
-                                    "    \"unit\": \"个\"\n" +
+                                    "    \"unit\": \"个\",\n" +
+                                    "    \"recyclingValue\": 0.1,\n" +
+                                    "    \"environmentalTip\": \"环保提示信息\",\n" +
+                                    "    \"degradationTime\": 200\n" +
                                     "  }\n" +
                                     "]\n" +
                                     "特别注意：\n" +
@@ -83,7 +86,9 @@ public class DashScopeImageModel implements AiModel {
                                     "2. 对于特殊垃圾（如宠物粪便、医疗棉签、节能灯等），请提供特殊的处理规范。\n" +
                                     "3. 干净的纸张（如纸团、报纸等）属于可回收垃圾。\n" +
                                     "4. 香蕉皮等果皮属于瓜果皮，应归类为厨余垃圾。\n" +
-                                    "5. 请严格按照上述格式返回，只返回JSON数组，不要包含其他文字。")
+                                    "5. 所有数值字段（如carbonReductionCoefficient、recyclingValue、degradationTime）必须是纯数字，不要包含单位或其他字符。\n" +
+                                    "6. degradationTime表示降解时间，单位为年，请提供近似数值，如2表示2年。\n" +
+                                    "7. 请严格按照上述格式返回，只返回JSON数组，不要包含其他文字。")
                     ))
                     .build();
             
@@ -151,6 +156,9 @@ public class DashScopeImageModel implements AiModel {
                 jsonContent = rawContent;
             }
             
+            // 清理JSON内容，确保数值字段是有效的数字
+            jsonContent = cleanJsonContent(jsonContent);
+            
             // 解析JSON
             JsonNode rootNode = objectMapper.readTree(jsonContent);
             
@@ -165,6 +173,9 @@ public class DashScopeImageModel implements AiModel {
                     resultItem.setSuggestion(itemNode.has("suggestion") ? itemNode.get("suggestion").asText() : null);
                     resultItem.setCarbonReductionCoefficient(itemNode.has("carbonReductionCoefficient") ? itemNode.get("carbonReductionCoefficient").asDouble() : null);
                     resultItem.setUnit(itemNode.has("unit") ? itemNode.get("unit").asText() : null);
+                    resultItem.setRecyclingValue(itemNode.has("recyclingValue") ? itemNode.get("recyclingValue").asDouble() : null);
+                    resultItem.setEnvironmentalTip(itemNode.has("environmentalTip") ? itemNode.get("environmentalTip").asText() : null);
+                    resultItem.setDegradationTime(itemNode.has("degradationTime") ? itemNode.get("degradationTime").asInt() : null);
                     
                     // 解析复杂垃圾处理步骤
                     if (itemNode.has("complexProcessingSteps") && itemNode.get("complexProcessingSteps").isArray()) {
@@ -198,6 +209,30 @@ public class DashScopeImageModel implements AiModel {
         } catch (Exception e) {
             log.error("解析识别结果失败", e);
             throw new BusinessException("解析识别结果失败: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * 清理JSON内容，确保数值字段是有效的数字
+     *
+     * @param jsonContent 原始JSON内容
+     * @return 清理后的JSON内容
+     */
+    private String cleanJsonContent(String jsonContent) {
+        try {
+            // 移除降解时间中的非法字符（如"2-4周"变为"2"）
+            jsonContent = jsonContent.replaceAll("\"degradationTime\"\\s*:\\s*\"[^\"]*?(\\d+)[^\"]*\"", "\"degradationTime\": $1");
+            
+            // 移除碳减排系数中的非法字符
+            jsonContent = jsonContent.replaceAll("\"carbonReductionCoefficient\"\\s*:\\s*\"[^\"]*?(\\d+(?:\\.\\d+)?)[^\"]*\"", "\"carbonReductionCoefficient\": $1");
+            
+            // 移除回收价值中的非法字符
+            jsonContent = jsonContent.replaceAll("\"recyclingValue\"\\s*:\\s*\"[^\"]*?(\\d+(?:\\.\\d+)?)[^\"]*\"", "\"recyclingValue\": $1");
+            
+            return jsonContent;
+        } catch (Exception e) {
+            log.warn("清理JSON内容时发生错误", e);
+            return jsonContent;
         }
     }
     
@@ -251,6 +286,11 @@ public class DashScopeImageModel implements AiModel {
                 resultItem.setCategory("厨余垃圾");
                 resultItem.setSuggestion("请投放至厨余垃圾桶。");
                 break;
+            case "废牙刷":
+            case "旧牙刷":
+                resultItem.setName("牙刷");
+                resultItem.setCategory("其他垃圾");
+                resultItem.setSuggestion("牙刷属于难以回收的混合材料制品，建议作为其他垃圾处理。");
             default:
                 // 其他垃圾名称保持不变
                 break;

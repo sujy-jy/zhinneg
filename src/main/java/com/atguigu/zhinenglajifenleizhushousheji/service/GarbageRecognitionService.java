@@ -54,14 +54,15 @@ public class GarbageRecognitionService {
             result.setSuccess(true);
             result.setResults(results);
             
-            // 如果识别成功，获取第一个结果的详细信息
+            // 如果识别成功，获取第一个结果的详细信息作为主要返回信息
             if (results != null && !results.isEmpty()) {
                 GarbageRecognitionVO.RecognitionResult firstResult = results.get(0);
                 result.setGarbageName(firstResult.getName());
                 result.setCategory(firstResult.getCategory());
                 result.setConfidence(firstResult.getConfidence());
+                result.setProcessingMethod(firstResult.getSuggestion());
                 
-                // 查询数据库获取详细信息
+                // 查询数据库获取第一个结果的详细信息
                 Optional<GarbageInfo> garbageInfoOptional = garbageInfoRepository.findByName(firstResult.getName());
                 if (garbageInfoOptional.isPresent()) {
                     GarbageInfo garbageInfo = garbageInfoOptional.get();
@@ -69,18 +70,26 @@ public class GarbageRecognitionService {
                     result.setProcessingMethod(garbageInfo.getProcessingMethod());
                     result.setCarbonReductionCoefficient(garbageInfo.getCarbonReductionCoefficient());
                     result.setUnit(garbageInfo.getUnit());
+                    // 添加回收价值和环保提示信息
+                    result.setRecyclingValue(garbageInfo.getRecyclingValue());
+                    result.setEnvironmentalTip(garbageInfo.getEnvironmentalTip());
+                    result.setDegradationTime(garbageInfo.getDegradationTime());
                 } else {
                     // 即使数据库中没有该垃圾信息，也要保存识别记录用于碳足迹统计
                     log.info("用户 {} 识别到新垃圾物品: {}", userId, firstResult.getName());
                 }
                 
-                // 为每个识别结果设置碳减排系数和单位，并保存记录
+                // 为每个识别结果设置数据库中的详细信息，并保存记录
                 for (GarbageRecognitionVO.RecognitionResult recognitionResult : results) {
                     Optional<GarbageInfo> infoOptional = garbageInfoRepository.findByName(recognitionResult.getName());
                     if (infoOptional.isPresent()) {
                         GarbageInfo info = infoOptional.get();
                         recognitionResult.setCarbonReductionCoefficient(info.getCarbonReductionCoefficient());
                         recognitionResult.setUnit(info.getUnit());
+                        // 添加回收价值和环保提示信息
+                        recognitionResult.setRecyclingValue(info.getRecyclingValue());
+                        recognitionResult.setEnvironmentalTip(info.getEnvironmentalTip());
+                        recognitionResult.setDegradationTime(info.getDegradationTime());
                     } else {
                         // 对于数据库中不存在的垃圾，尝试估算碳减排系数
                         Double estimatedCoefficient = garbageInfoService.estimateCarbonReductionCoefficient(recognitionResult.getName());
@@ -133,6 +142,10 @@ public class GarbageRecognitionService {
                 result.setProcessingMethod(garbageInfo.getProcessingMethod());
                 result.setCarbonReductionCoefficient(garbageInfo.getCarbonReductionCoefficient());
                 result.setUnit(garbageInfo.getUnit());
+                // 添加回收价值和环保提示信息
+                result.setRecyclingValue(garbageInfo.getRecyclingValue());
+                result.setEnvironmentalTip(garbageInfo.getEnvironmentalTip());
+                result.setDegradationTime(garbageInfo.getDegradationTime());
                 
                 // 保存查询记录
                 saveRecognitionRecord(userId, result, "text");

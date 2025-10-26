@@ -32,7 +32,7 @@
               <el-button 
                 type="primary" 
                 @click="recognizeImage" 
-                :disabled="!imageFile || loading"
+                :disabled="!imageFile || recognizing"
                 size="large"
               >
                 <el-icon><MagicStick /></el-icon>
@@ -42,101 +42,115 @@
           </div>
         </el-card>
         
-        <el-card class="result-section" v-if="result">
-          <div slot="header">
-            <h3><el-icon><Document /></el-icon>识别结果</h3>
-          </div>
-          
-          <div class="result-content">
-            <!-- 显示所有识别结果 -->
-            <div v-if="result.results && result.results.length > 0">
-              <el-table :data="result.results" style="width: 100%" stripe>
-                <el-table-column prop="name" label="垃圾名称" width="180" />
-                <el-table-column prop="category" label="分类" width="180" />
-                <el-table-column prop="confidence" label="置信度">
-                  <template #default="scope">
-                    <el-progress 
-                      :percentage="(scope.row.confidence * 100).toFixed(0)" 
-                      :status="scope.row.confidence > 0.9 ? 'success' : 'warning'"
-                    />
-                  </template>
-                </el-table-column>
-                <el-table-column prop="suggestion" label="处理建议" />
-                <el-table-column label="碳减排">
-                  <template #default="scope">
-                    <div v-if="scope.row.carbonReductionCoefficient">
-                      <el-tag type="warning">
-                        {{ scope.row.carbonReductionCoefficient }} kg/{{ scope.row.unit || '个' }}
+        <div class="result-section" v-if="showResult && recognitionResults && recognitionResults.length > 0">
+          <el-card class="result-card">
+            <template #header>
+              <div class="card-header">
+                <span>识别结果</span>
+              </div>
+            </template>
+            
+            <div class="result-content">
+              <el-tabs type="card">
+                <el-tab-pane 
+                  v-for="(result, index) in recognitionResults" 
+                  :key="index"
+                  :label="'物品' + (index + 1)"
+                >
+                  <div class="result-main">
+                    <div class="garbage-name">{{ result.garbageName }}</div>
+                    <div class="category">
+                      <el-tag :type="getCategoryType(result.category)" size="large">
+                        {{ result.category }}
                       </el-tag>
                     </div>
-                  </template>
-                </el-table-column>
-              </el-table>
-            </div>
-            
-            <!-- 主要垃圾信息 -->
-            <div class="overall-result" v-if="result.garbageName">
-              <h4>主要垃圾信息</h4>
-              <el-descriptions :column="1" border>
-                <el-descriptions-item label="垃圾名称">{{ result.garbageName }}</el-descriptions-item>
-                <el-descriptions-item label="分类">{{ result.category }}</el-descriptions-item>
-                <el-descriptions-item label="描述">{{ result.description }}</el-descriptions-item>
-                <el-descriptions-item label="处理方法">{{ result.processingMethod }}</el-descriptions-item>
-                <el-descriptions-item label="碳减排系数" v-if="result.carbonReductionCoefficient">
-                  {{ result.carbonReductionCoefficient }} kg/{{ result.unit || '个' }}
-                </el-descriptions-item>
-              </el-descriptions>
-            </div>
-            
-            <!-- 绿色替代品推荐 -->
-            <div class="alternatives-section" v-if="result.alternatives && result.alternatives.length > 0">
-              <h4>环保替代推荐</h4>
-              <div class="alternatives-list">
-                <el-card 
-                  v-for="alternative in result.alternatives" 
-                  :key="alternative.id" 
-                  class="alternative-card"
-                >
-                  <div class="alternative-content">
-                    <h5>{{ alternative.alternativeProduct }}</h5>
-                    <p class="brand" v-if="alternative.brand">品牌: {{ alternative.brand }}</p>
-                    <p class="description">{{ alternative.description }}</p>
-                    
-                    <div class="comparison-info">
-                      <el-row :gutter="10">
-                        <el-col :span="12">
-                          <div class="degradation-comparison">
-                            <p><strong>降解时间对比:</strong></p>
-                            <p>原商品: {{ alternative.originalDegradationTime }}</p>
-                            <p>替代品: {{ alternative.alternativeDegradationTime }}</p>
-                          </div>
-                        </el-col>
-                        <el-col :span="12">
-                          <div class="carbon-comparison">
-                            <p><strong>碳排放对比:</strong></p>
-                            <p>原商品: {{ alternative.originalCarbonEmission }} kg CO₂</p>
-                            <p>替代品: {{ alternative.alternativeCarbonEmission }} kg CO₂</p>
-                            <p class="carbon-saving">碳减排: {{ alternative.carbonSaving }} kg CO₂</p>
-                          </div>
-                        </el-col>
-                      </el-row>
-                    </div>
-                    
-                    <div class="disposal-instructions" v-if="alternative.disposalInstructions">
-                      <p><strong>处理建议:</strong> {{ alternative.disposalInstructions }}</p>
-                    </div>
-                    
-                    <div class="purchase-link" v-if="alternative.purchaseLink">
-                      <el-button type="primary" size="small" @click="goToPurchase(alternative.purchaseLink)">
-                        去购买
-                      </el-button>
+                    <div class="confidence" v-if="result.confidence">
+                      置信度: {{ (result.confidence * 100).toFixed(2) }}%
                     </div>
                   </div>
-                </el-card>
-              </div>
+                  
+                  <div class="result-details">
+                    <div class="description" v-if="result.description">
+                      <h4>描述</h4>
+                      <p>{{ result.description }}</p>
+                    </div>
+                    
+                    <div class="processing-method" v-if="result.processingMethod">
+                      <h4>处理方式</h4>
+                      <p>{{ result.processingMethod }}</p>
+                    </div>
+                    
+                    <div class="carbon-reduction" v-if="result.carbonReduction">
+                      <h4>碳减排</h4>
+                      <p>本次分类可减少 {{ result.carbonReduction.toFixed(2) }} kg CO₂ 排放</p>
+                    </div>
+                  </div>
+                  
+                  <!-- 回收价值信息 -->
+                  <div class="recycling-info" v-if="result.recyclingValue || result.garbageName === '旧衣服'">
+                    <h4><el-icon><Coin /></el-icon> 回收价值</h4>
+                    <div v-if="result.recyclingValue">
+                      <p>
+                        单个回收价值约 <span class="highlight">{{ result.recyclingValue.toFixed(2) }} 元</span>，
+                        <span v-if="result.carbonReductionCoefficient">
+                          1 吨{{ result.garbageName }}可减少 {{ (result.carbonReductionCoefficient * 10000).toFixed(2) }} kg 碳排放
+                        </span>
+                        <span v-if="result.degradationTime">
+                          ，相当于种植 {{ Math.round(result.degradationTime / 25) }} 棵树
+                        </span>
+                      </p>
+                    </div>
+                    <div v-if="result.garbageName === '旧衣服'">
+                      <p>
+                        <span class="highlight">捐赠可帮助 3 人</span>，
+                        <span v-if="result.degradationTime">
+                          若填埋降解需 {{ result.degradationTime }} 年，建议优先捐赠
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <!-- 全周期管理建议 -->
+                  <div class="lifecycle-info" v-if="result.environmentalTip || result.garbageName === '外卖餐盒'">
+                    <h4><el-icon><InfoFilled /></el-icon> 全周期管理建议</h4>
+                    <p v-if="result.environmentalTip">{{ result.environmentalTip }}</p>
+                    <div v-if="result.garbageName === '外卖餐盒'">
+                      <p>
+                        该餐盒若为不可降解，从生产到填埋需 500 年，
+                        建议后续点外卖备注「无需一次性餐具 / 使用可降解餐盒」，
+                        平台已为您匹配 3 家提供可降解包装的商家
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <!-- 复杂垃圾处理步骤 -->
+                  <div class="complex-steps" v-if="result.complexProcessingSteps && result.complexProcessingSteps.length > 0">
+                    <h4><el-icon><List /></el-icon> 处理步骤</h4>
+                    <el-steps :space="150" direction="vertical" :active="result.complexProcessingSteps.length">
+                      <el-step 
+                        v-for="(step, stepIndex) in result.complexProcessingSteps" 
+                        :key="stepIndex"
+                        :title="step"
+                      />
+                    </el-steps>
+                  </div>
+                  
+                  <!-- 特殊处理规范 -->
+                  <div class="special-handling" v-if="result.specialHandling && result.specialHandling !== ''">
+                    <h4><el-icon><Warning /></el-icon> 特殊处理规范</h4>
+                    <p>{{ result.specialHandling }}</p>
+                  </div>
+                </el-tab-pane>
+              </el-tabs>
             </div>
-          </div>
-        </el-card>
+            
+            <div class="result-actions">
+              <el-button @click="submitRecyclingReceipt" type="success" v-if="hasRecyclableItems">提交回收凭证</el-button>
+              <el-button @click="goToAlternatives">查看替代品</el-button>
+              <el-button @click="showResult = false">继续识别</el-button>
+            </div>
+          </el-card>
+        </div>
       </el-col>
       
       <el-col :span="12">
@@ -171,83 +185,166 @@
 </template>
 
 <script>
-import { Picture, UploadFilled, MagicStick, Document, Lightning } from '@element-plus/icons-vue'
-import { imageAPI } from '@/api/garbage'
-import { recordAPI } from '@/api/garbage'
-import { greenAlternativeAPI } from '@/api/garbage'
+import { ref, computed, onMounted } from 'vue'
+import { imageAPI, recordAPI, recyclingAPI } from '@/api/garbage'
 import { ElMessage } from 'element-plus'
+import { Coin, InfoFilled, List, Warning, Picture, MagicStick, Document } from '@element-plus/icons-vue'
+import { useRouter } from 'vue-router'
 
 export default {
   name: 'ImageRecognition',
   components: {
+    Coin,
+    InfoFilled,
+    List,
+    Warning,
     Picture,
-    UploadFilled,
     MagicStick,
-    Document,
-    Lightning
+    Document
   },
-  data() {
-    return {
-      imageFile: null,
-      previewImage: null,
-      loading: false,
-      result: null,
-      recyclableExamples: [
-        '塑料瓶', '玻璃瓶', '易拉罐', '废纸箱', '旧衣服', 
-        '泡沫塑料', '金属制品', '报纸', '杂志', '纸板箱',
-        '金属罐头盒', '快递盒', '纸箱', '易拉罐', '塑料容器',
-        '铁罐', '铝罐', '书本', '纸袋', '布料', '纸团', '废纸'
-      ],
-      hazardousExamples: [
-        '废旧电池', '废灯管', '过期药品', '废油漆', '温度计', 
-        '废胶片', '杀虫剂', '纽扣电池', '充电电池', '荧光灯',
-        '节能灯', '手机电池', '电脑电池', '血压计', '打印机墨盒',
-        '杀虫剂瓶', '农药瓶', '日光灯管', '节能灯', '水银温度计'
-      ],
-      kitchenExamples: [
-        '剩菜剩饭', '瓜果皮', '茶叶渣', '鱼骨', '落叶', 
-        '菜叶', '蛋壳', '骨头', '咖啡渣', '中药渣',
-        '果皮', '果核', '菜根', '虾壳', '蟹壳',
-        '玉米棒', '甘蔗皮', '西瓜皮', '橘子皮', '柚子皮'
-      ],
-      otherExamples: [
-        '烟蒂', '纸巾', '陶瓷碎片', '尿不湿', '一次性餐具', 
-        '尘土', '头发', '宠物粪便', '破损陶瓷', '卫生纸',
-        '塑料袋', '普通垃圾袋'
-      ]
+  setup() {
+    const router = useRouter()
+    const imageFile = ref(null)
+    const previewImage = ref(null)
+    const recognizing = ref(false)
+    const showResult = ref(false)
+    const recognitionResult = ref(null)
+    const recognitionResults = ref([]) // 用于存储所有识别结果
+    const recyclingInfo = ref(null)
+    
+    // 计算是否有可回收物品
+    const hasRecyclableItems = computed(() => {
+      return recognitionResults.value && recognitionResults.value.some(result => 
+        result.category === '可回收垃圾' || 
+        (result.recyclingValue && result.recyclingValue > 0) ||
+        result.garbageName === '旧衣服' ||
+        result.garbageName === '纸团' ||
+        result.garbageName === '易拉罐' ||
+        result.garbageName === '塑料瓶'
+      )
+    })
+    
+    const recyclableExamples = [
+      '塑料瓶', '玻璃瓶', '易拉罐', '废纸箱', '旧衣服', 
+      '泡沫塑料', '金属制品', '报纸', '杂志', '纸板箱',
+      '金属罐头盒', '快递盒', '纸箱', '易拉罐', '塑料容器',
+      '铁罐', '铝罐', '书本', '纸袋', '布料', '纸团', '废纸'
+    ]
+    const hazardousExamples = [
+      '废旧电池', '废灯管', '过期药品', '废油漆', '温度计', 
+      '废胶片', '杀虫剂', '纽扣电池', '充电电池', '荧光灯',
+      '节能灯', '手机电池', '电脑电池', '血压计', '打印机墨盒',
+      '杀虫剂瓶', '农药瓶', '日光灯管', '节能灯', '水银温度计'
+    ]
+    const kitchenExamples = [
+      '剩菜剩饭', '瓜果皮', '茶叶渣', '鱼骨', '落叶', 
+      '菜叶', '蛋壳', '骨头', '咖啡渣', '中药渣',
+      '果皮', '果核', '菜根', '虾壳', '蟹壳',
+      '玉米棒', '甘蔗皮', '西瓜皮', '橘子皮', '柚子皮'
+    ]
+    const otherExamples = [
+      '烟蒂', '纸巾', '陶瓷碎片', '尿不湿', '一次性餐具', 
+      '尘土', '头发', '宠物粪便', '破损陶瓷', '卫生纸',
+      '塑料袋', '普通垃圾袋'
+    ]
+    
+    const goBack = () => {
+      router.go(-1)
     }
-  },
-  methods: {
-    goBack() {
-      this.$router.go(-1)
-    },
     
-    handleFileChange(file) {
-      this.imageFile = file.raw
-      this.previewImage = URL.createObjectURL(file.raw)
-      this.result = null
-    },
+    const handleFileChange = (file) => {
+      imageFile.value = file.raw
+      previewImage.value = URL.createObjectURL(file.raw)
+      showResult.value = false
+    }
     
-    async recognizeImage() {
-      if (!this.imageFile) {
+    const recognizeImage = async () => {
+      if (!imageFile.value) {
         ElMessage.warning('请先选择图片')
         return
       }
       
       try {
-        this.loading = true
+        recognizing.value = true
         const userId = localStorage.getItem('userId') || 'anonymous'
-        const response = await imageAPI.uploadImage(this.imageFile, userId)
-        this.handleRecognitionResult(response)
+        const response = await imageAPI.uploadImage(imageFile.value, userId)
+        
+        if (response.data && response.data.success) {
+          // 处理单个主要识别结果
+          recognitionResult.value = response.data.data || response.data
+          
+          // 处理所有识别结果
+          if (response.data.data && response.data.data.results) {
+            recognitionResults.value = response.data.data.results.map(result => ({
+              garbageName: result.name,
+              category: result.category,
+              confidence: result.confidence,
+              processingMethod: result.suggestion,
+              description: '', // 可以从数据库获取更详细的信息
+              carbonReduction: result.carbonReductionCoefficient,
+              recyclingValue: result.recyclingValue,
+              carbonReductionCoefficient: result.carbonReductionCoefficient,
+              degradationTime: result.degradationTime,
+              environmentalTip: result.environmentalTip,
+              complexProcessingSteps: result.complexProcessingSteps,
+              specialHandling: result.specialHandling
+            }))
+          } else if (response.data.results) {
+            recognitionResults.value = response.data.results.map(result => ({
+              garbageName: result.name,
+              category: result.category,
+              confidence: result.confidence,
+              processingMethod: result.suggestion,
+              description: '',
+              carbonReduction: result.carbonReductionCoefficient,
+              recyclingValue: result.recyclingValue,
+              carbonReductionCoefficient: result.carbonReductionCoefficient,
+              degradationTime: result.degradationTime,
+              environmentalTip: result.environmentalTip,
+              complexProcessingSteps: result.complexProcessingSteps,
+              specialHandling: result.specialHandling
+            }))
+          } else {
+            // 如果只有一个结果，将其放入数组中
+            recognitionResults.value = [{
+              garbageName: recognitionResult.value.garbageName,
+              category: recognitionResult.value.category,
+              confidence: recognitionResult.value.confidence,
+              processingMethod: recognitionResult.value.processingMethod,
+              description: recognitionResult.value.description,
+              carbonReduction: recognitionResult.value.carbonReduction,
+              recyclingValue: recognitionResult.value.recyclingValue,
+              carbonReductionCoefficient: recognitionResult.value.carbonReductionCoefficient,
+              degradationTime: recognitionResult.value.degradationTime,
+              environmentalTip: recognitionResult.value.environmentalTip
+            }]
+          }
+          
+          showResult.value = true
+          
+          // 获取回收信息
+          if (recognitionResult.value.garbageName) {
+            try {
+              const recyclingResponse = await recyclingAPI.getGarbageRecyclingInfo(recognitionResult.value.garbageName)
+              if (recyclingResponse.data && recyclingResponse.data.success) {
+                recyclingInfo.value = recyclingResponse.data.data || recyclingResponse.data
+              }
+            } catch (error) {
+              console.error('获取回收信息失败:', error)
+            }
+          }
+        } else {
+          ElMessage.error((response.data && response.data.errorMsg) || response.errorMsg || '识别失败')
+        }
       } catch (error) {
         console.error('识别失败:', error)
         ElMessage.error('识别失败: ' + (error.response?.data?.errorMsg || error.message))
       } finally {
-        this.loading = false
+        recognizing.value = false
       }
-    },
+    }
     
-    getCategoryType(category) {
+    const getCategoryType = (category) => {
       const typeMap = {
         '可回收垃圾': 'success',
         '有害垃圾': 'danger',
@@ -255,80 +352,112 @@ export default {
         '其他垃圾': 'info'
       }
       return typeMap[category] || 'info'
-    },
+    }
     
-    // 处理识别结果
-    async handleRecognitionResult(response) {
-      // 修复：正确处理响应数据结构
-      const data = response.data || response;
-      if (data.success) {
-        this.result = data;
-        
-        // 保存记录到服务器（如果用户已登录）
-        const userId = localStorage.getItem('userId')
-        if (userId) {
-          const record = {
-            garbageName: data.garbageName,
-            category: data.category,
-            method: 'image',
-            weight: 0.0, // 图像识别没有重量
-            carbonReduction: data.carbonReduction || 0.0
-          }
-          
-          try {
-            await recordAPI.saveRecord(record)
-            console.log('记录保存成功')
-          } catch (error) {
-            console.error('记录保存失败:', error)
-          }
-        }
-        
-        // 检查是否有绿色替代品推荐
-        this.checkGreenAlternatives(data.garbageName);
-      } else {
-        ElMessage.error(data.errorMsg || '识别失败');
-      }
-    },
-    
-    // 检查绿色替代品
-    async checkGreenAlternatives(garbageName) {
+    const submitAllRecords = async () => {
       try {
-        const response = await greenAlternativeAPI.getGreenAlternatives(garbageName);
-        const data = response.data || response;
-        if (data && data.length > 0) {
-          // 将替代品信息添加到识别结果中
-          if (this.result) {
-            this.result.alternatives = data;
-          }
-        }
-      } catch (error) {
-        console.error('获取绿色替代品失败:', error);
-      }
-    },
-    
-    // 保存识别记录
-    async saveRecognitionRecord() {
-      if (!this.result || !this.result.garbageName) return;
-      
-      try {
-        const userId = localStorage.getItem('userId') || 'anonymous';
-        const record = {
-          garbageName: this.result.garbageName,
-          category: this.result.category,
-          method: 'image',
-          weight: 1.0,
-          carbonReduction: this.result.carbonReductionCoefficient || 0
-        };
+        const userId = localStorage.getItem('userId') || 'anonymous'
+        const promises = recognitionResults.value.map(result => 
+          recordAPI.submitRecord({
+            userId,
+            garbageName: result.garbageName,
+            category: result.category,
+            confidence: result.confidence,
+            description: result.description,
+            processingMethod: result.processingMethod,
+            carbonReduction: result.carbonReduction,
+            recyclingValue: result.recyclingValue,
+            carbonReductionCoefficient: result.carbonReductionCoefficient,
+            degradationTime: result.degradationTime,
+            environmentalTip: result.environmentalTip
+          })
+        )
         
-        await recordAPI.saveRecord(record);
+        await Promise.all(promises)
+        ElMessage.success('所有记录保存成功')
       } catch (error) {
-        console.error('保存识别记录失败:', error);
+        console.error('保存记录失败:', error)
+        ElMessage.error('保存记录失败: ' + (error.response?.data?.errorMsg || error.message))
       }
-    },
+    }
     
     // 跳转到购买链接
-    goToPurchase(link) {
+    const goToPurchase = (link) => {
       window.open(link, '_blank');
+    }
+    
+    // 提交回收凭证
+    const submitRecyclingReceipt = () => {
+      router.push('/recycling-receipt')
+    }
+    
+    // 提交单个记录
+    const submitRecord = async () => {
+      try {
+        const userId = localStorage.getItem('userId') || 'anonymous'
+        // 提交当前选中的识别结果（第一个）
+        const result = recognitionResults.value[0];
+        const response = await recordAPI.submitRecord({
+          userId,
+          garbageName: result.garbageName,
+          category: result.category,
+          confidence: result.confidence,
+          description: result.description,
+          processingMethod: result.processingMethod,
+          carbonReduction: result.carbonReduction,
+          recyclingValue: result.recyclingValue,
+          carbonReductionCoefficient: result.carbonReductionCoefficient,
+          degradationTime: result.degradationTime,
+          environmentalTip: result.environmentalTip
+        })
+        
+        if (response.success) {
+          ElMessage.success('记录保存成功')
+        } else {
+          ElMessage.error(response.errorMsg || '保存失败')
+        }
+      } catch (error) {
+        console.error('保存记录失败:', error)
+        ElMessage.error('保存记录失败: ' + (error.response?.data?.errorMsg || error.message))
+      }
+    }
+    
+    // 跳转到替代品页面
+    const goToAlternatives = () => {
+      router.push('/alternatives')
+    }
+    
+    // 检查绿色替代品
+    const checkGreenAlternatives = async (garbageName) => {
+      try {
+        // 这里应该实现检查绿色替代品的逻辑
+        console.log('检查绿色替代品:', garbageName)
+      } catch (error) {
+        console.error('检查绿色替代品失败:', error)
+      }
+    }
+    
+    return {
+      imageFile,
+      previewImage,
+      recognizing,
+      showResult,
+      recognitionResult,
+      recognitionResults, // 添加到返回值中
+      recyclingInfo,
+      submitRecyclingReceipt,
+      recyclableExamples,
+      hazardousExamples,
+      kitchenExamples,
+      otherExamples,
+      goBack,
+      handleFileChange,
+      recognizeImage,
+      getCategoryType,
+      goToAlternatives,
+      checkGreenAlternatives,
+      goToPurchase,
+      hasRecyclableItems // 添加这个计算属性到返回值中
     }
   }
 }
@@ -470,5 +599,54 @@ export default {
 .purchase-link {
   text-align: right;
   margin-top: 15px;
+}
+
+.recycling-info {
+  background-color: #f0f9eb;
+  border: 1px solid #e1f3d8;
+  border-radius: 8px;
+  padding: 15px;
+  margin-top: 15px;
+}
+
+.recycling-info h4 {
+  margin: 0 0 10px 0;
+  color: #67c23a;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.recycling-info p {
+  margin: 8px 0;
+  color: #606266;
+  line-height: 1.5;
+}
+
+.recycling-info .highlight {
+  color: #67c23a;
+  font-weight: bold;
+}
+
+.lifecycle-info {
+  background-color: #ecf5ff;
+  border: 1px solid #d9ecff;
+  border-radius: 8px;
+  padding: 15px;
+  margin-top: 15px;
+}
+
+.lifecycle-info h4 {
+  margin: 0 0 10px 0;
+  color: #409eff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lifecycle-info p {
+  margin: 8px 0;
+  color: #606266;
+  line-height: 1.5;
 }
 </style>

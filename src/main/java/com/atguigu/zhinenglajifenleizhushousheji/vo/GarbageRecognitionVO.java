@@ -12,6 +12,9 @@ public class GarbageRecognitionVO {
     private Double confidence;
     private Double carbonReductionCoefficient; // 碳减排系数
     private String unit; // 单位
+    private Double recyclingValue; // 回收价值
+    private String environmentalTip; // 环保提示
+    private Integer degradationTime; // 降解时间
     private List<RecognitionResult> results; // 识别结果列表
     
     // Constructors
@@ -90,6 +93,30 @@ public class GarbageRecognitionVO {
         this.unit = unit;
     }
     
+    public Double getRecyclingValue() {
+        return recyclingValue;
+    }
+    
+    public void setRecyclingValue(Double recyclingValue) {
+        this.recyclingValue = recyclingValue;
+    }
+    
+    public String getEnvironmentalTip() {
+        return environmentalTip;
+    }
+    
+    public void setEnvironmentalTip(String environmentalTip) {
+        this.environmentalTip = environmentalTip;
+    }
+    
+    public Integer getDegradationTime() {
+        return degradationTime;
+    }
+    
+    public void setDegradationTime(Integer degradationTime) {
+        this.degradationTime = degradationTime;
+    }
+    
     public List<RecognitionResult> getResults() {
         return results;
     }
@@ -110,6 +137,9 @@ public class GarbageRecognitionVO {
                 ", confidence=" + confidence +
                 ", carbonReductionCoefficient=" + carbonReductionCoefficient +
                 ", unit='" + unit + '\'' +
+                ", recyclingValue=" + recyclingValue +
+                ", environmentalTip='" + environmentalTip + '\'' +
+                ", degradationTime=" + degradationTime +
                 ", results=" + results +
                 '}';
     }
@@ -126,6 +156,9 @@ public class GarbageRecognitionVO {
         private String specialHandling; // 特殊垃圾处理规范
         private Double carbonReductionCoefficient; // 碳减排系数
         private String unit; // 单位
+        private Double recyclingValue; // 回收价值
+        private String environmentalTip; // 环保提示
+        private Integer degradationTime; // 降解时间
         
         // Constructors
         public RecognitionResult() {}
@@ -202,6 +235,30 @@ public class GarbageRecognitionVO {
             this.unit = unit;
         }
         
+        public Double getRecyclingValue() {
+            return recyclingValue;
+        }
+        
+        public void setRecyclingValue(Double recyclingValue) {
+            this.recyclingValue = recyclingValue;
+        }
+        
+        public String getEnvironmentalTip() {
+            return environmentalTip;
+        }
+        
+        public void setEnvironmentalTip(String environmentalTip) {
+            this.environmentalTip = environmentalTip;
+        }
+        
+        public Integer getDegradationTime() {
+            return degradationTime;
+        }
+        
+        public void setDegradationTime(Integer degradationTime) {
+            this.degradationTime = degradationTime;
+        }
+        
         @Override
         public String toString() {
             return "RecognitionResult{" +
@@ -213,6 +270,9 @@ public class GarbageRecognitionVO {
                     ", specialHandling='" + specialHandling + '\'' +
                     ", carbonReductionCoefficient=" + carbonReductionCoefficient +
                     ", unit='" + unit + '\'' +
+                    ", recyclingValue=" + recyclingValue +
+                    ", environmentalTip='" + environmentalTip + '\'' +
+                    ", degradationTime=" + degradationTime +
                     '}';
         }
     }
