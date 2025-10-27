@@ -1,9 +1,9 @@
 <template>
   <div class="home">
     <!-- 装饰性元素 -->
-    <div class="decoration-element circle" style="top: 10%; left: 5%;"></div>
-    <div class="decoration-element circle" style="top: 20%; right: 10%;"></div>
-    <div class="decoration-element triangle" style="bottom: 10%; left: 15%;"></div>
+    <div class="decoration-element leaf" style="top: 10%; left: 5%;"></div>
+    <div class="decoration-element leaf" style="top: 20%; right: 10%;"></div>
+    <div class="decoration-element recycle" style="bottom: 10%; left: 15%;"></div>
     
     <!-- 顶部栏：logo + 搜索/语音快捷入口 -->
     <div class="top-bar">
@@ -23,7 +23,7 @@
     <div class="content">
       <!-- 常用功能快速访问 -->
       <div class="section quick-access-section">
-        <h2 class="quick-access-title">常用功能</h2>
+        <h2 class="section-title">常用功能</h2>
         <div class="quick-access-grid">
           <div class="quick-access-item" @click="goToImageRecognition">
             <div class="icon">
@@ -75,6 +75,8 @@
               <!-- 相机悬浮按钮 -->
               <div class="camera-button" @click.stop="goToImageRecognition">
                 <el-icon :size="20" color="#fff"><Camera /></el-icon>
+                <!-- 相机波纹动效 -->
+                <div class="camera-ripple" v-if="showCameraRipple"></div>
               </div>
             </div>
           </el-tab-pane>
@@ -126,8 +128,16 @@
                 <p>语音输入查询垃圾类型</p>
               </div>
               <!-- 语音按钮 -->
-              <div class="voice-button" @click.stop="goToSpeechRecognition">
+              <div class="voice-button" @click.stop="goToSpeechRecognition" @mousedown="startVoiceRecording" @mouseup="stopVoiceRecording" @touchstart="startVoiceRecording" @touchend="stopVoiceRecording">
                 <el-icon :size="20" color="#fff"><Microphone /></el-icon>
+                <!-- 声波动效 -->
+                <div class="sound-wave-animation" v-if="isRecording">
+                  <div class="wave-bar"></div>
+                  <div class="wave-bar"></div>
+                  <div class="wave-bar"></div>
+                  <div class="wave-bar"></div>
+                  <div class="wave-bar"></div>
+                </div>
               </div>
             </div>
           </el-tab-pane>
@@ -162,6 +172,8 @@
                   <el-progress :percentage="70" :show-text="false" :stroke-width="12" :color="carbonProgressColor" />
                   <p>本月已减少 3.2kg 碳排放</p>
                   <p class="comparison">超过 62% 邻居</p>
+                  <!-- 小树苗生长动画 -->
+                  <div class="sapling-animation" :class="{ growing: isSaplingGrowing }"></div>
                 </div>
                 <div class="action-button">
                   <el-button type="success" size="small" @click.stop="goToImageRecognition">去分类更多垃圾</el-button>
@@ -225,13 +237,17 @@
             <el-row :gutter="20">
               <el-col :xs="24" :sm="12" :md="8">
                 <el-card class="feature-card knowledge-card category-science" @click="goToBlindBox">
-                  <div class="card-content">
+                  <div class="card-content front">
                     <div class="icon">
                       <el-icon :size="40" color="#E6A23C"><Help /></el-icon>
                     </div>
                     <h3>垃圾盲盒</h3>
                     <p>垃圾分类知识问答</p>
                     <div class="card-badge hot">热门</div>
+                  </div>
+                  <div class="card-content back">
+                    <h3>垃圾盲盒</h3>
+                    <p class="flip-text">猜猜这个垃圾属于哪类？点击开箱</p>
                   </div>
                 </el-card>
               </el-col>
@@ -389,6 +405,45 @@
       <div class="wave-bar"></div>
       <div class="wave-bar"></div>
     </div>
+
+    <!-- 小树苗悬浮按钮 -->
+    <div class="sapling-float-button" @click="toggleFeedbackPanel" :class="{ growing: isFloatButtonGrowing }">
+      <div class="sapling-icon"></div>
+    </div>
+
+    <!-- 快速反馈面板 -->
+    <div class="feedback-panel" v-if="showFeedbackPanel">
+      <div class="feedback-header">
+        <h3>快速反馈</h3>
+        <el-icon @click="toggleFeedbackPanel"><Close /></el-icon>
+      </div>
+      <div class="feedback-content">
+        <el-button @click="showSuggestionDialog = true">我要建议</el-button>
+        <el-button @click="showProblemDialog = true">遇到问题</el-button>
+      </div>
+    </div>
+
+    <!-- 建议对话框 -->
+    <el-dialog v-model="showSuggestionDialog" title="提出建议" width="400px">
+      <el-input type="textarea" placeholder="请输入您的建议..." :rows="4"></el-input>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="showSuggestionDialog = false">取消</el-button>
+          <el-button type="primary" @click="submitSuggestion">提交</el-button>
+        </span>
+      </template>
+    </el-dialog>
+
+    <!-- 问题对话框 -->
+    <el-dialog v-model="showProblemDialog" title="遇到问题" width="400px">
+      <el-input type="textarea" placeholder="请描述您遇到的问题..." :rows="4"></el-input>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="showProblemDialog = false">取消</el-button>
+          <el-button type="primary" @click="submitProblem">提交</el-button>
+        </span>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -413,7 +468,8 @@ import {
   Setting,
   SwitchButton,
   Check,
-  Camera
+  Camera,
+  Close
 } from '@element-plus/icons-vue'
 
 export default {
@@ -436,7 +492,8 @@ export default {
     Setting,
     SwitchButton,
     Check,
-    Camera
+    Camera,
+    Close
   },
   setup() {
     const router = useRouter()
@@ -462,6 +519,13 @@ export default {
     // 动效相关
     const showLeafAnimation = ref(false)
     const showSoundWave = ref(false)
+    const showCameraRipple = ref(false)
+    const isRecording = ref(false)
+    const isSaplingGrowing = ref(false)
+    const showFeedbackPanel = ref(false)
+    const showSuggestionDialog = ref(false)
+    const showProblemDialog = ref(false)
+    const isFloatButtonGrowing = ref(true)
 
     // 碳足迹进度条颜色
     const carbonProgressColor = ref([
@@ -547,6 +611,11 @@ export default {
       router.push('/image')
       // 模拟操作反馈
       showFeedback('图像识别功能已启动', true, 0.1, 3)
+      // 显示相机波纹动效
+      showCameraRipple.value = true
+      setTimeout(() => {
+        showCameraRipple.value = false
+      }, 1000)
     }
     
     const goToTextSearchTab = () => {
@@ -573,6 +642,16 @@ export default {
       }, 2000)
     }
     
+    const startVoiceRecording = () => {
+      isRecording.value = true
+    }
+    
+    const stopVoiceRecording = () => {
+      isRecording.value = false
+      // 模拟操作反馈
+      showFeedback('语音识别功能已启动', true, 0.05, 1)
+    }
+    
     const goToGarbageThrow = () => {
       router.push('/throw')
       // 模拟操作反馈
@@ -583,6 +662,11 @@ export default {
       router.push('/carbon')
       // 模拟操作反馈
       showFeedback('碳足迹统计已打开', false)
+      // 显示小树苗生长动画
+      isSaplingGrowing.value = true
+      setTimeout(() => {
+        isSaplingGrowing.value = false
+      }, 1000)
     }
     
     const goToRecords = () => {
@@ -660,6 +744,23 @@ export default {
       router.push('/login')
     }
     
+    // 切换反馈面板
+    const toggleFeedbackPanel = () => {
+      showFeedbackPanel.value = !showFeedbackPanel.value
+    }
+    
+    // 提交建议
+    const submitSuggestion = () => {
+      showSuggestionDialog.value = false
+      showFeedback('感谢您的建议！', true, 0.1, 1)
+    }
+    
+    // 提交问题
+    const submitProblem = () => {
+      showProblemDialog.value = false
+      showFeedback('问题已提交，我们会尽快处理！', true, 0.1, 1)
+    }
+    
     // 监听搜索文本变化
     const searchTextWatcher = ref(null)
     
@@ -685,6 +786,13 @@ export default {
       recordsEmpty,
       showLeafAnimation,
       showSoundWave,
+      showCameraRipple,
+      isRecording,
+      isSaplingGrowing,
+      showFeedbackPanel,
+      showSuggestionDialog,
+      showProblemDialog,
+      isFloatButtonGrowing,
       carbonProgressColor,
       handleTabChange,
       performTextSearch,
@@ -693,6 +801,8 @@ export default {
       goToTextSearch,
       goToTextSearchTab,
       goToSpeechRecognition,
+      startVoiceRecording,
+      stopVoiceRecording,
       goToGarbageThrow,
       goToCarbonFootprint,
       goToRecords,
@@ -707,7 +817,10 @@ export default {
       goToArClassroom,
       goToSettings,
       logout,
-      showFeedback
+      showFeedback,
+      toggleFeedbackPanel,
+      submitSuggestion,
+      submitProblem
     }
   }
 }
@@ -716,25 +829,33 @@ export default {
 <style scoped>
 .home {
   padding: 20px;
-  background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
+  background: linear-gradient(135deg, #E8F8F5 0%, #F0F9FF 100%);
   min-height: 100vh;
   position: relative;
   padding-bottom: 80px;
-  /* 添加装饰性背景元素 */
   overflow-x: hidden;
 }
 
-.home::before {
-  content: "";
+/* 装饰性元素 */
+.decoration-element {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 200px;
-  background: linear-gradient(135deg, #409EFF 0%, #67C23A 100%);
-  border-radius: 0 0 50% 50% / 0 0 30% 30%;
-  opacity: 0.1;
+  opacity: 0.05;
   z-index: 0;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-size: contain;
+}
+
+.decoration-element.leaf {
+  width: 80px;
+  height: 80px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%234CAF50' d='M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z'/%3E%3C/svg%3E");
+}
+
+.decoration-element.recycle {
+  width: 60px;
+  height: 60px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%232196F3' d='M15.5,5.67L13.41,3.59L14.83,2.17L17.66,5L14.83,7.83L13.41,6.41L15.5,4.33C14.5,3.33 13.09,2.92 12,3.21L10.05,1.25L12,0.5C13.5,0 15.5,0.5 16.89,1.89C19.28,4.28 18.64,8.21 15.5,9.67L15.5,5.67M8.5,18.33L10.59,20.41L9.17,21.83L6.34,19L9.17,16.17L10.59,17.59L8.5,19.67C9.5,20.67 10.91,21.08 12,20.79L13.95,22.75L12,23.5C10.5,24 8.5,23.5 7.11,22.11C4.72,19.72 5.36,15.79 8.5,14.33L8.5,18.33M7.5,9.5A1,1 0 0,1 8.5,8.5A1,1 0 0,1 9.5,9.5A1,1 0 0,1 8.5,10.5A1,1 0 0,1 7.5,9.5M15.5,14.5A1,1 0 0,1 16.5,13.5A1,1 0 0,1 17.5,14.5A1,1 0 0,1 16.5,15.5A1,1 0 0,1 15.5,14.5Z'/%3E%3C/svg%3E");
 }
 
 .top-bar {
@@ -759,38 +880,90 @@ export default {
   gap: 10px;
 }
 
+.content {
+  position: relative;
+  z-index: 1;
+  margin-top: 32px;
+}
+
 .section {
-  margin-bottom: 30px;
+  margin-bottom: 32px;
 }
 
 .section-title {
   font-size: 20px;
+  font-weight: 300;
   color: #303133;
-  margin-bottom: 15px;
-  padding-left: 10px;
-  border-left: 4px solid #409EFF;
+  margin-bottom: 16px;
+  padding-left: 0;
+  border-left: none;
+  position: relative;
 }
 
-/* 视觉层次优化 */
+.section-title::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: 0;
+  width: 40px;
+  height: 2px;
+  background: linear-gradient(90deg, #4CAF50, #81C784);
+  border-radius: 1px;
+}
+
+.category-title {
+  font-size: 18px;
+  font-weight: 300;
+  color: #303133;
+  margin-bottom: 16px;
+  padding-left: 0;
+  border-left: none;
+  position: relative;
+}
+
+.category-title::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: 0;
+  width: 30px;
+  height: 2px;
+  background: linear-gradient(90deg, #4CAF50, #81C784);
+  border-radius: 1px;
+}
+
+/* 模块卡片阴影优化 */
+.core-tools-section,
+.interactive-section,
+.knowledge-section,
+.quick-access-section {
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 12px rgba(0, 200, 100, 0.05), 0 8px 24px rgba(0, 200, 100, 0.1);
+  transition: all 0.3s ease;
+}
+
+.core-tools-section:hover,
+.interactive-section:hover,
+.knowledge-section:hover,
+.quick-access-section:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0, 200, 100, 0.15);
+}
+
+/* 核心工具区背景 */
 .core-tools-section {
   background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
+/* 互动参与区背景 */
 .interactive-section {
-  background: linear-gradient(135deg, #f1f8e9 0%, #dcedc8 100%);
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  background: linear-gradient(135deg, #D9F9C5 0%, #FFFFFF 100%);
 }
 
+/* 知识与服务区背景 */
 .knowledge-section {
-  background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%);
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  background: linear-gradient(135deg, #E8F5E9 0%, #FFFFFF 100%);
 }
 
 .core-tools-tabs {
@@ -889,6 +1062,7 @@ export default {
   cursor: pointer;
   transition: all 0.3s ease;
   box-shadow: 0 2px 8px rgba(64, 158, 255, 0.3);
+  overflow: hidden;
 }
 
 .voice-button {
@@ -908,6 +1082,8 @@ export default {
   box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
   height: 100%;
   transform: scale(1);
+  position: relative;
+  overflow: hidden;
 }
 
 .feature-card:hover {
@@ -1183,57 +1359,244 @@ export default {
   }
 }
 
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .home {
-    padding: 10px;
+/* 相机波纹动效 */
+.camera-ripple {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border: 2px solid rgba(64, 158, 255, 0.5);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: ripple 1s linear infinite;
+}
+
+@keyframes ripple {
+  0% {
+    width: 0;
+    height: 0;
+    opacity: 1;
   }
-  
-  .top-bar {
-    padding: 10px;
+  100% {
+    width: 100px;
+    height: 100px;
+    opacity: 0;
   }
-  
-  .logo h1 {
-    font-size: 18px;
+}
+
+/* 声波动效 */
+.sound-wave-animation {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+}
+
+.sound-wave-animation .wave-bar {
+  width: 3px;
+  height: 15px;
+  background: #4CAF50;
+  margin: 0 1px;
+  border-radius: 2px;
+  animation: wave 1s infinite ease-in-out;
+}
+
+.sound-wave-animation .wave-bar:nth-child(2) {
+  animation-delay: 0.1s;
+  height: 20px;
+}
+
+.sound-wave-animation .wave-bar:nth-child(3) {
+  animation-delay: 0.2s;
+  height: 25px;
+}
+
+.sound-wave-animation .wave-bar:nth-child(4) {
+  animation-delay: 0.3s;
+  height: 20px;
+}
+
+.sound-wave-animation .wave-bar:nth-child(5) {
+  animation-delay: 0.4s;
+  height: 15px;
+}
+
+@keyframes wave {
+  0%, 100% {
+    transform: scaleY(1);
   }
-  
-  .section-title {
-    font-size: 18px;
+  50% {
+    transform: scaleY(1.5);
   }
-  
-  .footer-bar {
-    padding: 10px;
+}
+
+/* 碳足迹小树苗动画 */
+.sapling-animation {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  width: 20px;
+  height: 20px;
+  background: #8BC34A;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  opacity: 0.3;
+  transition: all 1s ease;
+}
+
+.sapling-animation.growing {
+  opacity: 1;
+  width: 30px;
+  height: 40px;
+  border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%;
+}
+
+/* 卡片翻转动效 */
+.knowledge-card {
+  perspective: 1000px;
+}
+
+.card-content {
+  transition: transform 0.6s;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+
+.card-content.back {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  text-align: center;
+}
+
+.flip-text {
+  font-size: 14px;
+  color: #666;
+  margin-top: 10px;
+}
+
+.knowledge-card:hover .card-content.front {
+  transform: rotateY(180deg);
+}
+
+.knowledge-card:hover .card-content.back {
+  transform: rotateY(0deg);
+}
+
+/* 小树苗悬浮按钮 */
+.sapling-float-button {
+  position: fixed;
+  bottom: 100px;
+  right: 20px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #81C784, #4CAF50);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.sapling-float-button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+.sapling-float-button.growing::before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: rgba(129, 199, 132, 0.3);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    opacity: 1;
   }
-  
-  .footer-bar .el-button {
-    font-size: 12px;
-    padding: 8px 12px;
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
   }
-  
-  .tool-card {
-    flex-direction: column;
-    text-align: center;
+}
+
+.sapling-icon {
+  width: 24px;
+  height: 24px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23FFFFFF' d='M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z'/%3E%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+
+/* 快速反馈面板 */
+.feedback-panel {
+  position: fixed;
+  bottom: 170px;
+  right: 20px;
+  width: 250px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
   }
-  
-  .tool-card .icon {
-    margin-right: 0;
-    margin-bottom: 15px;
+  to {
+    transform: translateY(0);
+    opacity: 1;
   }
-  
-  .camera-button, .voice-button {
-    top: auto;
-    bottom: 15px;
-    right: 15px;
-  }
-  
-  /* 在移动端隐藏部分次要功能 */
-  .hide-on-mobile {
-    display: none;
-  }
-  
-  .category-title {
-    font-size: 16px;
-  }
+}
+
+.feedback-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  border-bottom: 1px solid #eee;
+}
+
+.feedback-header h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #333;
+}
+
+.feedback-content {
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.feedback-content .el-button {
+  width: 100%;
 }
 
 /* 常用功能快速访问区域 */
@@ -1290,7 +1653,7 @@ export default {
 
 /* 知识与服务区样式改进 */
 .knowledge-section {
-  background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%);
+  background: linear-gradient(135deg, #E8F5E9 0%, #FFFFFF 100%);
   border-radius: 12px;
   padding: 20px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
@@ -1306,14 +1669,6 @@ export default {
 
 .knowledge-category:last-child {
   margin-bottom: 0;
-}
-
-.category-title {
-  font-size: 18px;
-  color: #303133;
-  margin-bottom: 15px;
-  padding-left: 8px;
-  border-left: 3px solid #E6A23C;
 }
 
 /* 卡片徽章样式 */
@@ -1368,58 +1723,6 @@ export default {
   border-left: 4px solid #909399;
 }
 
-/* 增强整体视觉效果 */
-.home {
-  padding: 20px;
-  background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
-  min-height: 100vh;
-  position: relative;
-  padding-bottom: 80px;
-  /* 添加装饰性背景元素 */
-  overflow-x: hidden;
-}
-
-.home::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 200px;
-  background: linear-gradient(135deg, #409EFF 0%, #67C23A 100%);
-  border-radius: 0 0 50% 50% / 0 0 30% 30%;
-  opacity: 0.1;
-  z-index: 0;
-}
-
-.content {
-  position: relative;
-  z-index: 1;
-}
-
-/* 装饰性元素 */
-.decoration-element {
-  position: absolute;
-  opacity: 0.1;
-  z-index: 0;
-  pointer-events: none;
-}
-
-.decoration-element.circle {
-  width: 100px;
-  height: 100px;
-  border-radius: 50%;
-  background: #409EFF;
-}
-
-.decoration-element.triangle {
-  width: 0;
-  height: 0;
-  border-left: 50px solid transparent;
-  border-right: 50px solid transparent;
-  border-bottom: 100px solid #67C23A;
-}
-
 /* 响应式设计 */
 @media (max-width: 768px) {
   .home {
@@ -1470,6 +1773,27 @@ export default {
   
   .category-title {
     font-size: 16px;
+  }
+  
+  /* 移动端隐藏装饰元素 */
+  .decoration-element {
+    display: none;
+  }
+  
+  /* 移动端模块间距调整 */
+  .content {
+    margin-top: 20px;
+  }
+  
+  .section {
+    margin-bottom: 24px;
+  }
+  
+  .core-tools-section,
+  .interactive-section,
+  .knowledge-section,
+  .quick-access-section {
+    padding: 16px;
   }
 }
 </style>
