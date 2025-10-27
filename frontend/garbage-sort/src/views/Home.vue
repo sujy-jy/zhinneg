@@ -19,7 +19,7 @@
       <!-- 核心工具区（高频功能前置） -->
       <div class="section">
         <h2 class="section-title">核心识别工具</h2>
-        <el-tabs v-model="activeTab" type="border-card" class="core-tools-tabs">
+        <el-tabs v-model="activeTab" type="border-card" class="core-tools-tabs" @tab-change="handleTabChange">
           <el-tab-pane label="图像识别" name="image">
             <div class="tool-card" @click="goToImageRecognition">
               <div class="icon">
@@ -28,17 +28,49 @@
               <div class="tool-info">
                 <h3>图像识别</h3>
                 <p>拍照识别垃圾类型</p>
+                <p class="guide-text">试试拍个饮料瓶，看看是什么垃圾？</p>
+              </div>
+              <!-- 相机悬浮按钮 -->
+              <div class="camera-button" @click.stop="goToImageRecognition">
+                <el-icon :size="20" color="#fff"><Camera /></el-icon>
               </div>
             </div>
           </el-tab-pane>
           <el-tab-pane label="文本搜索" name="text">
-            <div class="tool-card" @click="goToTextSearch">
+            <div class="tool-card">
               <div class="icon">
                 <el-icon :size="40" color="#67C23A"><Document /></el-icon>
               </div>
               <div class="tool-info">
                 <h3>文本搜索</h3>
                 <p>输入垃圾名称查询分类</p>
+                <!-- 搜索框 -->
+                <div class="search-box">
+                  <el-input
+                    ref="searchInput"
+                    v-model="searchText"
+                    placeholder="请输入垃圾名称"
+                    @keyup.enter="performTextSearch"
+                    clearable
+                  >
+                    <template #append>
+                      <el-button @click="performTextSearch">
+                        <el-icon><Search /></el-icon>
+                      </el-button>
+                    </template>
+                  </el-input>
+                  <!-- 联想下拉 -->
+                  <div v-if="searchSuggestions.length > 0 && searchText" class="suggestions-dropdown">
+                    <div 
+                      v-for="suggestion in searchSuggestions" 
+                      :key="suggestion"
+                      class="suggestion-item"
+                      @click="selectSuggestion(suggestion)"
+                    >
+                      {{ suggestion }}
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </el-tab-pane>
@@ -50,6 +82,10 @@
               <div class="tool-info">
                 <h3>语音识别</h3>
                 <p>语音输入查询垃圾类型</p>
+              </div>
+              <!-- 语音按钮 -->
+              <div class="voice-button" @click.stop="goToSpeechRecognition">
+                <el-icon :size="20" color="#fff"><Microphone /></el-icon>
               </div>
             </div>
           </el-tab-pane>
@@ -73,7 +109,7 @@
           </el-col>
           
           <el-col :xs="24" :sm="12" :md="8">
-            <el-card class="feature-card interactive-card" @click="goToCarbonFootprint">
+            <el-card class="feature-card interactive-card carbon-card" @click="goToCarbonFootprint">
               <div class="card-content">
                 <div class="icon">
                   <el-icon :size="40" color="#909399"><DataAnalysis /></el-icon>
@@ -81,15 +117,19 @@
                 <h3>碳足迹</h3>
                 <p>查看环保贡献统计</p>
                 <div class="progress-info">
-                  <el-progress :percentage="70" :show-text="false" />
-                  <p>本月进度</p>
+                  <el-progress :percentage="70" :show-text="false" :stroke-width="12" :color="carbonProgressColor" />
+                  <p>本月已减少 3.2kg 碳排放</p>
+                  <p class="comparison">超过 62% 邻居</p>
+                </div>
+                <div class="action-button">
+                  <el-button type="success" size="small" @click.stop="goToImageRecognition">去分类更多垃圾</el-button>
                 </div>
               </div>
             </el-card>
           </el-col>
           
           <el-col :xs="24" :sm="12" :md="8">
-            <el-card class="feature-card interactive-card" @click="goToCommunity">
+            <el-card class="feature-card interactive-card community-card" @click="goToCommunity">
               <div class="card-content">
                 <div class="icon">
                   <el-icon :size="40" color="#409EFF"><User /></el-icon>
@@ -97,17 +137,30 @@
                 <h3>社区</h3>
                 <p>社区环保排行榜</p>
                 <div class="badge-info">
-                  <el-badge :value="3" class="badge-item">
+                  <el-badge :value="3" class="badge-item" type="success">
                     <el-button size="small">排名</el-button>
                   </el-badge>
+                </div>
+                <div class="community-stats">
+                  <p>本周新增 2 条动态</p>
+                </div>
+                <div class="community-topic">
+                  <p class="topic-preview">社区热门：'秋天落叶是什么垃圾？'</p>
                 </div>
               </div>
             </el-card>
           </el-col>
           
           <el-col :xs="24" :sm="12" :md="8">
-            <el-card class="feature-card interactive-card" @click="goToRecords">
-              <div class="card-content">
+            <el-card class="feature-card interactive-card records-card" @click="goToRecords">
+              <div class="card-content empty-state" v-if="recordsEmpty">
+                <div class="empty-illustration">
+                  <el-icon :size="60" color="#C0C4CC"><Document /></el-icon>
+                </div>
+                <p class="empty-text">你的环保足迹还没开始<br>现在去识别第一件垃圾吧！</p>
+                <el-button type="primary" @click.stop="goToImageRecognition">立即识别</el-button>
+              </div>
+              <div v-else>
                 <div class="icon">
                   <el-icon :size="40" color="#67C23A"><Tickets /></el-icon>
                 </div>
@@ -267,11 +320,27 @@
         </div>
       </div>
     </el-dialog>
+
+    <!-- 识别成功后的树叶飘落动效 -->
+    <div class="leaf-container" v-if="showLeafAnimation">
+      <div class="leaf leaf-1"></div>
+      <div class="leaf leaf-2"></div>
+      <div class="leaf leaf-3"></div>
+    </div>
+
+    <!-- 声波动效 -->
+    <div class="sound-wave" v-if="showSoundWave">
+      <div class="wave-bar"></div>
+      <div class="wave-bar"></div>
+      <div class="wave-bar"></div>
+      <div class="wave-bar"></div>
+      <div class="wave-bar"></div>
+    </div>
   </div>
 </template>
 
 <script>
-import { ref } from 'vue'
+import { ref, onMounted, onUnmounted, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { 
   Picture, 
@@ -290,7 +359,8 @@ import {
   ShoppingBag,
   Setting,
   SwitchButton,
-  Check
+  Check,
+  Camera
 } from '@element-plus/icons-vue'
 
 export default {
@@ -312,7 +382,8 @@ export default {
     ShoppingBag,
     Setting,
     SwitchButton,
-    Check
+    Check,
+    Camera
   },
   setup() {
     const router = useRouter()
@@ -326,6 +397,32 @@ export default {
       carbonReduction: 0,
       treeCount: 0
     })
+    
+    // 文本搜索相关
+    const searchText = ref('')
+    const searchSuggestions = ref([])
+    const searchInput = ref(null)
+    
+    // 记录相关
+    const recordsEmpty = ref(true)
+    
+    // 动效相关
+    const showLeafAnimation = ref(false)
+    const showSoundWave = ref(false)
+
+    // 碳足迹进度条颜色
+    const carbonProgressColor = ref([
+      { color: '#A3E4B8', percentage: 50 },
+      { color: '#38B09D', percentage: 100 }
+    ])
+
+    // 模拟搜索建议
+    const allGarbageNames = [
+      '矿泉水瓶', '塑料袋', '废纸', '电池', '玻璃瓶', 
+      '易拉罐', '旧衣服', '剩菜剩饭', '过期药品', '废灯管',
+      '纽扣电池', '干电池', '锂电池', '泡沫塑料', '快递盒',
+      '落叶', '果皮', '骨头', '陶瓷', '烟蒂'
+    ]
 
     const showFeedback = (message, showTree = false, carbonReduction = 0, treeCount = 0) => {
       feedbackDialog.value = {
@@ -341,6 +438,56 @@ export default {
       setTimeout(() => {
         feedbackDialog.value.visible = false
       }, 3000)
+      
+      // 如果有环保贡献，显示树叶动画
+      if (carbonReduction > 0) {
+        showLeafAnimation.value = true
+        setTimeout(() => {
+          showLeafAnimation.value = false
+        }, 3000)
+      }
+    }
+    
+    const handleTabChange = (tabName) => {
+      // 标签切换时的处理
+      if (tabName === 'text') {
+        // 自动聚焦搜索框
+        nextTick(() => {
+          if (searchInput.value) {
+            searchInput.value.focus()
+          }
+        })
+      } else if (tabName === 'speech') {
+        // 显示声波动效
+        showSoundWave.value = true
+        setTimeout(() => {
+          showSoundWave.value = false
+        }, 2000)
+      }
+    }
+    
+    const performTextSearch = () => {
+      if (searchText.value && searchText.value.trim()) {
+        // 模拟搜索操作
+        showFeedback(`识别到：${searchText.value} 可回收物`, true, 0.1, 2)
+        searchSuggestions.value = []
+      }
+    }
+    
+    const selectSuggestion = (suggestion) => {
+      searchText.value = suggestion
+      performTextSearch()
+    }
+    
+    // 监听搜索文本变化，提供联想建议
+    const updateSuggestions = () => {
+      if (searchText.value && searchText.value.trim()) {
+        searchSuggestions.value = allGarbageNames.filter(name => 
+          name.includes(searchText.value.trim())
+        ).slice(0, 5)
+      } else {
+        searchSuggestions.value = []
+      }
     }
     
     const goToImageRecognition = () => {
@@ -350,6 +497,7 @@ export default {
     }
     
     const goToTextSearch = () => {
+      activeTab.value = 'text'
       router.push('/text')
       // 模拟操作反馈
       showFeedback('文本搜索功能已启动', true, 0.05, 1)
@@ -357,8 +505,13 @@ export default {
     
     const goToSpeechRecognition = () => {
       router.push('/speech')
-      // 模拟操作反馈
-      showFeedback('语音识别功能已启动', true, 0.05, 1)
+      // 显示声波动效
+      showSoundWave.value = true
+      setTimeout(() => {
+        showSoundWave.value = false
+        // 模拟操作反馈
+        showFeedback('语音识别功能已启动', true, 0.05, 1)
+      }, 2000)
     }
     
     const goToGarbageThrow = () => {
@@ -448,10 +601,35 @@ export default {
       router.push('/login')
     }
     
+    // 监听搜索文本变化
+    const searchTextWatcher = ref(null)
+    
+    onMounted(() => {
+      // 监听搜索文本变化
+      searchTextWatcher.value = setInterval(updateSuggestions, 300)
+    })
+    
+    onUnmounted(() => {
+      // 清理监听器
+      if (searchTextWatcher.value) {
+        clearInterval(searchTextWatcher.value)
+      }
+    })
+    
     return {
       activeTab,
       activeKnowledgePanels,
       feedbackDialog,
+      searchText,
+      searchSuggestions,
+      searchInput,
+      recordsEmpty,
+      showLeafAnimation,
+      showSoundWave,
+      carbonProgressColor,
+      handleTabChange,
+      performTextSearch,
+      selectSuggestion,
       goToImageRecognition,
       goToTextSearch,
       goToSpeechRecognition,
@@ -530,6 +708,7 @@ export default {
   cursor: pointer;
   transition: all 0.3s ease;
   border-radius: 8px;
+  position: relative;
 }
 
 .tool-card:hover {
@@ -553,21 +732,84 @@ export default {
   font-size: 14px;
 }
 
+.tool-info .guide-text {
+  margin-top: 10px;
+  font-size: 12px;
+  color: #C0C4CC;
+}
+
+/* 搜索框样式 */
+.search-box {
+  margin-top: 15px;
+  position: relative;
+}
+
+.suggestions-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: white;
+  border: 1px solid #E4E7ED;
+  border-radius: 4px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  z-index: 100;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.suggestion-item {
+  padding: 10px 15px;
+  cursor: pointer;
+  border-bottom: 1px solid #F5F7FA;
+}
+
+.suggestion-item:hover {
+  background-color: #F5F7FA;
+}
+
+.suggestion-item:last-child {
+  border-bottom: none;
+}
+
+/* 相机和语音按钮 */
+.camera-button, .voice-button {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #409EFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(64, 158, 255, 0.3);
+}
+
+.voice-button {
+  background: #E6A23C;
+  box-shadow: 0 2px 8px rgba(230, 162, 60, 0.3);
+}
+
+.camera-button:hover, .voice-button:hover {
+  transform: scale(1.1);
+}
+
 .feature-card {
   margin-bottom: 20px;
   border-radius: 12px;
   cursor: pointer;
   transition: all 0.3s ease;
   box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  height: 100%;
 }
 
 .feature-card:hover {
   transform: translateY(-5px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-}
-
-.interactive-card {
-  height: 100%;
 }
 
 .card-content {
@@ -589,6 +831,54 @@ export default {
   margin: 0;
   color: #909399;
   font-size: 14px;
+}
+
+/* 碳足迹卡片特殊样式 */
+.carbon-card .progress-info {
+  margin-top: 15px;
+}
+
+.carbon-card .progress-info p {
+  margin: 5px 0;
+  font-size: 12px;
+}
+
+.carbon-card .comparison {
+  color: #67C23A;
+  font-weight: bold;
+}
+
+.carbon-card .action-button {
+  margin-top: 15px;
+}
+
+/* 社区卡片特殊样式 */
+.community-card .badge-info {
+  margin-top: 15px;
+}
+
+.community-card .community-stats p,
+.community-card .topic-preview {
+  margin-top: 10px;
+  font-size: 12px;
+  color: #409EFF;
+  cursor: pointer;
+}
+
+/* 记录卡片特殊样式 */
+.records-card .empty-state {
+  padding: 20px 0;
+}
+
+.records-card .empty-illustration {
+  margin-bottom: 15px;
+}
+
+.records-card .empty-text {
+  margin: 15px 0;
+  font-size: 14px;
+  color: #909399;
+  line-height: 1.5;
 }
 
 .progress-info,
@@ -684,6 +974,108 @@ export default {
   font-weight: 500;
 }
 
+/* 树叶飘落动画 */
+.leaf-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.leaf {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  background: #67C23A;
+  border-radius: 50% 0;
+  transform: rotate(30deg);
+  opacity: 0.8;
+  animation: falling 5s linear infinite;
+}
+
+.leaf-1 {
+  left: 10%;
+  animation-delay: 0s;
+}
+
+.leaf-2 {
+  left: 30%;
+  animation-delay: 1s;
+}
+
+.leaf-3 {
+  left: 70%;
+  animation-delay: 2s;
+}
+
+@keyframes falling {
+  0% {
+    top: -20px;
+    transform: rotate(30deg) translateX(0);
+  }
+  100% {
+    top: 100vh;
+    transform: rotate(30deg) translateX(20px);
+  }
+}
+
+/* 声波动效 */
+.sound-wave {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.wave-bar {
+  width: 4px;
+  height: 20px;
+  background: #E6A23C;
+  margin: 0 2px;
+  border-radius: 2px;
+  animation: wave 1s infinite ease-in-out;
+}
+
+.wave-bar:nth-child(2) {
+  animation-delay: 0.1s;
+  height: 30px;
+}
+
+.wave-bar:nth-child(3) {
+  animation-delay: 0.2s;
+  height: 40px;
+}
+
+.wave-bar:nth-child(4) {
+  animation-delay: 0.3s;
+  height: 30px;
+}
+
+.wave-bar:nth-child(5) {
+  animation-delay: 0.4s;
+  height: 20px;
+}
+
+@keyframes wave {
+  0%, 100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.5);
+  }
+}
+
 /* 响应式设计 */
 @media (max-width: 768px) {
   .home {
@@ -709,6 +1101,22 @@ export default {
   .footer-bar .el-button {
     font-size: 12px;
     padding: 8px 12px;
+  }
+  
+  .tool-card {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .tool-card .icon {
+    margin-right: 0;
+    margin-bottom: 15px;
+  }
+  
+  .camera-button, .voice-button {
+    top: auto;
+    bottom: 15px;
+    right: 15px;
   }
 }
 </style>
