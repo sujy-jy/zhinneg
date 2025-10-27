@@ -9,7 +9,7 @@
           <h3>我的环保钱包</h3>
           <p class="balance">环保币余额: <span class="amount">{{ walletInfo.balance || 0 }}</span></p>
           <p class="points">累计获得积分: <span class="amount">{{ totalPoints || 0 }}</span></p>
-          <p class="carbon">累计减碳量: <span class="amount">{{ totalCarbonReduction ? totalCarbonReduction.toFixed(2) : 0 }} kg</span></p>
+          <p class="carbon">累计减碳量: <span class="amount">{{ formatCarbonReduction(totalCarbonReduction) }} kg</span></p>
         </div>
         <div class="wallet-icon">
           <el-icon :size="60" color="#67C23A"><Coin /></el-icon>
@@ -34,7 +34,7 @@
           </el-table-column>
           <el-table-column prop="totalCarbonReduction" label="减碳量(kg)">
             <template #default="scope">
-              {{ scope.row.totalCarbonReduction ? scope.row.totalCarbonReduction.toFixed(2) : 0 }}
+              {{ formatCarbonReduction(scope.row.totalCarbonReduction) }}
             </template>
           </el-table-column>
         </el-table>
@@ -65,7 +65,7 @@
               <div class="product-details">
                 <div class="price">价格: <span class="amount">{{ product.price }}</span> 环保币</div>
                 <div class="points">积分奖励: <span class="amount">{{ product.price * (product.pointsRatio || 3) }}</span></div>
-                <div class="carbon">减碳量: <span class="amount">{{ product.carbonReduction ? product.carbonReduction.toFixed(2) : 0 }} kg</span></div>
+                <div class="carbon">减碳量: <span class="amount">{{ formatCarbonReduction(product.carbonReduction) }} kg</span></div>
               </div>
             </div>
           </div>
@@ -91,7 +91,7 @@
           </div>
           <div class="detail-item">
             <label>减碳量:</label>
-            <span>{{ selectedProduct.carbonReduction ? selectedProduct.carbonReduction.toFixed(2) : 0 }} kg</span>
+            <span>{{ formatCarbonReduction(selectedProduct.carbonReduction) }} kg</span>
           </div>
         </div>
       </div>
@@ -181,6 +181,33 @@ export default {
     // 返回上一页
     const goBack = () => {
       router.go(-1)
+    }
+    
+    // 格式化碳减排量显示
+    const formatCarbonReduction = (value) => {
+      if (value === null || value === undefined) {
+        return '0.00'
+      }
+      
+      // 如果是对象，尝试提取数值
+      if (typeof value === 'object') {
+        const numericValue = value.value || value.amount || value.total || 0
+        return parseFloat(numericValue).toFixed(2)
+      }
+      
+      // 如果是字符串，尝试转换为数字
+      if (typeof value === 'string') {
+        const numericValue = parseFloat(value)
+        return isNaN(numericValue) ? '0.00' : numericValue.toFixed(2)
+      }
+      
+      // 如果是数字，直接格式化
+      if (typeof value === 'number') {
+        return value.toFixed(2)
+      }
+      
+      // 其他情况返回默认值
+      return '0.00'
     }
     
     // 获取钱包信息
@@ -305,7 +332,8 @@ export default {
       goBack,
       showProductDetail,
       purchaseProduct,
-      confirmPurchase
+      confirmPurchase,
+      formatCarbonReduction
     }
   }
 }

@@ -5,6 +5,18 @@
     <div class="decoration-element leaf" style="top: 20%; right: 10%;"></div>
     <div class="decoration-element recycle" style="bottom: 10%; left: 15%;"></div>
     
+    <!-- 动态河流背景 -->
+    <div class="river-flow"></div>
+    
+    <!-- 星光粒子背景（核心识别区） -->
+    <div class="star-particles" id="core-tools-particles"></div>
+    
+    <!-- 树苗粒子背景（互动参与区） -->
+    <div class="sapling-particles" id="interactive-particles"></div>
+    
+    <!-- 翻书纹理背景（知识服务区） -->
+    <div class="paper-texture" id="knowledge-paper-texture"></div>
+    
     <!-- 顶部栏：logo + 搜索/语音快捷入口 -->
     <div class="top-bar">
       <div class="logo">
@@ -59,7 +71,7 @@
       </div>
 
       <!-- 核心工具区（高频功能前置） -->
-      <div class="section core-tools-section">
+      <div class="section core-tools-section" id="core-tools-section">
         <h2 class="section-title">核心识别工具</h2>
         <el-tabs v-model="activeTab" type="border-card" class="core-tools-tabs" @tab-change="handleTabChange">
           <el-tab-pane label="图像识别" name="image">
@@ -145,7 +157,7 @@
       </div>
 
       <!-- 互动参与区 -->
-      <div class="section interactive-section">
+      <div class="section interactive-section" id="interactive-section">
         <h2 class="section-title">互动参与</h2>
         <el-row :gutter="20">
           <el-col :xs="24" :sm="12" :md="8">
@@ -209,14 +221,14 @@
             <el-card class="feature-card interactive-card records-card" @click="goToRecords">
               <div class="card-content empty-state" v-if="recordsEmpty">
                 <div class="empty-illustration">
-                  <el-icon :size="60" color="#C0C4CC"><Document /></el-icon>
+                  <el-icon :size="60" color="#C0C4CC" class="records-icon"><Document /></el-icon>
                 </div>
                 <p class="empty-text">你的环保足迹还没开始<br>现在去识别第一件垃圾吧！</p>
                 <el-button type="primary" @click.stop="goToImageRecognition">立即识别</el-button>
               </div>
               <div v-else>
                 <div class="icon">
-                  <el-icon :size="40" color="#67C23A"><Tickets /></el-icon>
+                  <el-icon :size="40" color="#67C23A" class="records-icon" :class="{ 'pulse-animation': isRecordsIconPulsing }"><List /></el-icon>
                 </div>
                 <h3>识别记录</h3>
                 <p>查看历史识别记录</p>
@@ -227,7 +239,7 @@
       </div>
 
       <!-- 知识与服务区 -->
-      <div class="section knowledge-section">
+      <div class="section knowledge-section" id="knowledge-section">
         <h2 class="section-title">知识与服务</h2>
         <!-- 移除折叠面板，直接展示内容 -->
         <div class="knowledge-content">
@@ -444,6 +456,14 @@
         </span>
       </template>
     </el-dialog>
+    
+    <!-- 树苗成长动画（用于识别成功反馈） -->
+    <div class="tree-grow-animation" v-if="showTreeGrowAnimation">
+      <div class="tree-grow-content">
+        <div class="sapling-growing"></div>
+        <p class="tree-grow-text">分类成功，你为地球种了一棵树</p>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -469,7 +489,8 @@ import {
   SwitchButton,
   Check,
   Camera,
-  Close
+  Close,
+  List
 } from '@element-plus/icons-vue'
 
 export default {
@@ -493,7 +514,8 @@ export default {
     SwitchButton,
     Check,
     Camera,
-    Close
+    Close,
+    List
   },
   setup() {
     const router = useRouter()
@@ -515,6 +537,7 @@ export default {
     
     // 记录相关
     const recordsEmpty = ref(true)
+    const isRecordsIconPulsing = ref(false)
     
     // 动效相关
     const showLeafAnimation = ref(false)
@@ -526,6 +549,7 @@ export default {
     const showSuggestionDialog = ref(false)
     const showProblemDialog = ref(false)
     const isFloatButtonGrowing = ref(true)
+    const showTreeGrowAnimation = ref(false)
 
     // 碳足迹进度条颜色
     const carbonProgressColor = ref([
@@ -616,6 +640,12 @@ export default {
       setTimeout(() => {
         showCameraRipple.value = false
       }, 1000)
+      
+      // 显示树苗成长动画
+      showTreeGrowAnimation.value = true
+      setTimeout(() => {
+        showTreeGrowAnimation.value = false
+      }, 3000)
     }
     
     const goToTextSearchTab = () => {
@@ -671,6 +701,11 @@ export default {
     
     const goToRecords = () => {
       router.push('/records')
+      // 触发动画效果
+      isRecordsIconPulsing.value = true
+      setTimeout(() => {
+        isRecordsIconPulsing.value = false
+      }, 1000)
       // 模拟操作反馈
       showFeedback('识别记录已打开', false)
     }
@@ -764,9 +799,47 @@ export default {
     // 监听搜索文本变化
     const searchTextWatcher = ref(null)
     
+    // 初始化动态背景效果
+    const initDynamicBackground = () => {
+      // 创建星光粒子效果
+      const coreToolsSection = document.getElementById('core-tools-section')
+      if (coreToolsSection) {
+        // 添加鼠标移动事件监听器，创建星光粒子汇聚效果
+        coreToolsSection.addEventListener('mousemove', (e) => {
+          // 这里可以添加粒子汇聚效果的逻辑
+        })
+      }
+      
+      // 创建树苗粒子效果
+      const interactiveSection = document.getElementById('interactive-section')
+      if (interactiveSection) {
+        // 添加交互事件监听器
+        interactiveSection.addEventListener('mouseenter', () => {
+          // 可以加速树苗粒子生长
+        })
+      }
+      
+      // 创建翻书纹理效果
+      const knowledgeSection = document.getElementById('knowledge-section')
+      if (knowledgeSection) {
+        knowledgeSection.addEventListener('mouseenter', () => {
+          const paperTexture = document.getElementById('knowledge-paper-texture')
+          if (paperTexture) {
+            paperTexture.classList.add('flip-animation')
+            setTimeout(() => {
+              paperTexture.classList.remove('flip-animation')
+            }, 3000)
+          }
+        })
+      }
+    }
+    
     onMounted(() => {
       // 监听搜索文本变化
       searchTextWatcher.value = setInterval(updateSuggestions, 300)
+      
+      // 初始化动态背景
+      initDynamicBackground()
     })
     
     onUnmounted(() => {
@@ -794,6 +867,7 @@ export default {
       showProblemDialog,
       isFloatButtonGrowing,
       carbonProgressColor,
+      showTreeGrowAnimation,
       handleTabChange,
       performTextSearch,
       selectSuggestion,
@@ -820,7 +894,8 @@ export default {
       showFeedback,
       toggleFeedbackPanel,
       submitSuggestion,
-      submitProblem
+      submitProblem,
+      isRecordsIconPulsing
     }
   }
 }
@@ -829,11 +904,23 @@ export default {
 <style scoped>
 .home {
   padding: 20px;
-  background: linear-gradient(135deg, #E8F8F5 0%, #F0F9FF 100%);
+  background: linear-gradient(180deg, #E0F7FA 0%, #E8F5E9 100%);
   min-height: 100vh;
   position: relative;
   padding-bottom: 80px;
   overflow-x: hidden;
+  animation: riverFlow 60s infinite linear;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M0,50 Q25,40 50,50 T100,50' fill='none' stroke='rgba(129, 199, 132, 0.2)' stroke-width='2'/%3E%3C/svg%3E");
+  background-blend-mode: soft-light;
+}
+
+@keyframes riverFlow {
+  0% { 
+    background-position: 0 0;
+  }
+  100% { 
+    background-position: 100vw 0;
+  }
 }
 
 /* 装饰性元素 */
@@ -856,6 +943,135 @@ export default {
   width: 60px;
   height: 60px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%232196F3' d='M15.5,5.67L13.41,3.59L14.83,2.17L17.66,5L14.83,7.83L13.41,6.41L15.5,4.33C14.5,3.33 13.09,2.92 12,3.21L10.05,1.25L12,0.5C13.5,0 15.5,0.5 16.89,1.89C19.28,4.28 18.64,8.21 15.5,9.67L15.5,5.67M8.5,18.33L10.59,20.41L9.17,21.83L6.34,19L9.17,16.17L10.59,17.59L8.5,19.67C9.5,20.67 10.91,21.08 12,20.79L13.95,22.75L12,23.5C10.5,24 8.5,23.5 7.11,22.11C4.72,19.72 5.36,15.79 8.5,14.33L8.5,18.33M7.5,9.5A1,1 0 0,1 8.5,8.5A1,1 0 0,1 9.5,9.5A1,1 0 0,1 8.5,10.5A1,1 0 0,1 7.5,9.5M15.5,14.5A1,1 0 0,1 16.5,13.5A1,1 0 0,1 17.5,14.5A1,1 0 0,1 16.5,15.5A1,1 0 0,1 15.5,14.5Z'/%3E%3C/svg%3E");
+}
+
+/* 动态河流背景 */
+.river-flow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cpath d='M0,100 Q50,80 100,100 T200,100' fill='none' stroke='rgba(129, 199, 132, 0.1)' stroke-width='3'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  animation: riverFlow 60s infinite linear;
+}
+
+/* 星光粒子背景 */
+.star-particles {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.star-particles::before {
+  content: "";
+  position: absolute;
+  top: 20%;
+  left: 30%;
+  width: 4px;
+  height: 4px;
+  background: #409EFF;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #409EFF;
+  animation: twinkle 3s infinite;
+}
+
+.star-particles::after {
+  content: "";
+  position: absolute;
+  top: 40%;
+  left: 70%;
+  width: 3px;
+  height: 3px;
+  background: #67C23A;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #67C23A;
+  animation: twinkle 2s infinite 0.5s;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+/* 树苗粒子背景 */
+.sapling-particles {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.sapling-particles::before {
+  content: "";
+  position: absolute;
+  bottom: -20px;
+  left: 20%;
+  width: 15px;
+  height: 20px;
+  background: #81C784;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  animation: floatUp 15s linear infinite;
+}
+
+.sapling-particles::after {
+  content: "";
+  position: absolute;
+  bottom: -20px;
+  left: 60%;
+  width: 12px;
+  height: 16px;
+  background: #66BB6A;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  animation: floatUp 18s linear infinite 2s;
+}
+
+@keyframes floatUp {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-120vh) translateX(20px);
+    opacity: 0;
+  }
+}
+
+/* 翻书纹理背景 */
+.paper-texture {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='50' viewBox='0 0 50 50'%3E%3Cpath d='M0,0 L50,0 L50,50 Z' fill='rgba(255, 255, 255, 0.1)'/%3E%3C/svg%3E");
+  background-size: 50px 50px;
+  opacity: 0.5;
+  transition: all 0.5s ease;
+}
+
+.paper-texture.flip-animation {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M0,0 L100,0 L100,100 Z' fill='rgba(255, 255, 255, 0.2)'/%3E%3C/svg%3E");
+  background-size: 100px 100px;
+  opacity: 0.8;
 }
 
 .top-bar {
@@ -1303,6 +1519,55 @@ export default {
     top: 100vh;
     transform: rotate(30deg) translateX(20px);
   }
+}
+
+/* 树苗成长动画 */
+.tree-grow-animation {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9999;
+  animation: fadeInOut 3s ease-in-out;
+}
+
+.tree-grow-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 15px;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.sapling-growing {
+  width: 40px;
+  height: 60px;
+  background: #4CAF50;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  margin-bottom: 10px;
+  animation: growBig 3s ease-in-out;
+}
+
+.tree-grow-text {
+  margin: 0;
+  color: #2E7D32;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+}
+
+@keyframes fadeInOut {
+  0% { opacity: 0; transform: translateY(20px); }
+  20% { opacity: 1; transform: translateY(0); }
+  80% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(20px); }
+}
+
+@keyframes growBig {
+  0% { transform: scale(0.5); opacity: 0; }
+  50% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
 }
 
 /* 声波动效 */
@@ -1796,4 +2061,22 @@ export default {
     padding: 16px;
   }
 }
+
+/* 识别记录图标脉冲动画 */
+.pulse-animation {
+  animation: pulse 1s ease-in-out;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 </style>
