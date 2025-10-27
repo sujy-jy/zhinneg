@@ -1,226 +1,255 @@
 <template>
   <div class="home">
-    <div class="header">
-      <h1>智能垃圾分类助手</h1>
-      <p>让垃圾分类变得更简单、更环保</p>
-    </div>
-    
-    <!-- 绿色生活中心聚合入口 -->
-    <el-card class="green-life-center" @click="goToGreenLifeCenter">
-      <div class="green-life-content">
-        <div class="green-life-icon">
-          <el-icon :size="50" color="#67C23A"><MagicStick /></el-icon>
-        </div>
-        <div class="green-life-text">
-          <h2>绿色生活中心</h2>
-          <p>数据驱动绿色生活，开启您的环保之旅</p>
-        </div>
-        <div class="green-life-arrow">
-          <el-icon :size="20" color="#67C23A"><ArrowRight /></el-icon>
-        </div>
+    <!-- 顶部栏：logo + 搜索/语音快捷入口 -->
+    <div class="top-bar">
+      <div class="logo">
+        <h1>智能垃圾分类助手</h1>
       </div>
-    </el-card>
-    
+      <div class="quick-actions">
+        <el-button type="primary" @click="goToTextSearch" circle>
+          <el-icon :size="20"><Search /></el-icon>
+        </el-button>
+        <el-button type="warning" @click="goToSpeechRecognition" circle>
+          <el-icon :size="20"><Microphone /></el-icon>
+        </el-button>
+      </div>
+    </div>
+
     <div class="content">
-      <el-row :gutter="20">
-        <el-col :span="8">
-          <el-card class="feature-card" @click="goToImageRecognition">
-            <div class="card-content">
+      <!-- 核心工具区（高频功能前置） -->
+      <div class="section">
+        <h2 class="section-title">核心识别工具</h2>
+        <el-tabs v-model="activeTab" type="border-card" class="core-tools-tabs">
+          <el-tab-pane label="图像识别" name="image">
+            <div class="tool-card" @click="goToImageRecognition">
               <div class="icon">
                 <el-icon :size="40" color="#409EFF"><Picture /></el-icon>
               </div>
-              <h3>图像识别</h3>
-              <p>拍照识别垃圾类型</p>
+              <div class="tool-info">
+                <h3>图像识别</h3>
+                <p>拍照识别垃圾类型</p>
+              </div>
             </div>
-          </el-card>
-        </el-col>
-        
-        <el-col :span="8">
-          <el-card class="feature-card" @click="goToTextSearch">
-            <div class="card-content">
+          </el-tab-pane>
+          <el-tab-pane label="文本搜索" name="text">
+            <div class="tool-card" @click="goToTextSearch">
               <div class="icon">
                 <el-icon :size="40" color="#67C23A"><Document /></el-icon>
               </div>
-              <h3>文本搜索</h3>
-              <p>输入垃圾名称查询分类</p>
+              <div class="tool-info">
+                <h3>文本搜索</h3>
+                <p>输入垃圾名称查询分类</p>
+              </div>
             </div>
-          </el-card>
-        </el-col>
-        
-        <el-col :span="8">
-          <el-card class="feature-card" @click="goToSpeechRecognition">
-            <div class="card-content">
+          </el-tab-pane>
+          <el-tab-pane label="语音识别" name="speech">
+            <div class="tool-card" @click="goToSpeechRecognition">
               <div class="icon">
                 <el-icon :size="40" color="#E6A23C"><Microphone /></el-icon>
               </div>
-              <h3>语音识别</h3>
-              <p>语音输入查询垃圾类型</p>
-            </div>
-          </el-card>
-        </el-col>
-        
-        <el-col :span="8">
-          <el-card class="feature-card" @click="goToGarbageThrow">
-            <div class="card-content">
-              <div class="icon">
-                <el-icon :size="40" color="#F56C6C"><Position /></el-icon>
+              <div class="tool-info">
+                <h3>语音识别</h3>
+                <p>语音输入查询垃圾类型</p>
               </div>
-              <h3>垃圾投掷</h3>
-              <p>垃圾分类小游戏</p>
             </div>
-          </el-card>
-        </el-col>
-        
-        <el-col :span="8">
-          <el-card class="feature-card" @click="goToCarbonFootprint">
-            <div class="card-content">
-              <div class="icon">
-                <el-icon :size="40" color="#909399"><DataAnalysis /></el-icon>
+          </el-tab-pane>
+        </el-tabs>
+      </div>
+
+      <!-- 互动参与区 -->
+      <div class="section">
+        <h2 class="section-title">互动参与</h2>
+        <el-row :gutter="20">
+          <el-col :xs="24" :sm="12" :md="8">
+            <el-card class="feature-card interactive-card" @click="goToGarbageThrow">
+              <div class="card-content">
+                <div class="icon">
+                  <el-icon :size="40" color="#F56C6C"><Position /></el-icon>
+                </div>
+                <h3>垃圾投掷</h3>
+                <p>垃圾分类小游戏</p>
               </div>
-              <h3>碳足迹</h3>
-              <p>查看环保贡献统计</p>
-            </div>
-          </el-card>
-        </el-col>
-        
-        <el-col :span="8">
-          <el-card class="feature-card" @click="goToRecords">
-            <div class="card-content">
-              <div class="icon">
-                <el-icon :size="40" color="#409EFF"><Tickets /></el-icon>
+            </el-card>
+          </el-col>
+          
+          <el-col :xs="24" :sm="12" :md="8">
+            <el-card class="feature-card interactive-card" @click="goToCarbonFootprint">
+              <div class="card-content">
+                <div class="icon">
+                  <el-icon :size="40" color="#909399"><DataAnalysis /></el-icon>
+                </div>
+                <h3>碳足迹</h3>
+                <p>查看环保贡献统计</p>
+                <div class="progress-info">
+                  <el-progress :percentage="70" :show-text="false" />
+                  <p>本月进度</p>
+                </div>
               </div>
-              <h3>识别记录</h3>
-              <p>查看历史识别记录</p>
-            </div>
-          </el-card>
-        </el-col>
-        
-        <el-col :span="8">
-          <el-card class="feature-card" @click="goToBlindBox">
-            <div class="card-content">
-              <div class="icon">
-                <el-icon :size="40" color="#67C23A"><Help /></el-icon>
+            </el-card>
+          </el-col>
+          
+          <el-col :xs="24" :sm="12" :md="8">
+            <el-card class="feature-card interactive-card" @click="goToCommunity">
+              <div class="card-content">
+                <div class="icon">
+                  <el-icon :size="40" color="#409EFF"><User /></el-icon>
+                </div>
+                <h3>社区</h3>
+                <p>社区环保排行榜</p>
+                <div class="badge-info">
+                  <el-badge :value="3" class="badge-item">
+                    <el-button size="small">排名</el-button>
+                  </el-badge>
+                </div>
               </div>
-              <h3>垃圾盲盒</h3>
-              <p>垃圾分类知识问答</p>
-            </div>
-          </el-card>
-        </el-col>
-        
-        <el-col :span="8">
-          <el-card class="feature-card" @click="goToScience">
-            <div class="card-content">
-              <div class="icon">
-                <el-icon :size="40" color="#E6A23C"><MagicStick /></el-icon>
+            </el-card>
+          </el-col>
+          
+          <el-col :xs="24" :sm="12" :md="8">
+            <el-card class="feature-card interactive-card" @click="goToRecords">
+              <div class="card-content">
+                <div class="icon">
+                  <el-icon :size="40" color="#67C23A"><Tickets /></el-icon>
+                </div>
+                <h3>识别记录</h3>
+                <p>查看历史识别记录</p>
               </div>
-              <h3>科普知识</h3>
-              <p>垃圾分类科普文章</p>
-            </div>
-          </el-card>
-        </el-col>
-        
-        <el-col :span="8">
-          <el-card class="feature-card" @click="goToRegional">
-            <div class="card-content">
-              <div class="icon">
-                <el-icon :size="40" color="#F56C6C"><Location /></el-icon>
-              </div>
-              <h3>区域化</h3>
-              <p>本地垃圾分类政策</p>
-            </div>
-          </el-card>
-        </el-col>
-        
-        <el-col :span="8">
-          <el-card class="feature-card" @click="goToCommunity">
-            <div class="card-content">
-              <div class="icon">
-                <el-icon :size="40" color="#909399"><User /></el-icon>
-              </div>
-              <h3>社区</h3>
-              <p>社区环保排行榜</p>
-            </div>
-          </el-card>
-        </el-col>
-        
-        <el-col :span="8">
-          <el-card class="feature-card" @click="goToLoyaltyProgram">
-            <div class="card-content">
-              <div class="icon">
-                <el-icon :size="40" color="#409EFF"><Coin /></el-icon>
-              </div>
-              <h3>积分权益</h3>
-              <p>积分兑换与权益</p>
-            </div>
-          </el-card>
-        </el-col>
-        
-        <el-col :span="8">
-          <el-card class="feature-card" @click="goToEcoProductSearch">
-            <div class="card-content">
-              <div class="icon">
-                <el-icon :size="40" color="#67C23A"><Search /></el-icon>
-              </div>
-              <h3>环保商品</h3>
-              <p>搜索环保替代品</p>
-            </div>
-          </el-card>
-        </el-col>
-        
-        <el-col :span="8">
-          <el-card class="feature-card" @click="goToGreenAlternatives">
-            <div class="card-content">
-              <div class="icon">
-                <el-icon :size="40" color="#E6A23C"><Refresh /></el-icon>
-              </div>
-              <h3>绿色替代</h3>
-              <p>环保替代方案推荐</p>
-            </div>
-          </el-card>
-        </el-col>
-        
-        <el-col :span="8">
-          <el-card class="feature-card" @click="goToVirtualWallet">
-            <div class="card-content">
-              <div class="icon">
-                <el-icon :size="40" color="#F56C6C"><ShoppingBag /></el-icon>
-              </div>
-              <h3>绿色商城</h3>
-              <p>虚拟环保商品购买</p>
-            </div>
-          </el-card>
-        </el-col>
-        
-        <el-col :span="8">
-          <el-card class="feature-card" @click="goToArClassroom">
-            <div class="card-content">
-              <div class="icon">
-                <el-icon :size="40" color="#909399"><MagicStick /></el-icon>
-              </div>
-              <h3>AR课堂</h3>
-              <p>增强现实垃圾分类教学</p>
-            </div>
-          </el-card>
-        </el-col>
-        
-        <el-col :span="8">
-          <el-card class="feature-card" @click="goToSettings">
-            <div class="card-content">
-              <div class="icon">
-                <el-icon :size="40" color="#409EFF"><Edit /></el-icon>
-              </div>
-              <h3>系统设置</h3>
-              <p>个性化设置</p>
-            </div>
-          </el-card>
-        </el-col>
-      </el-row>
-      
-      <div class="footer">
-        <el-button type="danger" @click="logout" plain>退出登录</el-button>
+            </el-card>
+          </el-col>
+        </el-row>
+      </div>
+
+      <!-- 知识与服务区 -->
+      <div class="section">
+        <h2 class="section-title">知识与服务</h2>
+        <el-collapse v-model="activeKnowledgePanels" accordion>
+          <el-collapse-item title="科普与问答" name="1">
+            <el-row :gutter="20">
+              <el-col :xs="24" :sm="12" :md="8">
+                <el-card class="feature-card knowledge-card" @click="goToBlindBox">
+                  <div class="card-content">
+                    <div class="icon">
+                      <el-icon :size="40" color="#E6A23C"><Help /></el-icon>
+                    </div>
+                    <h3>垃圾盲盒</h3>
+                    <p>垃圾分类知识问答</p>
+                  </div>
+                </el-card>
+              </el-col>
+              
+              <el-col :xs="24" :sm="12" :md="8">
+                <el-card class="feature-card knowledge-card" @click="goToScience">
+                  <div class="card-content">
+                    <div class="icon">
+                      <el-icon :size="40" color="#409EFF"><MagicStick /></el-icon>
+                    </div>
+                    <h3>科普知识</h3>
+                    <p>垃圾分类科普文章</p>
+                  </div>
+                </el-card>
+              </el-col>
+            </el-row>
+          </el-collapse-item>
+          
+          <el-collapse-item title="区域与替代" name="2">
+            <el-row :gutter="20">
+              <el-col :xs="24" :sm="12" :md="8">
+                <el-card class="feature-card knowledge-card" @click="goToRegional">
+                  <div class="card-content">
+                    <div class="icon">
+                      <el-icon :size="40" color="#F56C6C"><Location /></el-icon>
+                    </div>
+                    <h3>区域化</h3>
+                    <p>本地垃圾分类政策</p>
+                  </div>
+                </el-card>
+              </el-col>
+              
+              <el-col :xs="24" :sm="12" :md="8">
+                <el-card class="feature-card knowledge-card" @click="goToGreenAlternatives">
+                  <div class="card-content">
+                    <div class="icon">
+                      <el-icon :size="40" color="#67C23A"><Refresh /></el-icon>
+                    </div>
+                    <h3>绿色替代</h3>
+                    <p>环保替代方案推荐</p>
+                  </div>
+                </el-card>
+              </el-col>
+            </el-row>
+          </el-collapse-item>
+          
+          <el-collapse-item title="商城与权益" name="3">
+            <el-row :gutter="20">
+              <el-col :xs="24" :sm="12" :md="8">
+                <el-card class="feature-card knowledge-card" @click="goToVirtualWallet">
+                  <div class="card-content">
+                    <div class="icon">
+                      <el-icon :size="40" color="#909399"><ShoppingBag /></el-icon>
+                    </div>
+                    <h3>绿色商城</h3>
+                    <p>虚拟环保商品购买</p>
+                  </div>
+                </el-card>
+              </el-col>
+              
+              <el-col :xs="24" :sm="12" :md="8">
+                <el-card class="feature-card knowledge-card" @click="goToLoyaltyProgram">
+                  <div class="card-content">
+                    <div class="icon">
+                      <el-icon :size="40" color="#E6A23C"><Coin /></el-icon>
+                    </div>
+                    <h3>积分权益</h3>
+                    <p>积分兑换与权益</p>
+                  </div>
+                </el-card>
+              </el-col>
+              
+              <el-col :xs="24" :sm="12" :md="8">
+                <el-card class="feature-card knowledge-card" @click="goToEcoProductSearch">
+                  <div class="card-content">
+                    <div class="icon">
+                      <el-icon :size="40" color="#409EFF"><Search /></el-icon>
+                    </div>
+                    <h3>环保商品</h3>
+                    <p>搜索环保替代品</p>
+                  </div>
+                </el-card>
+              </el-col>
+            </el-row>
+          </el-collapse-item>
+          
+          <el-collapse-item title="其他功能" name="4">
+            <el-row :gutter="20">
+              <el-col :xs="24" :sm="12" :md="8">
+                <el-card class="feature-card knowledge-card" @click="goToArClassroom">
+                  <div class="card-content">
+                    <div class="icon">
+                      <el-icon :size="40" color="#909399"><MagicStick /></el-icon>
+                    </div>
+                    <h3>AR课堂</h3>
+                    <p>增强现实垃圾分类教学</p>
+                  </div>
+                </el-card>
+              </el-col>
+            </el-row>
+          </el-collapse-item>
+        </el-collapse>
       </div>
     </div>
-    
+
+    <!-- 底部栏：系统设置 + 退出登录 -->
+    <div class="footer-bar">
+      <el-button type="info" @click="goToSettings" plain>
+        <el-icon><Setting /></el-icon>
+        系统设置
+      </el-button>
+      <el-button type="danger" @click="logout" plain>
+        <el-icon><SwitchButton /></el-icon>
+        退出登录
+      </el-button>
+    </div>
+
     <!-- 动态可视化反馈弹窗 -->
     <el-dialog v-model="feedbackDialog.visible" :show-close="false" width="300px" custom-class="feedback-dialog">
       <div class="feedback-content">
@@ -259,8 +288,8 @@ import {
   Search,
   Refresh,
   ShoppingBag,
-  Edit,
-  ArrowRight,
+  Setting,
+  SwitchButton,
   Check
 } from '@element-plus/icons-vue'
 
@@ -281,12 +310,14 @@ export default {
     Search,
     Refresh,
     ShoppingBag,
-    Edit,
-    ArrowRight,
+    Setting,
+    SwitchButton,
     Check
   },
   setup() {
     const router = useRouter()
+    const activeTab = ref('image')
+    const activeKnowledgePanels = ref([])
     const feedbackDialog = ref({
       visible: false,
       message: '',
@@ -408,12 +439,6 @@ export default {
       showFeedback('系统设置已打开', false)
     }
     
-    const goToGreenLifeCenter = () => {
-      router.push('/green-life-center')
-      // 模拟操作反馈
-      showFeedback('绿色生活中心已打开', false)
-    }
-    
     const logout = () => {
       // 清除登录状态
       localStorage.removeItem('isLoggedIn')
@@ -424,6 +449,8 @@ export default {
     }
     
     return {
+      activeTab,
+      activeKnowledgePanels,
       feedbackDialog,
       goToImageRecognition,
       goToTextSearch,
@@ -441,7 +468,6 @@ export default {
       goToVirtualWallet,
       goToArClassroom,
       goToSettings,
-      goToGreenLifeCenter,
       logout,
       showFeedback
     }
@@ -454,70 +480,77 @@ export default {
   padding: 20px;
   background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
   min-height: 100vh;
+  position: relative;
+  padding-bottom: 80px;
 }
 
-.header {
-  text-align: center;
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 10px 20px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+}
+
+.logo h1 {
+  margin: 0;
+  color: #303133;
+  font-size: 20px;
+}
+
+.quick-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.section {
   margin-bottom: 30px;
 }
 
-.header h1 {
-  font-size: 28px;
+.section-title {
+  font-size: 20px;
   color: #303133;
-  margin-bottom: 10px;
+  margin-bottom: 15px;
+  padding-left: 10px;
+  border-left: 4px solid #409EFF;
 }
 
-.header p {
-  font-size: 16px;
-  color: #909399;
-}
-
-.green-life-center {
-  margin: 0 auto 30px auto;
-  width: 80%;
+.core-tools-tabs {
   border-radius: 12px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
-  background: linear-gradient(135deg, #67C23A 0%, #4CAF50 100%);
-  color: white;
+  overflow: hidden;
 }
 
-.green-life-center:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-}
-
-.green-life-content {
+.tool-card {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   padding: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border-radius: 8px;
 }
 
-.green-life-icon {
+.tool-card:hover {
+  background-color: #f5f7fa;
+  transform: translateY(-3px);
+}
+
+.tool-card .icon {
   margin-right: 20px;
 }
 
-.green-life-text h2 {
+.tool-info h3 {
   margin: 0 0 10px 0;
-  color: white;
+  color: #303133;
   font-size: 18px;
 }
 
-.green-life-text p {
+.tool-info p {
   margin: 0;
-  color: rgba(255, 255, 255, 0.9);
+  color: #909399;
   font-size: 14px;
-}
-
-.green-life-arrow {
-  margin-left: 20px;
-}
-
-.content {
-  max-width: 800px;
-  margin: 0 auto;
 }
 
 .feature-card {
@@ -531,6 +564,10 @@ export default {
 .feature-card:hover {
   transform: translateY(-5px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.interactive-card {
+  height: 100%;
 }
 
 .card-content {
@@ -554,9 +591,22 @@ export default {
   font-size: 14px;
 }
 
-.footer {
-  text-align: center;
-  margin-top: 30px;
+.progress-info,
+.badge-info {
+  margin-top: 15px;
+}
+
+.footer-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 15px 20px;
+  background: white;
+  box-shadow: 0 -2px 12px 0 rgba(0, 0, 0, 0.1);
+  z-index: 100;
 }
 
 .feedback-dialog {
@@ -632,5 +682,33 @@ export default {
   margin: 0;
   color: #2e7d32;
   font-weight: 500;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .home {
+    padding: 10px;
+  }
+  
+  .top-bar {
+    padding: 10px;
+  }
+  
+  .logo h1 {
+    font-size: 18px;
+  }
+  
+  .section-title {
+    font-size: 18px;
+  }
+  
+  .footer-bar {
+    padding: 10px;
+  }
+  
+  .footer-bar .el-button {
+    font-size: 12px;
+    padding: 8px 12px;
+  }
 }
 </style>
