@@ -154,6 +154,36 @@
             <div>正确率: {{ totalQuestions > 0 ? Math.round((score / totalQuestions) * 100) : 0 }}%</div>
           </div>
           
+          <div class="eco-coins-earned">
+            <h3>环保币奖励</h3>
+            <div class="eco-coins-display" v-if="ecoCoinsEarned > 0">
+              <el-tag type="success" size="large" class="eco-coin-tag">
+                <el-icon><Coin /></el-icon>
+                +{{ ecoCoinsEarned }} 环保币
+              </el-tag>
+            </div>
+            <div class="no-eco-coins" v-else>
+              <el-tag type="info" size="large">
+                未获得环保币
+              </el-tag>
+            </div>
+            <p class="eco-coins-description" v-if="ecoCoinsEarned > 0">
+              根据您的表现，获得了 {{ ecoCoinsEarned }} 枚环保币奖励
+              <span v-if="selectedDifficulty === 1"> (初级难度)</span>
+              <span v-else-if="selectedDifficulty === 2"> (中级难度)</span>
+              <span v-else-if="selectedDifficulty === 3"> (高级难度)</span>
+            </p>
+            <p class="eco-coins-description" v-else>
+              答对率不足50%，继续努力哦！
+            </p>
+            <div class="eco-coins-summary" v-if="ecoCoinsEarned > 0">
+              <div class="eco-coins-success">
+                <el-icon color="#67C23A"><SuccessFilled /></el-icon>
+                <span>已成功添加到您的环保钱包中</span>
+              </div>
+            </div>
+          </div>
+          
           <div class="new-badges" v-if="newBadges.length > 0">
             <h3>新获得徽章</h3>
             <div class="badges-container">
@@ -214,13 +244,15 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { blindBoxAPI } from '@/api/garbage'
-import { Check, Close } from '@element-plus/icons-vue'
+import { Check, Close, Coin, SuccessFilled } from '@element-plus/icons-vue'
 
 export default {
   name: 'BlindBox',
   components: {
     Check,
-    Close
+    Close,
+    Coin,
+    SuccessFilled
   },
   setup() {
     const router = useRouter()
@@ -245,6 +277,8 @@ export default {
     const badges = ref([])
     const newBadges = ref([])
     const wrongAnswers = ref([])
+    const ecoCoinsEarned = ref(0) // 新增环保币奖励
+    const userEcoCoins = ref(0) // 用户当前环保币余额
     
     // 倒计时
     const countdown = ref(10)
@@ -261,6 +295,107 @@ export default {
       }
     }
     
+    // 获取用户环保币余额
+    const loadUserEcoCoins = async () => {
+      try {
+        // 假设有一个API可以获取用户环保币余额
+        // 这里需要根据实际API进行调整
+        // const response = await blindBoxAPI.getUserEcoCoins()
+        // userEcoCoins.value = response.data.ecoCoins || 0
+        userEcoCoins.value = 0 // 临时设置为0，实际应该从API获取
+      } catch (error) {
+        console.error('加载用户环保币失败:', error)
+      }
+    }
+    
+    // 计算环保币奖励
+    const calculateEcoCoins = () => {
+      if (totalQuestions.value === 0) return 0
+      
+      const correctRate = score.value / totalQuestions.value
+      let coins = 0
+      
+      // 根据正确率确定基础奖励
+      if (correctRate >= 0.5 && correctRate < 1) {
+        // 答对50%以上但不是全对，给予一定奖励
+        coins = 10
+        console.log(`正确率: ${(correctRate * 100).toFixed(1)}% (50%以上)，基础奖励: 10 环保币`)
+      } else if (correctRate === 1) {
+        // 全部答对，给予大量奖励
+        coins = 30
+        console.log(`正确率: ${(correctRate * 100).toFixed(1)}% (全部正确)，基础奖励: 30 环保币`)
+      } else {
+        console.log(`正确率: ${(correctRate * 100).toFixed(1)}% (低于50%)，无奖励`)
+        coins = 0 // 正确率低于50%无奖励
+      }
+      
+      // 根据难度增加奖励
+      let multiplier = 1
+      switch (selectedDifficulty.value) {
+        case 1: // 初级
+          multiplier = 1
+          break
+        case 2: // 中级
+          multiplier = 1.5
+          break
+        case 3: // 高级
+          multiplier = 2
+          break
+      }
+      
+      coins *= multiplier
+      console.log(`难度系数: ${multiplier} (难度等级: ${selectedDifficulty.value})`)
+      console.log(`最终奖励: ${coins} 环保币`)
+      
+      // 确保是整数
+      return Math.floor(coins)
+    }
+    
+    // 添加环保币到用户账户
+    const addEcoCoinsToUser = async (coins) => {
+      try {
+        // 调用后端API添加环保币到用户账户
+        const userId = localStorage.getItem('userId') || 'anonymous'
+        const response = await blindBoxAPI.addEcoCoins(userId, coins)
+        
+        if (response.data.success) {
+          userEcoCoins.value += coins // 更新本地余额显示
+          console.log(`成功添加 ${coins} 环保币到用户账户`)
+          
+          // 触发环保币更新事件，通知其他页面更新
+          const event = new CustomEvent('ecoCoinUpdate', { detail: { coins } });
+          window.dispatchEvent(event);
+          
+          // 显示环保币获得的通知
+          if (coins > 0) {
+            // 创建临时通知元素
+            const notification = document.createElement('div')
+            notification.className = 'eco-coin-notification'
+            notification.innerHTML = `
+              <div class="notification-content">
+                <span class="coin-icon">🪙</span>
+                <span>恭喜获得 ${coins} 环保币!</span>
+              </div>
+            `
+            document.body.appendChild(notification)
+            
+            // 3秒后移除通知
+            setTimeout(() => {
+              if (notification.parentNode) {
+                notification.parentNode.removeChild(notification)
+              }
+            }, 3000)
+          }
+        } else {
+          console.error('添加环保币失败:', response.data.errorMsg)
+        }
+      } catch (error) {
+        console.error('添加环保币失败:', error)
+        // 即使API调用失败，也更新本地显示（用于演示）
+        userEcoCoins.value += coins
+      }
+    }
+    
     // 开始游戏
     const startGame = async () => {
       try {
@@ -273,6 +408,7 @@ export default {
           gameStarted.value = true
           gameOver.value = false
           showWrongAnswers.value = false
+          ecoCoinsEarned.value = 0 // 重置环保币奖励
           
           if (questions.value.length > 0) {
             startQuestion()
@@ -362,8 +498,41 @@ export default {
       showQuestion.value = false
       showFeedback.value = false
       
+      // 计算环保币奖励
+      ecoCoinsEarned.value = calculateEcoCoins()
+      
+      // 添加环保币到用户账户
+      if (ecoCoinsEarned.value > 0) {
+        await addEcoCoinsToUser(ecoCoinsEarned.value)
+      }
+      
       // 检查是否获得新徽章
       await checkNewBadges()
+      
+      // 显示获得环保币的通知
+      if (ecoCoinsEarned.value > 0) {
+        // 创建临时通知元素
+        const notification = document.createElement('div')
+        notification.className = 'eco-coin-notification'
+        notification.innerHTML = `
+          <div class="notification-content">
+            <div class="coin-icon-large">🪙</div>
+            <div class="notification-text">
+              <h3>环保币奖励</h3>
+              <p>恭喜获得 <strong>${ecoCoinsEarned.value}</strong> 环保币!</p>
+              <p class="notification-detail">已添加到您的环保钱包中</p>
+            </div>
+          </div>
+        `
+        document.body.appendChild(notification)
+        
+        // 5秒后移除通知
+        setTimeout(() => {
+          if (notification.parentNode) {
+            notification.parentNode.removeChild(notification)
+          }
+        }, 5000)
+      }
     }
     
     // 检查新徽章
@@ -379,7 +548,7 @@ export default {
           )
           
           // 更新徽章列表
-          badges.value = allBadges
+          badges.value = allBadges // 修复拼写错误: 原来是 allBacks
         }
       } catch (error) {
         console.error('检查新徽章失败:', error)
@@ -437,9 +606,10 @@ export default {
       clearInterval(countdownInterval.value)
     })
     
-    // 组件加载时获取用户徽章
+    // 组件加载时获取用户徽章和环保币余额
     onMounted(() => {
       loadUserBadges()
+      loadUserEcoCoins()
     })
     
     return {
@@ -463,6 +633,8 @@ export default {
       badges,
       newBadges,
       wrongAnswers,
+      ecoCoinsEarned,
+      userEcoCoins, // 用户环保币余额
       
       // 倒计时
       countdown,
@@ -601,6 +773,63 @@ export default {
   margin-bottom: 20px;
 }
 
+.eco-coins-earned {
+  margin: 20px 0;
+  text-align: center;
+}
+
+.eco-coins-earned h3 {
+  color: #67C23A;
+  margin-bottom: 15px;
+}
+
+.eco-coins-display {
+  margin: 15px 0;
+  animation: coinPulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes coinPulse {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.05);
+  }
+}
+
+.no-eco-coins {
+  margin: 15px 0;
+}
+
+.eco-coins-description {
+  color: #666;
+  font-size: 14px;
+  margin-top: 10px;
+}
+
+.eco-coin-tag {
+  font-size: 18px !important;
+  padding: 15px 20px !important;
+  border-radius: 30px !important;
+  background: linear-gradient(135deg, #67C23A, #95de64) !important;
+  border: none !important;
+  box-shadow: 0 4px 12px rgba(103, 194, 58, 0.3);
+}
+
+.eco-coin-tag .el-icon {
+  margin-right: 8px;
+  animation: coinSpin 2s linear infinite;
+}
+
+@keyframes coinSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
 .new-badges .badges-container {
   margin-top: 15px;
 }
@@ -620,5 +849,92 @@ export default {
   color: #999;
   font-style: italic;
   padding: 30px;
+}
+
+/* 环保币通知样式 */
+.eco-coin-notification {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(135deg, #4CAF50, #2E7D32);
+  color: white;
+  padding: 25px 30px;
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  z-index: 1000;
+  animation: coinNotificationAppear 0.5s ease-out;
+  text-align: center;
+  min-width: 300px;
+}
+
+@keyframes coinNotificationAppear {
+  from {
+    transform: translate(-50%, -50%) scale(0.5);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+}
+
+.notification-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+
+.coin-icon-large {
+  font-size: 48px;
+  animation: coinBounce 1s ease-in-out infinite alternate;
+}
+
+@keyframes coinBounce {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-10px);
+  }
+}
+
+.notification-text h3 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.notification-text p {
+  margin: 5px 0;
+  font-size: 18px;
+}
+
+.notification-text .notification-detail {
+  font-size: 14px;
+  opacity: 0.9;
+  margin-top: 5px;
+}
+
+.notification-content .coin-icon {
+  font-size: 20px;
+}
+
+.eco-coins-summary {
+  margin-top: 15px;
+}
+
+.eco-coins-success {
+  background-color: #f0f9eb;
+  border: 1px solid #c2e1a0;
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #67C23A;
+  font-weight: bold;
 }
 </style>

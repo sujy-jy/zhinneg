@@ -142,7 +142,7 @@
 </template>
 
 <script>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Coin, Trophy, ShoppingBag, SuccessFilled } from '@element-plus/icons-vue'
@@ -177,6 +177,12 @@ export default {
     
     // 默认商品图片
     const defaultProductImage = ref('/images/default-product.jpg')
+    
+    // 环保币更新事件监听器
+    const handleEcoCoinUpdate = (event) => {
+      // 当收到环保币更新事件时，重新加载钱包信息
+      loadWalletInfo()
+    }
     
     // 返回上一页
     const goBack = () => {
@@ -315,6 +321,14 @@ export default {
       await loadRanking()
       await loadTotalPoints()
       await loadTotalCarbonReduction()
+      
+      // 添加环保币更新事件监听器
+      window.addEventListener('ecoCoinUpdate', handleEcoCoinUpdate)
+    })
+    
+    // 移除事件监听器
+    onUnmounted(() => {
+      window.removeEventListener('ecoCoinUpdate', handleEcoCoinUpdate)
     })
     
     return {

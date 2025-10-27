@@ -122,6 +122,7 @@ export default {
               // 注册成功后自动登录
               localStorage.setItem('isLoggedIn', 'true')
               localStorage.setItem('username', this.registerForm.username)
+              // 注意：注册接口可能不会返回userId，如果需要可以调用登录接口获取
               // 延迟跳转以显示动画
               setTimeout(() => {
                 // 跳转到主页

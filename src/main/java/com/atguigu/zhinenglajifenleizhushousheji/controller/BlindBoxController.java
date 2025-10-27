@@ -1,11 +1,14 @@
 package com.atguigu.zhinenglajifenleizhushousheji.controller;
 
 import com.atguigu.zhinenglajifenleizhushousheji.service.BlindBoxService;
+import com.atguigu.zhinenglajifenleizhushousheji.service.VirtualWalletService;
 import com.atguigu.zhinenglajifenleizhushousheji.vo.BlindBoxVO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import jakarta.servlet.http.HttpSession;
 
 /**
  * 垃圾盲盒游戏控制器
@@ -19,6 +22,9 @@ public class BlindBoxController {
     
     @Autowired
     private BlindBoxService blindBoxService;
+    
+    @Autowired
+    private VirtualWalletService virtualWalletService;
     
     /**
      * 开始游戏
@@ -90,6 +96,45 @@ public class BlindBoxController {
             return blindBoxService.getWrongAnswers(userId);
         } catch (Exception e) {
             log.error("获取用户 {} 的错题本失败", userId, e);
+            throw e;
+        }
+    }
+    
+    /**
+     * 为用户增加环保币
+     * 
+     * @param userId 用户ID
+     * @param coins 增加的环保币数量
+     * @param session HTTP会话
+     * @return 是否成功
+     */
+    @PostMapping("/add-eco-coins")
+    public BlindBoxVO addEcoCoins(@RequestParam String userId,
+                                 @RequestParam Integer coins,
+                                 HttpSession session) {
+        try {
+            log.info("为用户 {} 增加 {} 环保币", userId, coins);
+            
+            // 获取当前登录用户ID
+            Long currentUserId = (Long) session.getAttribute("userId");
+            if (currentUserId == null) {
+                throw new IllegalStateException("用户未登录");
+            }
+            
+            // 增加环保币
+            boolean success = virtualWalletService.addBalance(currentUserId, coins);
+            
+            BlindBoxVO result = new BlindBoxVO();
+            result.setSuccess(success);
+            if (success) {
+                result.setErrorMsg("成功增加 " + coins + " 环保币");
+            } else {
+                result.setErrorMsg("增加环保币失败");
+            }
+            
+            return result;
+        } catch (Exception e) {
+            log.error("为用户 {} 增加 {} 环保币失败", userId, coins, e);
             throw e;
         }
     }

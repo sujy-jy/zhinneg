@@ -48,6 +48,27 @@ public class VirtualWalletController {
     }
     
     /**
+     * 增加用户环保币
+     * @param amount 增加的环保币数量
+     * @param session HTTP会话
+     * @return 更新后的虚拟钱包信息
+     */
+    @PostMapping("/add-balance")
+    public VirtualWallet addBalance(@RequestParam Integer amount, HttpSession session) {
+        Long userId = (Long) session.getAttribute("userId");
+        if (userId == null) {
+            throw new IllegalStateException("用户未登录");
+        }
+        
+        boolean success = virtualWalletService.addBalance(userId, amount);
+        if (success) {
+            return virtualWalletService.getOrCreateWallet(userId);
+        } else {
+            throw new RuntimeException("增加环保币失败");
+        }
+    }
+    
+    /**
      * 获取所有绿色商品
      * @return 商品列表
      */

@@ -161,6 +161,11 @@ export const blindBoxAPI = {
   // 获取错题本
   getWrongAnswers(userId = 'anonymous') {
     return request.get('/blindbox/wrong-answers', { params: { userId } })
+  },
+  
+  // 添加环保币到用户账户（需要后端支持）
+  addEcoCoins(userId = 'anonymous', coins) {
+    return request.post('/blindbox/add-eco-coins', null, { params: { userId, coins } })
   }
 }
 

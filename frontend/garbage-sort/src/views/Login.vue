@@ -181,7 +181,10 @@ export default {
     typeMessage() {
       if (this.messageIndex < this.currentMessage.length) {
         this.typedMessage += this.currentMessage.charAt(this.messageIndex)
-        this.$refs.messageEl.innerText = this.typedMessage
+        // 检查ref是否存在再设置innerText
+        if (this.$refs.messageEl) {
+          this.$refs.messageEl.innerText = this.typedMessage
+        }
         this.messageIndex++
         this.typingTimer = setTimeout(this.typeMessage, this.typingSpeed)
       }

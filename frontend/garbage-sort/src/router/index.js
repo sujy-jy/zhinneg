@@ -134,16 +134,22 @@ const router = createRouter({
 
 // 全局前置守卫
 router.beforeEach((to, from, next) => {
+  // 白名单路径，不需要登录验证
+  const whiteList = ['/login', '/register']
+  
   // 检查是否需要登录权限
-  const requiresAuth = !['/login', '/register'].includes(to.path)
+  const requiresAuth = !whiteList.includes(to.path)
   
   // 检查登录状态
   const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true'
   
-  if (requiresAuth && !isLoggedIn) {
-    // 需要登录但未登录，跳转到登录页
+  // 检查用户信息
+  const username = localStorage.getItem('username')
+  
+  if (requiresAuth && (!isLoggedIn || !username)) {
+    // 需要登录但未登录或缺少必要信息，跳转到登录页
     next('/login')
-  } else if ((to.path === '/login' || to.path === '/register') && isLoggedIn) {
+  } else if ((to.path === '/login' || to.path === '/register') && isLoggedIn && username) {
     // 已登录用户访问登录页，重定向到主页
     next('/home')
   } else {
