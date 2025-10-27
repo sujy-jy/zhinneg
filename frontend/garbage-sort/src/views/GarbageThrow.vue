@@ -118,7 +118,7 @@
             <el-table-column prop="confidence" label="置信度">
               <template #default="scope">
                 <el-progress 
-                  :percentage="(scope.row.confidence * 100).toFixed(0)" 
+                  :percentage="Number((scope.row.confidence * 100).toFixed(0))" 
                   :status="scope.row.confidence > 0.9 ? 'success' : 'warning'"
                 />
               </template>

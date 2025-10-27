@@ -85,7 +85,7 @@
       <el-col :span="24">
         <el-card class="rewards-card">
           <template #header>
-            <h3><el-icon><Gift /></el-icon>可兑换权益</h3>
+            <h3><el-icon><Present /></el-icon>可兑换权益</h3>
           </template>
           <div class="rewards-content">
             <el-tabs v-model="activeRewardTab">
@@ -235,7 +235,7 @@
 <script>
 import { ref, reactive, onMounted, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { Coin, Document, ShoppingCart } from '@element-plus/icons-vue'
+import { Coin, Document, ShoppingCart, Present } from '@element-plus/icons-vue'
 import QRCode from 'qrcode'
 import { ElMessage } from 'element-plus'
 
@@ -244,7 +244,8 @@ export default {
   components: {
     Coin,
     Document,
-    ShoppingCart
+    ShoppingCart,
+    Present
   },
   setup() {
     const router = useRouter()

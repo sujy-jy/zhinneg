@@ -1,5 +1,10 @@
 <template>
   <div class="home">
+    <!-- 装饰性元素 -->
+    <div class="decoration-element circle" style="top: 10%; left: 5%;"></div>
+    <div class="decoration-element circle" style="top: 20%; right: 10%;"></div>
+    <div class="decoration-element triangle" style="bottom: 10%; left: 15%;"></div>
+    
     <!-- 顶部栏：logo + 搜索/语音快捷入口 -->
     <div class="top-bar">
       <div class="logo">
@@ -16,8 +21,45 @@
     </div>
 
     <div class="content">
+      <!-- 常用功能快速访问 -->
+      <div class="section quick-access-section">
+        <h2 class="quick-access-title">常用功能</h2>
+        <div class="quick-access-grid">
+          <div class="quick-access-item" @click="goToImageRecognition">
+            <div class="icon">
+              <el-icon :size="24" color="#409EFF"><Picture /></el-icon>
+            </div>
+            <span>图像识别</span>
+          </div>
+          <div class="quick-access-item" @click="goToTextSearchTab">
+            <div class="icon">
+              <el-icon :size="24" color="#67C23A"><Document /></el-icon>
+            </div>
+            <span>文本搜索</span>
+          </div>
+          <div class="quick-access-item" @click="goToSpeechRecognition">
+            <div class="icon">
+              <el-icon :size="24" color="#E6A23C"><Microphone /></el-icon>
+            </div>
+            <span>语音识别</span>
+          </div>
+          <div class="quick-access-item" @click="goToCarbonFootprint">
+            <div class="icon">
+              <el-icon :size="24" color="#909399"><DataAnalysis /></el-icon>
+            </div>
+            <span>碳足迹</span>
+          </div>
+          <div class="quick-access-item" @click="goToCommunity">
+            <div class="icon">
+              <el-icon :size="24" color="#409EFF"><User /></el-icon>
+            </div>
+            <span>社区</span>
+          </div>
+        </div>
+      </div>
+
       <!-- 核心工具区（高频功能前置） -->
-      <div class="section">
+      <div class="section core-tools-section">
         <h2 class="section-title">核心识别工具</h2>
         <el-tabs v-model="activeTab" type="border-card" class="core-tools-tabs" @tab-change="handleTabChange">
           <el-tab-pane label="图像识别" name="image">
@@ -93,7 +135,7 @@
       </div>
 
       <!-- 互动参与区 -->
-      <div class="section">
+      <div class="section interactive-section">
         <h2 class="section-title">互动参与</h2>
         <el-row :gutter="20">
           <el-col :xs="24" :sm="12" :md="8">
@@ -173,25 +215,29 @@
       </div>
 
       <!-- 知识与服务区 -->
-      <div class="section">
+      <div class="section knowledge-section">
         <h2 class="section-title">知识与服务</h2>
-        <el-collapse v-model="activeKnowledgePanels" accordion>
-          <el-collapse-item title="科普与问答" name="1">
+        <!-- 移除折叠面板，直接展示内容 -->
+        <div class="knowledge-content">
+          <!-- 科普与问答 -->
+          <div class="knowledge-category">
+            <h3 class="category-title">科普与问答</h3>
             <el-row :gutter="20">
               <el-col :xs="24" :sm="12" :md="8">
-                <el-card class="feature-card knowledge-card" @click="goToBlindBox">
+                <el-card class="feature-card knowledge-card category-science" @click="goToBlindBox">
                   <div class="card-content">
                     <div class="icon">
                       <el-icon :size="40" color="#E6A23C"><Help /></el-icon>
                     </div>
                     <h3>垃圾盲盒</h3>
                     <p>垃圾分类知识问答</p>
+                    <div class="card-badge hot">热门</div>
                   </div>
                 </el-card>
               </el-col>
               
               <el-col :xs="24" :sm="12" :md="8">
-                <el-card class="feature-card knowledge-card" @click="goToScience">
+                <el-card class="feature-card knowledge-card category-science" @click="goToScience">
                   <div class="card-content">
                     <div class="icon">
                       <el-icon :size="40" color="#409EFF"><MagicStick /></el-icon>
@@ -202,12 +248,14 @@
                 </el-card>
               </el-col>
             </el-row>
-          </el-collapse-item>
+          </div>
           
-          <el-collapse-item title="区域与替代" name="2">
+          <!-- 区域与替代 -->
+          <div class="knowledge-category">
+            <h3 class="category-title">区域与替代</h3>
             <el-row :gutter="20">
               <el-col :xs="24" :sm="12" :md="8">
-                <el-card class="feature-card knowledge-card" @click="goToRegional">
+                <el-card class="feature-card knowledge-card category-regional" @click="goToRegional">
                   <div class="card-content">
                     <div class="icon">
                       <el-icon :size="40" color="#F56C6C"><Location /></el-icon>
@@ -219,7 +267,7 @@
               </el-col>
               
               <el-col :xs="24" :sm="12" :md="8">
-                <el-card class="feature-card knowledge-card" @click="goToGreenAlternatives">
+                <el-card class="feature-card knowledge-card category-alternative" @click="goToGreenAlternatives">
                   <div class="card-content">
                     <div class="icon">
                       <el-icon :size="40" color="#67C23A"><Refresh /></el-icon>
@@ -230,12 +278,14 @@
                 </el-card>
               </el-col>
             </el-row>
-          </el-collapse-item>
+          </div>
           
-          <el-collapse-item title="商城与权益" name="3">
+          <!-- 商城与权益 -->
+          <div class="knowledge-category">
+            <h3 class="category-title">商城与权益</h3>
             <el-row :gutter="20">
               <el-col :xs="24" :sm="12" :md="8">
-                <el-card class="feature-card knowledge-card" @click="goToVirtualWallet">
+                <el-card class="feature-card knowledge-card category-shop" @click="goToVirtualWallet">
                   <div class="card-content">
                     <div class="icon">
                       <el-icon :size="40" color="#909399"><ShoppingBag /></el-icon>
@@ -247,7 +297,7 @@
               </el-col>
               
               <el-col :xs="24" :sm="12" :md="8">
-                <el-card class="feature-card knowledge-card" @click="goToLoyaltyProgram">
+                <el-card class="feature-card knowledge-card category-loyalty" @click="goToLoyaltyProgram">
                   <div class="card-content">
                     <div class="icon">
                       <el-icon :size="40" color="#E6A23C"><Coin /></el-icon>
@@ -259,7 +309,7 @@
               </el-col>
               
               <el-col :xs="24" :sm="12" :md="8">
-                <el-card class="feature-card knowledge-card" @click="goToEcoProductSearch">
+                <el-card class="feature-card knowledge-card category-shop" @click="goToEcoProductSearch">
                   <div class="card-content">
                     <div class="icon">
                       <el-icon :size="40" color="#409EFF"><Search /></el-icon>
@@ -270,24 +320,27 @@
                 </el-card>
               </el-col>
             </el-row>
-          </el-collapse-item>
+          </div>
           
-          <el-collapse-item title="其他功能" name="4">
+          <!-- 其他功能 -->
+          <div class="knowledge-category">
+            <h3 class="category-title">其他功能</h3>
             <el-row :gutter="20">
               <el-col :xs="24" :sm="12" :md="8">
-                <el-card class="feature-card knowledge-card" @click="goToArClassroom">
+                <el-card class="feature-card knowledge-card category-ar" @click="goToArClassroom">
                   <div class="card-content">
                     <div class="icon">
                       <el-icon :size="40" color="#909399"><MagicStick /></el-icon>
                     </div>
                     <h3>AR课堂</h3>
                     <p>增强现实垃圾分类教学</p>
+                    <div class="card-badge new">NEW</div>
                   </div>
                 </el-card>
               </el-col>
             </el-row>
-          </el-collapse-item>
-        </el-collapse>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -496,6 +549,12 @@ export default {
       showFeedback('图像识别功能已启动', true, 0.1, 3)
     }
     
+    const goToTextSearchTab = () => {
+      activeTab.value = 'text'
+      // 模拟操作反馈
+      showFeedback('文本搜索功能已启动', true, 0.05, 1)
+    }
+    
     const goToTextSearch = () => {
       activeTab.value = 'text'
       router.push('/text')
@@ -632,6 +691,7 @@ export default {
       selectSuggestion,
       goToImageRecognition,
       goToTextSearch,
+      goToTextSearchTab,
       goToSpeechRecognition,
       goToGarbageThrow,
       goToCarbonFootprint,
@@ -660,6 +720,21 @@ export default {
   min-height: 100vh;
   position: relative;
   padding-bottom: 80px;
+  /* 添加装饰性背景元素 */
+  overflow-x: hidden;
+}
+
+.home::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 200px;
+  background: linear-gradient(135deg, #409EFF 0%, #67C23A 100%);
+  border-radius: 0 0 50% 50% / 0 0 30% 30%;
+  opacity: 0.1;
+  z-index: 0;
 }
 
 .top-bar {
@@ -696,6 +771,28 @@ export default {
   border-left: 4px solid #409EFF;
 }
 
+/* 视觉层次优化 */
+.core-tools-section {
+  background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.interactive-section {
+  background: linear-gradient(135deg, #f1f8e9 0%, #dcedc8 100%);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.knowledge-section {
+  background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
 .core-tools-tabs {
   border-radius: 12px;
   overflow: hidden;
@@ -709,11 +806,16 @@ export default {
   transition: all 0.3s ease;
   border-radius: 8px;
   position: relative;
+  transform: scale(1);
 }
 
 .tool-card:hover {
   background-color: #f5f7fa;
-  transform: translateY(-3px);
+  transform: translateY(-3px) scale(1.01);
+}
+
+.tool-card:active {
+  transform: scale(0.98);
 }
 
 .tool-card .icon {
@@ -805,11 +907,16 @@ export default {
   transition: all 0.3s ease;
   box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
   height: 100%;
+  transform: scale(1);
 }
 
 .feature-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.feature-card:active {
+  transform: scale(0.98);
 }
 
 .card-content {
@@ -1117,6 +1224,252 @@ export default {
     top: auto;
     bottom: 15px;
     right: 15px;
+  }
+  
+  /* 在移动端隐藏部分次要功能 */
+  .hide-on-mobile {
+    display: none;
+  }
+  
+  .category-title {
+    font-size: 16px;
+  }
+}
+
+/* 常用功能快速访问区域 */
+.quick-access-section {
+  margin-top: 20px;
+  padding: 15px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.quick-access-title {
+  font-size: 18px;
+  color: #303133;
+  margin-bottom: 15px;
+  padding-left: 10px;
+  border-left: 4px solid #E6A23C;
+}
+
+.quick-access-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 15px;
+}
+
+.quick-access-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  padding: 10px;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.quick-access-item:hover {
+  background-color: #f5f7fa;
+  transform: translateY(-3px);
+}
+
+.quick-access-item:active {
+  transform: scale(0.95);
+}
+
+.quick-access-item .icon {
+  margin-bottom: 8px;
+}
+
+.quick-access-item span {
+  font-size: 12px;
+  color: #606266;
+  text-align: center;
+}
+
+/* 知识与服务区样式改进 */
+.knowledge-section {
+  background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.knowledge-content {
+  margin-top: 15px;
+}
+
+.knowledge-category {
+  margin-bottom: 30px;
+}
+
+.knowledge-category:last-child {
+  margin-bottom: 0;
+}
+
+.category-title {
+  font-size: 18px;
+  color: #303133;
+  margin-bottom: 15px;
+  padding-left: 8px;
+  border-left: 3px solid #E6A23C;
+}
+
+/* 卡片徽章样式 */
+.card-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.card-badge.hot {
+  background-color: #F56C6C;
+  color: white;
+}
+
+.card-badge.new {
+  background-color: #409EFF;
+  color: white;
+}
+
+/* 不同类别卡片的样式 */
+.category-science {
+  background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+  border-left: 4px solid #409EFF;
+}
+
+.category-regional {
+  background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+  border-left: 4px solid #F56C6C;
+}
+
+.category-alternative {
+  background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+  border-left: 4px solid #67C23A;
+}
+
+.category-shop {
+  background: linear-gradient(135deg, #fafafa 0%, #eeeeee 100%);
+  border-left: 4px solid #909399;
+}
+
+.category-loyalty {
+  background: linear-gradient(135deg, #fef9e7 0%, #fdf5e6 100%);
+  border-left: 4px solid #E6A23C;
+}
+
+.category-ar {
+  background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+  border-left: 4px solid #909399;
+}
+
+/* 增强整体视觉效果 */
+.home {
+  padding: 20px;
+  background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
+  min-height: 100vh;
+  position: relative;
+  padding-bottom: 80px;
+  /* 添加装饰性背景元素 */
+  overflow-x: hidden;
+}
+
+.home::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 200px;
+  background: linear-gradient(135deg, #409EFF 0%, #67C23A 100%);
+  border-radius: 0 0 50% 50% / 0 0 30% 30%;
+  opacity: 0.1;
+  z-index: 0;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+}
+
+/* 装饰性元素 */
+.decoration-element {
+  position: absolute;
+  opacity: 0.1;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.decoration-element.circle {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: #409EFF;
+}
+
+.decoration-element.triangle {
+  width: 0;
+  height: 0;
+  border-left: 50px solid transparent;
+  border-right: 50px solid transparent;
+  border-bottom: 100px solid #67C23A;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .home {
+    padding: 10px;
+  }
+  
+  .top-bar {
+    padding: 10px;
+  }
+  
+  .logo h1 {
+    font-size: 18px;
+  }
+  
+  .section-title {
+    font-size: 18px;
+  }
+  
+  .footer-bar {
+    padding: 10px;
+  }
+  
+  .footer-bar .el-button {
+    font-size: 12px;
+    padding: 8px 12px;
+  }
+  
+  .tool-card {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .tool-card .icon {
+    margin-right: 0;
+    margin-bottom: 15px;
+  }
+  
+  .camera-button, .voice-button {
+    top: auto;
+    bottom: 15px;
+    right: 15px;
+  }
+  
+  /* 在移动端隐藏部分次要功能 */
+  .hide-on-mobile {
+    display: none;
+  }
+  
+  .category-title {
+    font-size: 16px;
   }
 }
 </style>
