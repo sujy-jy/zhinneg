@@ -484,7 +484,7 @@
               <el-icon v-else><Avatar /></el-icon>
             </div>
             <div class="content">
-              <div class="text">{{ message.content }}</div>
+              <div class="text" v-html="message.content"></div>
               <div class="timestamp">{{ message.timestamp }}</div>
             </div>
           </div>
@@ -678,16 +678,16 @@ export default {
       messages: [
         {
           role: 'assistant',
-          content: '您好！我是智能垃圾分类助手，我可以帮您解答垃圾分类问题，也可以和您聊聊环保生活、节能减排、绿色出行等相关话题。',
+          content: '<div class="ai-response"><h3>🌱 您好！我是智能垃圾分类助手</h3><p>我可以帮您解答垃圾分类问题，也可以和您聊聊环保生活、节能减排、绿色出行等相关话题。</p><p><strong>您可以问我：</strong></p><ul><li>废旧电池怎么处理？</li><li>过期药品属于什么垃圾？</li><li>如何减少日常生活中的碳排放？</li><li>有哪些环保的生活小习惯？</li></ul></div>',
           timestamp: new Date().toLocaleTimeString()
         }
       ],
       quickQuestions: [
-        '废旧电池怎么处理？',
-        '过期药品属于什么垃圾？',
-        '塑料瓶是可回收垃圾吗？',
-        '如何减少日常生活中的碳排放？',
-        '有哪些环保的生活小习惯？'
+        '♻️ 废旧电池如何处理？',
+        '💊 过期药品属于什么垃圾？',
+        '🥤 塑料瓶是可回收垃圾吗？',
+        '🌍 如何减少碳排放？',
+        '💡 有哪些环保小习惯？'
       ]
     })
     
@@ -1110,9 +1110,12 @@ export default {
           }
         }
         
+        // 对回答进行格式化处理，添加特殊样式类
+        const formattedAnswer = `<div class="ai-response">${answer}</div>`
+        
         aiChatDialog.value.messages.push({
           role: 'assistant',
-          content: answer,
+          content: formattedAnswer,
           timestamp: new Date().toLocaleTimeString()
         })
       } catch (error) {
@@ -1120,7 +1123,7 @@ export default {
         // 错误处理
         aiChatDialog.value.messages.push({
           role: 'assistant',
-          content: '抱歉，我暂时无法回答您的问题，请稍后重试。',
+          content: '<div class="ai-response"><h3>⚠️ 抱歉，出现了点问题</h3><p>我暂时无法回答您的问题，请稍后重试。</p><p>您可以尝试重新表述问题，或者选择其他功能模块获取帮助。</p></div>',
           timestamp: new Date().toLocaleTimeString()
         })
       } finally {
@@ -1766,6 +1769,76 @@ export default {
   border-radius: 12px;
 }
 
+.message.assistant .text {
+  background: #fff;
+  border-bottom-left-radius: 4px;
+  line-height: 1.6;
+  position: relative;
+  padding: 15px;
+}
+
+.message.assistant .text::before {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: 12px;
+  width: 0;
+  height: 0;
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+  border-right: 8px solid #fff;
+}
+
+/* AI回答美化样式 */
+.ai-response h2 {
+  color: #409EFF;
+  font-size: 18px;
+  margin: 15px 0 10px 0;
+  padding-bottom: 5px;
+  border-bottom: 2px solid #E6F7FF;
+}
+
+.ai-response h3 {
+  color: #67C23A;
+  font-size: 16px;
+  margin: 12px 0 8px 0;
+}
+
+.ai-response h4 {
+  color: #E6A23C;
+  font-size: 15px;
+  margin: 10px 0 6px 0;
+}
+
+.ai-response ul, .ai-response ol {
+  margin: 10px 0;
+  padding-left: 20px;
+}
+
+.ai-response li {
+  margin-bottom: 5px;
+}
+
+.ai-response p {
+  margin: 8px 0;
+  line-height: 1.6;
+}
+
+.ai-response blockquote {
+  margin: 10px 0;
+  padding: 10px 15px;
+  border-left: 4px solid #409EFF;
+  background-color: #f5f7fa;
+  border-radius: 0 4px 4px 0;
+}
+
+.ai-response code {
+  background-color: #f5f7fa;
+  padding: 2px 5px;
+  border-radius: 3px;
+  font-family: 'Courier New', monospace;
+}
+
 .feedback-content {
   display: flex;
   flex-direction: column;
@@ -2383,12 +2456,14 @@ export default {
   margin: 0;
   font-size: 16px;
   color: #303133;
+  font-weight: bold;
 }
 
 .ai-details p {
   margin: 0;
   font-size: 12px;
-  color: #909399;
+  color: #67C23A;
+  font-weight: 500;
 }
 
 .more-actions {
@@ -2431,10 +2506,11 @@ export default {
   justify-content: center;
   color: white;
   flex-shrink: 0;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .message.assistant .avatar {
-  background: #67C23A;
+  background: linear-gradient(135deg, #67C23A 0%, #409EFF 100%);
 }
 
 .content {
@@ -2520,10 +2596,15 @@ export default {
 
 .quick-question-tag {
   cursor: pointer;
+  background-color: #ecf5ff;
+  border-color: #b3d8ff;
+  color: #409EFF;
 }
 
 .quick-question-tag:hover {
   opacity: 0.8;
+  background-color: #409EFF;
+  color: white;
 }
 
 .chat-input {
