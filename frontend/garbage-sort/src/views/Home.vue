@@ -1154,17 +1154,14 @@ export default {
         let answer = '抱歉，我暂时无法回答您的问题，请稍后重试。'
         if (response && response.data) {
           if (response.data.success) {
-            // 根据不同的响应结构处理
+            // 根据实际的响应结构处理
             if (response.data.answer) {
-              // 第一种结构: { data: { answer: "...", success: true } }
+              // 实际结构: { data: { answer: "...", success: true } }
               answer = response.data.answer
-            } else if (response.data.data && response.data.data.answer) {
-              // 第二种结构: { data: { data: { answer: "..." }, success: true } }
-              answer = response.data.data.answer
             }
-          } else if (response.data.data && response.data.data.answer) {
+          } else if (response.data.answer) {
             // 即使success为false，但有回答内容时也显示
-            answer = response.data.data.answer
+            answer = response.data.answer
           }
         }
         
