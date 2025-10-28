@@ -6,6 +6,7 @@ import com.alibaba.dashscope.audio.asr.recognition.Recognition;
 import com.alibaba.dashscope.audio.asr.recognition.timestamp.Sentence;
 import com.alibaba.dashscope.exception.ApiException;
 import com.alibaba.dashscope.exception.NoApiKeyException;
+import com.alibaba.dashscope.common.Status;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -75,6 +76,21 @@ public class SpeechRecognitionComponent {
             } else {
                 log.warn("语音识别结果为空");
                 return null;
+            }
+        } catch (ApiException e) {
+            log.error("语音识别API错误: {}", e.getMessage(), e);
+            Status status = e.getStatus();
+            // 检查Status对象中的错误代码
+            if (status != null && "NO_VALID_AUDIO_ERROR".equals(status.getCode())) {
+                log.warn("音频文件无效或不包含可识别的语音内容，请检查音频文件格式和内容");
+                return null;
+            }
+            // 检查异常消息中是否包含NO_VALID_AUDIO_ERROR
+            else if (e.getMessage() != null && e.getMessage().contains("NO_VALID_AUDIO_ERROR")) {
+                log.warn("音频文件无效或不包含可识别的语音内容，请检查音频文件格式和内容");
+                return null;
+            } else {
+                throw new RuntimeException("语音识别API错误: " + e.getMessage(), e);
             }
         } catch (Exception e) {
             log.error("语音识别过程中发生未知错误", e);

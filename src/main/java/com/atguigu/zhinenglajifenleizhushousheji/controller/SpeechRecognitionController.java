@@ -90,6 +90,12 @@ public class SpeechRecognitionController {
             errorResult.setSuccess(false);
             errorResult.setErrorMsg("音频文件处理失败: " + e.getMessage());
             return errorResult;
+        } catch (RuntimeException e) {
+            log.error("语音识别运行时错误", e);
+            GarbageRecognitionVO errorResult = new GarbageRecognitionVO();
+            errorResult.setSuccess(false);
+            errorResult.setErrorMsg(e.getMessage());
+            return errorResult;
         } catch (Exception e) {
             log.error("语音识别失败", e);
             GarbageRecognitionVO errorResult = new GarbageRecognitionVO();

@@ -361,3 +361,11 @@ export const virtualWalletAPI = {
     return request.get('/virtual-wallet/total-carbon-reduction')
   }
 }
+
+// 智能问答相关API
+export const aiChatAPI = {
+  // 发送问题并获取回答
+  askQuestion(question, userId = 'anonymous') {
+    return request.post('/ai/chat', { question, userId });
+  }
+}

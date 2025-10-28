@@ -275,6 +275,20 @@
                   </div>
                 </el-card>
               </el-col>
+              
+              <!-- 智能问答卡片 -->
+              <el-col :xs="24" :sm="12" :md="8">
+                <el-card class="feature-card knowledge-card category-science" @click="openAIChat">
+                  <div class="card-content">
+                    <div class="icon">
+                      <el-icon :size="40" color="#909399"><ChatDotRound /></el-icon>
+                    </div>
+                    <h3>智能问答</h3>
+                    <p>AI垃圾分类助手</p>
+                    <div class="card-badge new">NEW</div>
+                  </div>
+                </el-card>
+              </el-col>
             </el-row>
           </div>
           
@@ -464,11 +478,135 @@
         <p class="tree-grow-text">分类成功，你为地球种了一棵树</p>
       </div>
     </div>
+    
+    <!-- 智能问答对话框 -->
+    <el-dialog v-model="aiChatDialog.visible" title="智能问答" width="600px" custom-class="ai-chat-dialog" @close="closeAIChat">
+      <div class="ai-chat-container">
+        <div class="chat-header">
+          <div class="ai-info">
+            <el-avatar :icon="Avatar" />
+            <div class="ai-details">
+              <h4>智能环保助手</h4>
+              <p>垃圾分类 · 环保生活 · 节能减排</p>
+            </div>
+          </div>
+          <el-dropdown @command="handleAICommand">
+            <el-button type="text" class="more-actions">
+              <el-icon><More /></el-icon>
+            </el-button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item command="clear">清空对话</el-dropdown-item>
+                <el-dropdown-item command="export">导出对话</el-dropdown-item>
+                <el-dropdown-item command="feedback">问题反馈</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+        </div>
+        <div class="chat-messages" ref="chatMessagesRef">
+          <div 
+            v-for="(message, index) in aiChatDialog.messages" 
+            :key="index"
+            :class="['message', message.role]"
+          >
+            <div class="avatar">
+              <el-icon v-if="message.role === 'user'"><User /></el-icon>
+              <el-icon v-else><Avatar /></el-icon>
+            </div>
+            <div class="content">
+              <div class="text">{{ message.content }}</div>
+              <div class="timestamp">{{ message.timestamp }}</div>
+            </div>
+          </div>
+          <div v-if="aiChatDialog.loading" class="message assistant">
+            <div class="avatar">
+              <el-icon><Avatar /></el-icon>
+            </div>
+            <div class="content">
+              <div class="text typing-indicator">
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="chat-input-container">
+          <div class="quick-questions">
+            <el-tag 
+              v-for="(question, index) in aiChatDialog.quickQuestions" 
+              :key="index"
+              type="info" 
+              size="small"
+              @click="selectQuickQuestion(question)"
+              class="quick-question-tag"
+            >
+              {{ question }}
+            </el-tag>
+          </div>
+          <div class="chat-input">
+            <el-input
+              v-model="aiChatDialog.input"
+              placeholder="请输入您的问题，例如：废旧电池如何处理？如何减少碳排放？"
+              @keyup.enter="sendAIQuestion"
+              :disabled="aiChatDialog.loading"
+              clearable
+            >
+              <template #prepend>
+                <el-button @click="toggleVoiceInput" :loading="aiChatDialog.voiceLoading">
+                  <el-icon v-if="!aiChatDialog.voiceLoading"><Microphone /></el-icon>
+                  <el-icon v-else><Loading /></el-icon>
+                </el-button>
+              </template>
+              <template #append>
+                <el-button 
+                  @click="sendAIQuestion" 
+                  :loading="aiChatDialog.loading"
+                  :disabled="!aiChatDialog.input.trim()"
+                  type="primary"
+                >
+                  发送
+                </el-button>
+              </template>
+            </el-input>
+          </div>
+        </div>
+      </div>
+    </el-dialog>
+    
+    <!-- 语音输入提示对话框 -->
+    <el-dialog v-model="voiceInputDialog.visible" title="语音输入" width="400px" custom-class="voice-input-dialog">
+      <div class="voice-input-content">
+        <div class="voice-visualizer" :class="{ 'recording': voiceInputDialog.isRecording }">
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+        </div>
+        <p class="voice-instruction">{{ voiceInputDialog.instruction }}</p>
+        <div class="voice-tips">
+          <p>提示：请说"废旧电池属于什么垃圾？"</p>
+        </div>
+      </div>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="cancelVoiceInput">取消</el-button>
+          <el-button 
+            type="primary" 
+            @click="stopVoiceInput" 
+            :disabled="!voiceInputDialog.isRecording"
+          >
+            完成输入
+          </el-button>
+        </span>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import { ref, onMounted, onUnmounted, nextTick } from 'vue'
+import { ref, onMounted, onUnmounted, nextTick, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { 
   Picture, 
@@ -490,8 +628,15 @@ import {
   Check,
   Camera,
   Close,
-  List
+  List,
+  ChatDotRound,
+  Avatar,
+  More,
+  Loading
 } from '@element-plus/icons-vue'
+
+// 导入AI聊天API
+import { aiChatAPI } from '@/api/garbage'
 
 export default {
   name: 'Home',
@@ -515,7 +660,11 @@ export default {
     Check,
     Camera,
     Close,
-    List
+    List,
+    ChatDotRound,
+    Avatar,
+    More,
+    Loading
   },
   setup() {
     const router = useRouter()
@@ -550,6 +699,38 @@ export default {
     const showProblemDialog = ref(false)
     const isFloatButtonGrowing = ref(true)
     const showTreeGrowAnimation = ref(false)
+    
+    // 智能问答相关
+    const aiChatDialog = ref({
+      visible: false,
+      loading: false,
+      voiceLoading: false,
+      input: '',
+      messages: [
+        {
+          role: 'assistant',
+          content: '您好！我是智能垃圾分类助手，我可以帮您解答垃圾分类问题，也可以和您聊聊环保生活、节能减排、绿色出行等相关话题。',
+          timestamp: new Date().toLocaleTimeString()
+        }
+      ],
+      quickQuestions: [
+        '废旧电池怎么处理？',
+        '过期药品属于什么垃圾？',
+        '塑料瓶是可回收垃圾吗？',
+        '如何减少日常生活中的碳排放？',
+        '有哪些环保的生活小习惯？'
+      ]
+    })
+    
+    // 语音输入相关
+    const voiceInputDialog = ref({
+      visible: false,
+      isRecording: false,
+      instruction: '点击下方按钮开始语音输入',
+      recognition: null
+    })
+    
+    const chatMessagesRef = ref(null)
 
     // 碳足迹进度条颜色
     const carbonProgressColor = ref([
@@ -796,6 +977,234 @@ export default {
       showFeedback('问题已提交，我们会尽快处理！', true, 0.1, 1)
     }
     
+    // 打开智能问答对话框
+    const openAIChat = () => {
+      aiChatDialog.value.visible = true
+      // 滚动到底部
+      nextTick(() => {
+        scrollToBottom()
+      })
+    }
+    
+    // 关闭智能问答对话框
+    const closeAIChat = () => {
+      // 可以在这里添加一些清理逻辑
+    }
+    
+    // 处理AI命令
+    const handleAICommand = (command) => {
+      switch (command) {
+        case 'clear':
+          clearAIChat()
+          break
+        case 'export':
+          exportAIChat()
+          break
+        case 'feedback':
+          openFeedbackDialog()
+          break
+      }
+    }
+    
+    // 清空对话
+    const clearAIChat = () => {
+      aiChatDialog.value.messages = [
+        {
+          role: 'assistant',
+          content: '您好！我是智能垃圾分类助手，您可以问我任何关于垃圾分类的问题，比如"废旧电池属于什么垃圾？"、"如何处理过期药品？"等。',
+          timestamp: new Date().toLocaleTimeString()
+        }
+      ]
+    }
+    
+    // 导出对话
+    const exportAIChat = () => {
+      const chatContent = aiChatDialog.value.messages.map(msg => 
+        `[${msg.timestamp}] ${msg.role === 'user' ? '我' : '助手'}: ${msg.content}`
+      ).join('\n')
+      
+      const blob = new Blob([chatContent], { type: 'text/plain;charset=utf-8' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `垃圾分类问答对话_${new Date().toISOString().slice(0, 10)}.txt`
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      URL.revokeObjectURL(url)
+      
+      showFeedback('对话记录已导出', true, 0.1, 1)
+    }
+    
+    // 打开反馈对话框
+    const openFeedbackDialog = () => {
+      showProblemDialog.value = true
+    }
+    
+    // 选择快捷问题
+    const selectQuickQuestion = (question) => {
+      aiChatDialog.value.input = question
+      sendAIQuestion()
+    }
+    
+    // 切换语音输入
+    const toggleVoiceInput = async () => {
+      if (aiChatDialog.value.voiceLoading) return
+      
+      // 检查浏览器是否支持语音识别
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
+      if (!SpeechRecognition) {
+        showFeedback('您的浏览器不支持语音识别功能', false)
+        return
+      }
+      
+      aiChatDialog.value.voiceLoading = true
+      
+      try {
+        voiceInputDialog.value.visible = true
+        voiceInputDialog.value.isRecording = true
+        voiceInputDialog.value.instruction = '正在录音，请说话...'
+        
+        // 初始化语音识别
+        if (!voiceInputDialog.value.recognition) {
+          voiceInputDialog.value.recognition = new SpeechRecognition()
+          voiceInputDialog.value.recognition.lang = 'zh-CN'
+          voiceInputDialog.value.recognition.continuous = false
+          voiceInputDialog.value.recognition.interimResults = false
+          
+          voiceInputDialog.value.recognition.onresult = (event) => {
+            const transcript = event.results[0][0].transcript
+            aiChatDialog.value.input = transcript
+            voiceInputDialog.value.instruction = '识别完成'
+          }
+          
+          voiceInputDialog.value.recognition.onerror = (event) => {
+            console.error('语音识别错误:', event.error)
+            voiceInputDialog.value.instruction = '识别出错，请重试'
+            showFeedback('语音识别出错，请重试', false)
+          }
+          
+          voiceInputDialog.value.recognition.onend = () => {
+            voiceInputDialog.value.isRecording = false
+          }
+        }
+        
+        // 开始语音识别
+        voiceInputDialog.value.recognition.start()
+      } catch (error) {
+        console.error('语音识别初始化失败:', error)
+        voiceInputDialog.value.visible = false
+        showFeedback('语音识别初始化失败', false)
+      } finally {
+        aiChatDialog.value.voiceLoading = false
+      }
+    }
+    
+    // 停止语音输入
+    const stopVoiceInput = () => {
+      if (voiceInputDialog.value.recognition && voiceInputDialog.value.isRecording) {
+        voiceInputDialog.value.recognition.stop()
+      }
+      voiceInputDialog.value.visible = false
+    }
+    
+    // 取消语音输入
+    const cancelVoiceInput = () => {
+      if (voiceInputDialog.value.recognition && voiceInputDialog.value.isRecording) {
+        voiceInputDialog.value.recognition.stop()
+      }
+      voiceInputDialog.value.visible = false
+      voiceInputDialog.value.isRecording = false
+      voiceInputDialog.value.instruction = '点击下方按钮开始语音输入'
+    }
+    
+    // 发送AI问题
+    const sendAIQuestion = async () => {
+      if (!aiChatDialog.value.input.trim() || aiChatDialog.value.loading) return
+      
+      const question = aiChatDialog.value.input.trim()
+      
+      // 添加用户消息
+      aiChatDialog.value.messages.push({
+        role: 'user',
+        content: question,
+        timestamp: new Date().toLocaleTimeString()
+      })
+      
+      // 清空输入框
+      aiChatDialog.value.input = ''
+      
+      // 设置加载状态
+      aiChatDialog.value.loading = true
+      
+      // 滚动到底部
+      nextTick(() => {
+        scrollToBottom()
+      })
+      
+      try {
+        // 调用后端API获取回答
+        const userId = localStorage.getItem('userId') || 'anonymous'
+        const response = await aiChatAPI.askQuestion(question, userId)
+        
+        // 添加调试日志
+        console.log('AI Response:', response)
+        
+        // 添加AI回答
+        let answer = '抱歉，我暂时无法回答您的问题，请稍后重试。'
+        if (response && response.data) {
+          if (response.data.success) {
+            // 根据不同的响应结构处理
+            if (response.data.answer) {
+              // 第一种结构: { data: { answer: "...", success: true } }
+              answer = response.data.answer
+            } else if (response.data.data && response.data.data.answer) {
+              // 第二种结构: { data: { data: { answer: "..." }, success: true } }
+              answer = response.data.data.answer
+            }
+          } else if (response.data.data && response.data.data.answer) {
+            // 即使success为false，但有回答内容时也显示
+            answer = response.data.data.answer
+          }
+        }
+        
+        aiChatDialog.value.messages.push({
+          role: 'assistant',
+          content: answer,
+          timestamp: new Date().toLocaleTimeString()
+        })
+      } catch (error) {
+        console.error('AI问答出错:', error)
+        // 错误处理
+        aiChatDialog.value.messages.push({
+          role: 'assistant',
+          content: '抱歉，我暂时无法回答您的问题，请稍后重试。',
+          timestamp: new Date().toLocaleTimeString()
+        })
+      } finally {
+        // 取消加载状态
+        aiChatDialog.value.loading = false
+        // 滚动到底部
+        nextTick(() => {
+          scrollToBottom()
+        })
+      }
+    }
+    
+    // 滚动到底部
+    const scrollToBottom = () => {
+      if (chatMessagesRef.value) {
+        chatMessagesRef.value.scrollTop = chatMessagesRef.value.scrollHeight
+      }
+    }
+    
+    // 监听消息变化，自动滚动到底部
+    watch(() => aiChatDialog.value.messages, () => {
+      nextTick(() => {
+        scrollToBottom()
+      })
+    })
+    
     // 监听搜索文本变化
     const searchTextWatcher = ref(null)
     
@@ -868,6 +1277,10 @@ export default {
       isFloatButtonGrowing,
       carbonProgressColor,
       showTreeGrowAnimation,
+      // 智能问答相关
+      aiChatDialog,
+      voiceInputDialog,
+      chatMessagesRef,
       handleTabChange,
       performTextSearch,
       selectSuggestion,
@@ -895,7 +1308,19 @@ export default {
       toggleFeedbackPanel,
       submitSuggestion,
       submitProblem,
-      isRecordsIconPulsing
+      isRecordsIconPulsing,
+      // 智能问答相关方法
+      openAIChat,
+      closeAIChat,
+      handleAICommand,
+      clearAIChat,
+      exportAIChat,
+      openFeedbackDialog,
+      selectQuickQuestion,
+      toggleVoiceInput,
+      stopVoiceInput,
+      cancelVoiceInput,
+      sendAIQuestion
     }
   }
 }
@@ -1988,6 +2413,246 @@ export default {
   border-left: 4px solid #909399;
 }
 
+/* 智能问答对话框样式 */
+.ai-chat-dialog {
+  border-radius: 12px;
+}
+
+.ai-chat-container {
+  display: flex;
+  flex-direction: column;
+  height: 500px;
+}
+
+.chat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 15px;
+  border-bottom: 1px solid #eee;
+  background: #f5f7fa;
+  border-radius: 8px 8px 0 0;
+}
+
+.ai-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ai-details h4 {
+  margin: 0;
+  font-size: 16px;
+  color: #303133;
+}
+
+.ai-details p {
+  margin: 0;
+  font-size: 12px;
+  color: #909399;
+}
+
+.more-actions {
+  font-size: 20px;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 15px;
+  background: #f5f7fa;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.message {
+  display: flex;
+  gap: 10px;
+  max-width: 80%;
+}
+
+.message.user {
+  align-self: flex-end;
+}
+
+.message.assistant {
+  align-self: flex-start;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #409EFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  flex-shrink: 0;
+}
+
+.message.assistant .avatar {
+  background: #67C23A;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+}
+
+.text {
+  padding: 10px 15px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  word-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+.message.user .text {
+  background: #409EFF;
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+
+.message.assistant .text {
+  background: #fff;
+  border-bottom-left-radius: 4px;
+}
+
+.timestamp {
+  font-size: 12px;
+  color: #909399;
+  margin-top: 5px;
+}
+
+.typing-indicator {
+  display: flex;
+  align-items: center;
+  padding: 10px;
+}
+
+.typing-indicator span {
+  height: 8px;
+  width: 8px;
+  background: #909399;
+  border-radius: 50%;
+  margin: 0 2px;
+  display: inline-block;
+  animation: typing 1.4s infinite ease-in-out;
+}
+
+.typing-indicator span:nth-child(1) {
+  animation-delay: 0s;
+}
+
+.typing-indicator span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.typing-indicator span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes typing {
+  0%, 60%, 100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-5px);
+  }
+}
+
+.chat-input-container {
+  margin-top: auto;
+}
+
+.quick-questions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  max-height: 60px;
+  overflow-y: auto;
+}
+
+.quick-question-tag {
+  cursor: pointer;
+}
+
+.quick-question-tag:hover {
+  opacity: 0.8;
+}
+
+.chat-input {
+  display: flex;
+  gap: 10px;
+}
+
+/* 语音输入对话框样式 */
+.voice-input-dialog {
+  border-radius: 12px;
+}
+
+.voice-input-content {
+  text-align: center;
+  padding: 20px;
+}
+
+.voice-visualizer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100px;
+  gap: 5px;
+  margin-bottom: 20px;
+}
+
+.voice-visualizer .bar {
+  width: 8px;
+  height: 30px;
+  background: #409EFF;
+  border-radius: 4px;
+  transition: height 0.2s ease;
+}
+
+.voice-visualizer.recording .bar {
+  animation: voiceAnimation 0.8s infinite ease-in-out;
+}
+
+.voice-visualizer.recording .bar:nth-child(1) { animation-delay: 0s; }
+.voice-visualizer.recording .bar:nth-child(2) { animation-delay: 0.1s; }
+.voice-visualizer.recording .bar:nth-child(3) { animation-delay: 0.2s; }
+.voice-visualizer.recording .bar:nth-child(4) { animation-delay: 0.3s; }
+.voice-visualizer.recording .bar:nth-child(5) { animation-delay: 0.4s; }
+
+@keyframes voiceAnimation {
+  0%, 100% { height: 30px; }
+  50% { height: 60px; }
+}
+
+.voice-instruction {
+  font-size: 16px;
+  margin: 15px 0;
+  color: #303133;
+}
+
+.voice-tips {
+  background: #e8f5e9;
+  padding: 10px;
+  border-radius: 8px;
+  margin-top: 15px;
+}
+
+.voice-tips p {
+  margin: 0;
+  font-size: 14px;
+  color: #67C23A;
+}
+
 /* 响应式设计 */
 @media (max-width: 768px) {
   .home {
@@ -2060,6 +2725,18 @@ export default {
   .quick-access-section {
     padding: 16px;
   }
+  
+  .message {
+    max-width: 90%;
+  }
+  
+  .ai-chat-container {
+    height: 400px;
+  }
+  
+  .quick-questions {
+    max-height: 50px;
+  }
 }
 
 /* 识别记录图标脉冲动画 */
@@ -2078,5 +2755,4 @@ export default {
     transform: scale(1);
   }
 }
-
 </style>
