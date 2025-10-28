@@ -26,9 +26,6 @@
         <el-button type="primary" @click="goToTextSearch" circle>
           <el-icon :size="20"><Search /></el-icon>
         </el-button>
-        <el-button type="warning" @click="goToSpeechRecognition" circle>
-          <el-icon :size="20"><Microphone /></el-icon>
-        </el-button>
       </div>
     </div>
 
@@ -48,12 +45,6 @@
               <el-icon :size="24" color="#67C23A"><Document /></el-icon>
             </div>
             <span>文本搜索</span>
-          </div>
-          <div class="quick-access-item" @click="goToSpeechRecognition">
-            <div class="icon">
-              <el-icon :size="24" color="#E6A23C"><Microphone /></el-icon>
-            </div>
-            <span>语音识别</span>
           </div>
           <div class="quick-access-item" @click="goToCarbonFootprint">
             <div class="icon">
@@ -126,29 +117,6 @@
                       {{ suggestion }}
                     </div>
                   </div>
-                </div>
-              </div>
-            </div>
-          </el-tab-pane>
-          <el-tab-pane label="语音识别" name="speech">
-            <div class="tool-card" @click="goToSpeechRecognition">
-              <div class="icon">
-                <el-icon :size="40" color="#E6A23C"><Microphone /></el-icon>
-              </div>
-              <div class="tool-info">
-                <h3>语音识别</h3>
-                <p>语音输入查询垃圾类型</p>
-              </div>
-              <!-- 语音按钮 -->
-              <div class="voice-button" @click.stop="goToSpeechRecognition" @mousedown="startVoiceRecording" @mouseup="stopVoiceRecording" @touchstart="startVoiceRecording" @touchend="stopVoiceRecording">
-                <el-icon :size="20" color="#fff"><Microphone /></el-icon>
-                <!-- 声波动效 -->
-                <div class="sound-wave-animation" v-if="isRecording">
-                  <div class="wave-bar"></div>
-                  <div class="wave-bar"></div>
-                  <div class="wave-bar"></div>
-                  <div class="wave-bar"></div>
-                  <div class="wave-bar"></div>
                 </div>
               </div>
             </div>
@@ -478,13 +446,15 @@
         <p class="tree-grow-text">分类成功，你为地球种了一棵树</p>
       </div>
     </div>
-    
+
     <!-- 智能问答对话框 -->
     <el-dialog v-model="aiChatDialog.visible" title="智能问答" width="600px" custom-class="ai-chat-dialog" @close="closeAIChat">
       <div class="ai-chat-container">
         <div class="chat-header">
           <div class="ai-info">
-            <el-avatar :icon="Avatar" />
+            <el-avatar>
+              <el-icon><Avatar /></el-icon>
+            </el-avatar>
             <div class="ai-details">
               <h4>智能环保助手</h4>
               <p>垃圾分类 · 环保生活 · 节能减排</p>
@@ -692,7 +662,6 @@ export default {
     const showLeafAnimation = ref(false)
     const showSoundWave = ref(false)
     const showCameraRipple = ref(false)
-    const isRecording = ref(false)
     const isSaplingGrowing = ref(false)
     const showFeedbackPanel = ref(false)
     const showSuggestionDialog = ref(false)
@@ -779,12 +748,6 @@ export default {
             searchInput.value.focus()
           }
         })
-      } else if (tabName === 'speech') {
-        // 显示声波动效
-        showSoundWave.value = true
-        setTimeout(() => {
-          showSoundWave.value = false
-        }, 2000)
       }
     }
     
@@ -842,27 +805,6 @@ export default {
       showFeedback('文本搜索功能已启动', true, 0.05, 1)
     }
     
-    const goToSpeechRecognition = () => {
-      router.push('/speech')
-      // 显示声波动效
-      showSoundWave.value = true
-      setTimeout(() => {
-        showSoundWave.value = false
-        // 模拟操作反馈
-        showFeedback('语音识别功能已启动', true, 0.05, 1)
-      }, 2000)
-    }
-    
-    const startVoiceRecording = () => {
-      isRecording.value = true
-    }
-    
-    const stopVoiceRecording = () => {
-      isRecording.value = false
-      // 模拟操作反馈
-      showFeedback('语音识别功能已启动', true, 0.05, 1)
-    }
-    
     const goToGarbageThrow = () => {
       router.push('/throw')
       // 模拟操作反馈
@@ -879,6 +821,9 @@ export default {
         isSaplingGrowing.value = false
       }, 1000)
     }
+    
+
+
     
     const goToRecords = () => {
       router.push('/records')
@@ -1266,7 +1211,6 @@ export default {
       showLeafAnimation,
       showSoundWave,
       showCameraRipple,
-      isRecording,
       isSaplingGrowing,
       showFeedbackPanel,
       showSuggestionDialog,
@@ -1284,9 +1228,6 @@ export default {
       goToImageRecognition,
       goToTextSearch,
       goToTextSearchTab,
-      goToSpeechRecognition,
-      startVoiceRecording,
-      stopVoiceRecording,
       goToGarbageThrow,
       goToCarbonFootprint,
       goToRecords,
@@ -1326,14 +1267,15 @@ export default {
 <style scoped>
 .home {
   padding: 20px;
-  background: linear-gradient(180deg, #E0F7FA 0%, #E8F5E9 100%);
+  background: 
+    linear-gradient(180deg, #E0F7FA 0%, #E8F5E9 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M0,50 Q25,40 50,50 T100,50' fill='none' stroke='rgba(129, 199, 132, 0.2)' stroke-width='2'/%3E%3C/svg%3E");
+  background-blend-mode: soft-light;
   min-height: 100vh;
   position: relative;
   padding-bottom: 80px;
   overflow-x: hidden;
   animation: riverFlow 60s infinite linear;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M0,50 Q25,40 50,50 T100,50' fill='none' stroke='rgba(129, 199, 132, 0.2)' stroke-width='2'/%3E%3C/svg%3E");
-  background-blend-mode: soft-light;
 }
 
 @keyframes riverFlow {

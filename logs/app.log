@@ -1595,3 +1595,856 @@ Caused by: com.alibaba.dashscope.exception.ApiException: {"statusCode":44,"messa
 2025-10-28 10:43:19.459 [SpringApplicationShutdownHook] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
 2025-10-28 10:43:19.463 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
 2025-10-28 10:43:19.471 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2025-10-28 10:43:23.550 [main] INFO  c.a.z.ZhinenglajifenleizhushoushejiApplication - Starting ZhinenglajifenleizhushoushejiApplication using Java 17.0.1 with PID 4968 (D:\Java项目\zhinenglajifenleizhushousheji\target\classes started by Administrator in D:\Java项目\zhinenglajifenleizhushousheji)
+2025-10-28 10:43:23.552 [main] DEBUG c.a.z.ZhinenglajifenleizhushoushejiApplication - Running with Spring Boot v3.2.5, Spring v6.1.6
+2025-10-28 10:43:23.552 [main] INFO  c.a.z.ZhinenglajifenleizhushoushejiApplication - The following 1 profile is active: "-Dfile.encoding=UTF-8"
+2025-10-28 10:43:24.435 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2025-10-28 10:43:24.437 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-10-28 10:43:24.608 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 165 ms. Found 19 JPA repository interfaces.
+2025-10-28 10:43:24.624 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2025-10-28 10:43:24.625 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2025-10-28 10:43:24.638 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.AppointmentRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:43:24.639 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.BlindBoxQuestionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:43:24.639 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.CommunityRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:43:24.639 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.CommunityStatsRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:43:24.639 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.DisposalPointRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:43:24.639 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.EcoProductRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:43:24.639 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.FamilyRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:43:24.640 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GarbageInfoRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:43:24.640 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GarbageRecordRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:43:24.640 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GreenAlternativeRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:43:24.640 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GreenProductRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:43:24.640 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.RecyclingReceiptRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:43:24.640 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.RegionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:43:24.640 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.ScienceInfoRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:43:24.641 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.UserBadgeRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:43:24.641 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.UserRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:43:24.641 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.UserWrongAnswerRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:43:24.641 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.VirtualTransactionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:43:24.641 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.VirtualWalletRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:43:24.642 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 10 ms. Found 0 Redis repository interfaces.
+2025-10-28 10:43:25.204 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat initialized with port 8080 (http)
+2025-10-28 10:43:25.213 [main] INFO  o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8080"]
+2025-10-28 10:43:25.221 [main] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
+2025-10-28 10:43:25.222 [main] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.20]
+2025-10-28 10:43:25.308 [main] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2025-10-28 10:43:25.309 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1556 ms
+2025-10-28 10:43:25.456 [main] INFO  o.h.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-10-28 10:43:25.545 [main] INFO  org.hibernate.Version - HHH000412: Hibernate ORM core version 6.4.4.Final
+2025-10-28 10:43:25.587 [main] INFO  o.h.c.i.RegionFactoryInitiator - HHH000026: Second-level cache disabled
+2025-10-28 10:43:25.821 [main] INFO  o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2025-10-28 10:43:25.848 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2025-10-28 10:43:26.155 [main] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@7c02b3cb
+2025-10-28 10:43:26.156 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2025-10-28 10:43:26.203 [main] WARN  org.hibernate.orm.deprecation - HHH90000025: MySQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2025-10-28 10:43:27.342 [main] INFO  o.h.e.t.j.p.i.JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2025-10-28 10:43:27.409 [main] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-10-28 10:43:27.802 [main] INFO  o.s.d.j.r.query.QueryEnhancerFactory - Hibernate is in classpath; If applicable, HQL parser will be used.
+2025-10-28 10:43:28.931 [main] WARN  o.s.b.a.o.j.JpaBaseConfiguration$JpaWebConfiguration - spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2025-10-28 10:43:29.314 [main] INFO  o.a.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8080"]
+2025-10-28 10:43:29.329 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat started on port 8080 (http) with context path ''
+2025-10-28 10:43:29.341 [main] INFO  c.a.z.ZhinenglajifenleizhushoushejiApplication - Started ZhinenglajifenleizhushoushejiApplication in 6.405 seconds (process running for 7.165)
+2025-10-28 10:43:42.799 [http-nio-8080-exec-2] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2025-10-28 10:43:42.799 [http-nio-8080-exec-2] INFO  o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2025-10-28 10:43:42.800 [http-nio-8080-exec-2] INFO  o.s.web.servlet.DispatcherServlet - Completed initialization in 1 ms
+2025-10-28 10:43:50.692 [http-nio-8080-exec-1] INFO  c.a.z.controller.AiChatController - 用户 1 提问: 塑料瓶是可回收垃圾吗？
+2025-10-28 10:43:50.692 [http-nio-8080-exec-1] INFO  c.a.z.service.AiChatService - 开始调用DashScope问答API，问题: 塑料瓶是可回收垃圾吗？
+2025-10-28 10:43:54.317 [http-nio-8080-exec-1] INFO  c.a.z.service.AiChatService - DashScope API调用成功，回答: 是的，塑料瓶属于可回收垃圾。
+
+在垃圾分类中，塑料瓶（如矿泉水瓶、饮料瓶等）通常由PET等可回收塑料制成，经过清洁、压缩后可以回收再利用。投放时请注意以下几点：
+
+1. **倒空内容物**：将瓶内剩余液体倒掉；
+2. **简单冲洗**：尽量清洗干净，避免残留物污染其他可回收物；
+3. **压扁瓶身**：减少体积，方便运输和存储；
+4. **去掉瓶盖和标签**：瓶盖（多为PP塑料）和标签（可能含杂质）有时需分开投放，视当地分类要求而定。
+
+不同地区细则略有差异，建议根据所在地的垃圾分类规定进行投放。
+2025-10-28 10:44:17.174 [http-nio-8080-exec-3] INFO  c.a.z.controller.AiChatController - 用户 1 提问: 给我通过三点环保建议
+2025-10-28 10:44:17.174 [http-nio-8080-exec-3] INFO  c.a.z.service.AiChatService - 开始调用DashScope问答API，问题: 给我通过三点环保建议
+2025-10-28 10:44:22.916 [http-nio-8080-exec-3] INFO  c.a.z.service.AiChatService - DashScope API调用成功，回答: 当然，以下是三条实用的环保建议：
+
+1. **减少使用一次性塑料制品**：随身携带可重复使用的购物袋、水杯和餐具，避免使用塑料袋、塑料瓶和一次性餐具，从源头减少塑料污染。
+
+2. **节约能源，绿色出行**：尽量选择步行、骑行或公共交通工具；在家时随手关灯、拔掉不用的电器插头，使用节能灯具和高效家电，降低碳排放。
+
+3. **做好垃圾分类与回收**：将可回收物（如纸张、塑料、玻璃、金属）与其他垃圾分开投放，促进资源再利用，减少 landfill 对环境的负担。
+
+从小事做起，每个人都能为保护地球贡献力量。🌍
+2025-10-28 10:55:33.746 [SpringApplicationShutdownHook] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+2025-10-28 10:55:33.749 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2025-10-28 10:55:33.756 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2025-10-28 10:55:39.268 [main] INFO  c.a.z.ZhinenglajifenleizhushoushejiApplication - Starting ZhinenglajifenleizhushoushejiApplication using Java 17.0.1 with PID 25344 (D:\Java项目\zhinenglajifenleizhushousheji\target\classes started by Administrator in D:\Java项目\zhinenglajifenleizhushousheji)
+2025-10-28 10:55:39.269 [main] DEBUG c.a.z.ZhinenglajifenleizhushoushejiApplication - Running with Spring Boot v3.2.5, Spring v6.1.6
+2025-10-28 10:55:39.270 [main] INFO  c.a.z.ZhinenglajifenleizhushoushejiApplication - The following 1 profile is active: "-Dfile.encoding=UTF-8"
+2025-10-28 10:55:40.252 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2025-10-28 10:55:40.255 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-10-28 10:55:40.454 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 190 ms. Found 19 JPA repository interfaces.
+2025-10-28 10:55:40.471 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2025-10-28 10:55:40.472 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2025-10-28 10:55:40.485 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.AppointmentRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:55:40.485 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.BlindBoxQuestionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:55:40.485 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.CommunityRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:55:40.486 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.CommunityStatsRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:55:40.486 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.DisposalPointRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:55:40.486 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.EcoProductRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:55:40.486 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.FamilyRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:55:40.486 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GarbageInfoRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:55:40.486 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GarbageRecordRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:55:40.486 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GreenAlternativeRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:55:40.486 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GreenProductRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:55:40.487 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.RecyclingReceiptRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:55:40.487 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.RegionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:55:40.488 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.ScienceInfoRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:55:40.488 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.UserBadgeRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:55:40.488 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.UserRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:55:40.488 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.UserWrongAnswerRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:55:40.489 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.VirtualTransactionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:55:40.489 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.VirtualWalletRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 10:55:40.489 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 9 ms. Found 0 Redis repository interfaces.
+2025-10-28 10:55:41.022 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat initialized with port 8080 (http)
+2025-10-28 10:55:41.032 [main] INFO  o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8080"]
+2025-10-28 10:55:41.039 [main] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
+2025-10-28 10:55:41.040 [main] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.20]
+2025-10-28 10:55:41.143 [main] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2025-10-28 10:55:41.143 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1655 ms
+2025-10-28 10:55:41.302 [main] INFO  o.h.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-10-28 10:55:41.375 [main] INFO  org.hibernate.Version - HHH000412: Hibernate ORM core version 6.4.4.Final
+2025-10-28 10:55:41.415 [main] INFO  o.h.c.i.RegionFactoryInitiator - HHH000026: Second-level cache disabled
+2025-10-28 10:55:41.709 [main] INFO  o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2025-10-28 10:55:41.741 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2025-10-28 10:55:42.068 [main] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@1e01b195
+2025-10-28 10:55:42.069 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2025-10-28 10:55:42.125 [main] WARN  org.hibernate.orm.deprecation - HHH90000025: MySQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2025-10-28 10:55:43.159 [main] INFO  o.h.e.t.j.p.i.JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2025-10-28 10:55:43.218 [main] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-10-28 10:55:43.588 [main] INFO  o.s.d.j.r.query.QueryEnhancerFactory - Hibernate is in classpath; If applicable, HQL parser will be used.
+2025-10-28 10:55:44.820 [main] WARN  o.s.b.a.o.j.JpaBaseConfiguration$JpaWebConfiguration - spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2025-10-28 10:55:45.190 [main] INFO  o.a.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8080"]
+2025-10-28 10:55:45.204 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat started on port 8080 (http) with context path ''
+2025-10-28 10:55:45.215 [main] INFO  c.a.z.ZhinenglajifenleizhushoushejiApplication - Started ZhinenglajifenleizhushoushejiApplication in 6.638 seconds (process running for 7.707)
+2025-10-28 11:03:15.176 [http-nio-8080-exec-1] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2025-10-28 11:03:15.177 [http-nio-8080-exec-1] INFO  o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2025-10-28 11:03:15.179 [http-nio-8080-exec-1] INFO  o.s.web.servlet.DispatcherServlet - Completed initialization in 1 ms
+2025-10-28 11:03:33.381 [SpringApplicationShutdownHook] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+2025-10-28 11:03:33.384 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2025-10-28 11:03:33.393 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2025-10-28 11:03:38.882 [main] INFO  c.a.z.ZhinenglajifenleizhushoushejiApplication - Starting ZhinenglajifenleizhushoushejiApplication using Java 17.0.1 with PID 2804 (D:\Java项目\zhinenglajifenleizhushousheji\target\classes started by Administrator in D:\Java项目\zhinenglajifenleizhushousheji)
+2025-10-28 11:03:38.884 [main] DEBUG c.a.z.ZhinenglajifenleizhushoushejiApplication - Running with Spring Boot v3.2.5, Spring v6.1.6
+2025-10-28 11:03:38.885 [main] INFO  c.a.z.ZhinenglajifenleizhushoushejiApplication - The following 1 profile is active: "-Dfile.encoding=UTF-8"
+2025-10-28 11:03:39.891 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2025-10-28 11:03:39.893 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-10-28 11:03:40.102 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 202 ms. Found 19 JPA repository interfaces.
+2025-10-28 11:03:40.121 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2025-10-28 11:03:40.123 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2025-10-28 11:03:40.140 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.AppointmentRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:03:40.141 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.BlindBoxQuestionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:03:40.141 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.CommunityRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:03:40.141 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.CommunityStatsRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:03:40.141 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.DisposalPointRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:03:40.141 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.EcoProductRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:03:40.141 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.FamilyRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:03:40.141 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GarbageInfoRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:03:40.142 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GarbageRecordRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:03:40.142 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GreenAlternativeRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:03:40.142 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GreenProductRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:03:40.142 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.RecyclingReceiptRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:03:40.142 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.RegionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:03:40.142 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.ScienceInfoRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:03:40.143 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.UserBadgeRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:03:40.143 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.UserRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:03:40.143 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.UserWrongAnswerRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:03:40.144 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.VirtualTransactionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:03:40.144 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.VirtualWalletRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:03:40.144 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 12 ms. Found 0 Redis repository interfaces.
+2025-10-28 11:03:40.758 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat initialized with port 8080 (http)
+2025-10-28 11:03:40.768 [main] INFO  o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8080"]
+2025-10-28 11:03:40.770 [main] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
+2025-10-28 11:03:40.770 [main] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.20]
+2025-10-28 11:03:40.864 [main] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2025-10-28 11:03:40.864 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1755 ms
+2025-10-28 11:03:41.030 [main] INFO  o.h.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-10-28 11:03:41.101 [main] INFO  org.hibernate.Version - HHH000412: Hibernate ORM core version 6.4.4.Final
+2025-10-28 11:03:41.140 [main] INFO  o.h.c.i.RegionFactoryInitiator - HHH000026: Second-level cache disabled
+2025-10-28 11:03:41.387 [main] INFO  o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2025-10-28 11:03:41.416 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2025-10-28 11:03:41.727 [main] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@2d5c160e
+2025-10-28 11:03:41.728 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2025-10-28 11:03:41.776 [main] WARN  org.hibernate.orm.deprecation - HHH90000025: MySQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2025-10-28 11:03:42.761 [main] INFO  o.h.e.t.j.p.i.JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2025-10-28 11:03:42.811 [main] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-10-28 11:03:43.265 [main] INFO  o.s.d.j.r.query.QueryEnhancerFactory - Hibernate is in classpath; If applicable, HQL parser will be used.
+2025-10-28 11:03:44.421 [main] WARN  o.s.b.a.o.j.JpaBaseConfiguration$JpaWebConfiguration - spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2025-10-28 11:03:44.834 [main] INFO  o.a.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8080"]
+2025-10-28 11:03:44.845 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat started on port 8080 (http) with context path ''
+2025-10-28 11:03:44.855 [main] INFO  c.a.z.ZhinenglajifenleizhushoushejiApplication - Started ZhinenglajifenleizhushoushejiApplication in 6.633 seconds (process running for 7.837)
+2025-10-28 11:10:44.370 [SpringApplicationShutdownHook] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+2025-10-28 11:10:44.373 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2025-10-28 11:10:44.378 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2025-10-28 11:10:49.002 [main] INFO  c.a.z.ZhinenglajifenleizhushoushejiApplication - Starting ZhinenglajifenleizhushoushejiApplication using Java 17.0.1 with PID 4792 (D:\Java项目\zhinenglajifenleizhushousheji\target\classes started by Administrator in D:\Java项目\zhinenglajifenleizhushousheji)
+2025-10-28 11:10:49.004 [main] DEBUG c.a.z.ZhinenglajifenleizhushoushejiApplication - Running with Spring Boot v3.2.5, Spring v6.1.6
+2025-10-28 11:10:49.006 [main] INFO  c.a.z.ZhinenglajifenleizhushoushejiApplication - The following 1 profile is active: "-Dfile.encoding=UTF-8"
+2025-10-28 11:10:49.865 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2025-10-28 11:10:49.866 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-10-28 11:10:50.032 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 159 ms. Found 19 JPA repository interfaces.
+2025-10-28 11:10:50.053 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2025-10-28 11:10:50.055 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2025-10-28 11:10:50.069 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.AppointmentRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:10:50.070 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.BlindBoxQuestionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:10:50.070 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.CommunityRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:10:50.070 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.CommunityStatsRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:10:50.070 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.DisposalPointRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:10:50.070 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.EcoProductRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:10:50.070 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.FamilyRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:10:50.070 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GarbageInfoRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:10:50.070 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GarbageRecordRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:10:50.071 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GreenAlternativeRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:10:50.071 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GreenProductRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:10:50.071 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.RecyclingReceiptRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:10:50.071 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.RegionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:10:50.071 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.ScienceInfoRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:10:50.071 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.UserBadgeRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:10:50.073 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.UserRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:10:50.073 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.UserWrongAnswerRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:10:50.073 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.VirtualTransactionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:10:50.073 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.VirtualWalletRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:10:50.073 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 10 ms. Found 0 Redis repository interfaces.
+2025-10-28 11:10:50.633 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat initialized with port 8080 (http)
+2025-10-28 11:10:50.643 [main] INFO  o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8080"]
+2025-10-28 11:10:50.644 [main] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
+2025-10-28 11:10:50.644 [main] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.20]
+2025-10-28 11:10:50.735 [main] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2025-10-28 11:10:50.737 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1510 ms
+2025-10-28 11:10:50.887 [main] INFO  o.h.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-10-28 11:10:50.943 [main] INFO  org.hibernate.Version - HHH000412: Hibernate ORM core version 6.4.4.Final
+2025-10-28 11:10:50.973 [main] INFO  o.h.c.i.RegionFactoryInitiator - HHH000026: Second-level cache disabled
+2025-10-28 11:10:51.169 [main] INFO  o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2025-10-28 11:10:51.191 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2025-10-28 11:10:51.427 [main] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@342394b3
+2025-10-28 11:10:51.429 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2025-10-28 11:10:51.468 [main] WARN  org.hibernate.orm.deprecation - HHH90000025: MySQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2025-10-28 11:10:52.262 [main] INFO  o.h.e.t.j.p.i.JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2025-10-28 11:10:52.310 [main] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-10-28 11:10:52.606 [main] INFO  o.s.d.j.r.query.QueryEnhancerFactory - Hibernate is in classpath; If applicable, HQL parser will be used.
+2025-10-28 11:10:53.632 [main] WARN  o.s.b.a.o.j.JpaBaseConfiguration$JpaWebConfiguration - spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2025-10-28 11:10:53.985 [main] INFO  o.a.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8080"]
+2025-10-28 11:10:54.000 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat started on port 8080 (http) with context path ''
+2025-10-28 11:10:54.011 [main] INFO  c.a.z.ZhinenglajifenleizhushoushejiApplication - Started ZhinenglajifenleizhushoushejiApplication in 5.663 seconds (process running for 6.544)
+2025-10-28 11:16:15.450 [SpringApplicationShutdownHook] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+2025-10-28 11:16:15.454 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2025-10-28 11:16:15.462 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2025-10-28 11:16:20.831 [main] INFO  c.a.z.ZhinenglajifenleizhushoushejiApplication - Starting ZhinenglajifenleizhushoushejiApplication using Java 17.0.1 with PID 1756 (D:\Java项目\zhinenglajifenleizhushousheji\target\classes started by Administrator in D:\Java项目\zhinenglajifenleizhushousheji)
+2025-10-28 11:16:20.834 [main] DEBUG c.a.z.ZhinenglajifenleizhushoushejiApplication - Running with Spring Boot v3.2.5, Spring v6.1.6
+2025-10-28 11:16:20.834 [main] INFO  c.a.z.ZhinenglajifenleizhushoushejiApplication - The following 1 profile is active: "-Dfile.encoding=UTF-8"
+2025-10-28 11:16:21.837 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2025-10-28 11:16:21.839 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-10-28 11:16:22.047 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 199 ms. Found 19 JPA repository interfaces.
+2025-10-28 11:16:22.066 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2025-10-28 11:16:22.067 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2025-10-28 11:16:22.082 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.AppointmentRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:16:22.082 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.BlindBoxQuestionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:16:22.082 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.CommunityRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:16:22.082 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.CommunityStatsRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:16:22.082 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.DisposalPointRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:16:22.083 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.EcoProductRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:16:22.083 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.FamilyRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:16:22.083 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GarbageInfoRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:16:22.083 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GarbageRecordRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:16:22.083 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GreenAlternativeRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:16:22.083 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GreenProductRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:16:22.083 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.RecyclingReceiptRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:16:22.083 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.RegionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:16:22.083 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.ScienceInfoRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:16:22.084 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.UserBadgeRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:16:22.084 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.UserRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:16:22.084 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.UserWrongAnswerRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:16:22.084 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.VirtualTransactionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:16:22.084 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.VirtualWalletRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:16:22.085 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 9 ms. Found 0 Redis repository interfaces.
+2025-10-28 11:16:22.651 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat initialized with port 8080 (http)
+2025-10-28 11:16:22.661 [main] INFO  o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8080"]
+2025-10-28 11:16:22.663 [main] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
+2025-10-28 11:16:22.663 [main] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.20]
+2025-10-28 11:16:22.760 [main] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2025-10-28 11:16:22.760 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1703 ms
+2025-10-28 11:16:22.931 [main] INFO  o.h.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-10-28 11:16:23.002 [main] INFO  org.hibernate.Version - HHH000412: Hibernate ORM core version 6.4.4.Final
+2025-10-28 11:16:23.043 [main] INFO  o.h.c.i.RegionFactoryInitiator - HHH000026: Second-level cache disabled
+2025-10-28 11:16:23.305 [main] INFO  o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2025-10-28 11:16:23.336 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2025-10-28 11:16:23.641 [main] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@21ab919c
+2025-10-28 11:16:23.642 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2025-10-28 11:16:23.690 [main] WARN  org.hibernate.orm.deprecation - HHH90000025: MySQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2025-10-28 11:16:24.723 [main] INFO  o.h.e.t.j.p.i.JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2025-10-28 11:16:24.775 [main] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-10-28 11:16:25.131 [main] INFO  o.s.d.j.r.query.QueryEnhancerFactory - Hibernate is in classpath; If applicable, HQL parser will be used.
+2025-10-28 11:16:26.276 [main] WARN  o.s.b.a.o.j.JpaBaseConfiguration$JpaWebConfiguration - spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2025-10-28 11:16:26.646 [main] INFO  o.a.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8080"]
+2025-10-28 11:16:26.655 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat started on port 8080 (http) with context path ''
+2025-10-28 11:16:26.665 [main] INFO  c.a.z.ZhinenglajifenleizhushoushejiApplication - Started ZhinenglajifenleizhushoushejiApplication in 6.62 seconds (process running for 7.745)
+2025-10-28 11:19:52.458 [http-nio-8080-exec-1] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2025-10-28 11:19:52.459 [http-nio-8080-exec-1] INFO  o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2025-10-28 11:19:52.460 [http-nio-8080-exec-1] INFO  o.s.web.servlet.DispatcherServlet - Completed initialization in 1 ms
+2025-10-28 11:19:52.501 [http-nio-8080-exec-1] INFO  c.a.z.c.CarbonFootprintController - 获取用户 1 的碳足迹数据
+2025-10-28 11:20:04.344 [http-nio-8080-exec-3] INFO  c.a.z.c.ImageRecognitionController - 收到文件上传请求，文件名: 解决 SQL 插入值与列数不匹配问题.png, 文件大小: 1379888 bytes, 用户ID: 1
+2025-10-28 11:20:04.358 [http-nio-8080-exec-3] INFO  c.a.z.c.ImageRecognitionController - 文件转换为Base64完成，Base64字符串长度: 1839852
+2025-10-28 11:20:04.358 [http-nio-8080-exec-3] INFO  c.a.z.c.ImageRecognitionController - 收到图像识别请求，用户ID: 1, Base64数据长度: 1839852
+2025-10-28 11:20:04.358 [http-nio-8080-exec-3] INFO  c.a.z.s.GarbageRecognitionService - 用户 1 开始识别垃圾
+2025-10-28 11:20:04.358 [http-nio-8080-exec-3] INFO  c.a.z.ai.DashScopeImageModel - 开始调用DashScope图像识别API，Base64数据长度: 1839852
+2025-10-28 11:20:14.509 [http-nio-8080-exec-3] INFO  c.a.z.ai.DashScopeImageModel - DashScope API调用成功
+2025-10-28 11:20:14.510 [http-nio-8080-exec-3] INFO  c.a.z.ai.DashScopeImageModel - 开始解析识别结果
+2025-10-28 11:20:14.510 [http-nio-8080-exec-3] INFO  c.a.z.ai.DashScopeImageModel - API返回内容: ```json
+[
+  {
+    "name": "香蕉皮",
+    "category": "厨余垃圾",
+    "confidence": 0.98,
+    "suggestion": "请将香蕉皮投入厨余垃圾桶。",
+    "complexProcessingSteps": [
+      "收集香蕉皮",
+      "放入厨余垃圾桶",
+      "定期清理并进行堆肥处理"
+    ],
+    "specialHandling": "",
+    "carbonReductionCoefficient": 0.15,
+    "unit": "个",
+    "recyclingValue": 0.02,
+    "environmentalTip": "厨余垃圾可通过堆肥转化为有机肥料，减少环境污染。",
+    "degradationTime": 1
+  },
+  {
+    "name": "未剥皮的香蕉",
+    "category": "厨余垃圾",
+    "confidence": 0.97,
+    "suggestion": "请将未剥皮的香蕉投入厨余垃圾桶。",
+    "complexProcessingSteps": [
+      "收集未剥皮的香蕉",
+      "放入厨余垃圾桶",
+      "定期清理并进行堆肥处理"
+    ],
+    "specialHandling": "",
+    "carbonReductionCoefficient": 0.12,
+    "unit": "个",
+    "recyclingValue": 0.01,
+    "environmentalTip": "厨余垃圾可通过堆肥转化为有机肥料，减少环境污染。",
+    "degradationTime": 1
+  },
+  {
+    "name": "塑料瓶",
+    "category": "可回收垃圾",
+    "confidence": 0.96,
+    "suggestion": "请将塑料瓶清洗干净后投入可回收垃圾桶。",
+    "complexProcessingSteps": [
+      "收集塑料瓶",
+      "用清水冲洗干净",
+      "去除瓶盖和标签",
+      "放入可回收垃圾桶"
+    ],
+    "specialHandling": "",
+    "carbonReductionCoefficient": 0.03,
+    "unit": "个",
+    "recyclingValue": 0.15,
+    "environmentalTip": "塑料瓶可回收再利用，减少资源浪费。",
+    "degradationTime": 450
+  },
+  {
+    "name": "易拉罐",
+    "category": "可回收垃圾",
+    "confidence": 0.95,
+    "suggestion": "请将易拉罐清洗干净后投入可回收垃圾桶。",
+    "complexProcessingSteps": [
+      "收集易拉罐",
+      "用清水冲洗干净",
+      "放入可回收垃圾桶"
+    ],
+    "specialHandling": "",
+    "carbonReductionCoefficient": 0.02,
+    "unit": "个",
+    "recyclingValue": 0.2,
+    "environmentalTip": "易拉罐可回收再利用，减少资源浪费。",
+    "degradationTime": 20
+  },
+  {
+    "name": "纸团",
+    "category": "可回收垃圾",
+    "confidence": 0.94,
+    "suggestion": "请将纸团投入可回收垃圾桶。",
+    "complexProcessingSteps": [
+      "收集纸团",
+      "放入可回收垃圾桶"
+    ],
+    "specialHandling": "",
+    "carbonReductionCoefficient": 0.01,
+    "unit": "个",
+    "recyclingValue": 0.05,
+    "environmentalTip": "纸张可回收再利用，减少资源浪费。",
+    "degradationTime": 2
+  }
+]
+```
+2025-10-28 11:20:14.518 [http-nio-8080-exec-3] INFO  c.a.z.ai.DashScopeImageModel - 解析后的识别结果数量: 5
+2025-10-28 11:20:14.518 [http-nio-8080-exec-3] INFO  c.a.z.ai.DashScopeImageModel - 结果1: 名称=瓜果皮, 分类=厨余垃圾, 置信度=0.98, 建议=请投放至厨余垃圾桶。
+2025-10-28 11:20:14.518 [http-nio-8080-exec-3] INFO  c.a.z.ai.DashScopeImageModel - 结果2: 名称=未剥皮的香蕉, 分类=厨余垃圾, 置信度=0.97, 建议=请将未剥皮的香蕉投入厨余垃圾桶。
+2025-10-28 11:20:14.518 [http-nio-8080-exec-3] INFO  c.a.z.ai.DashScopeImageModel - 结果3: 名称=塑料瓶, 分类=可回收垃圾, 置信度=0.96, 建议=请将塑料瓶清洗干净后投入可回收垃圾桶。
+2025-10-28 11:20:14.518 [http-nio-8080-exec-3] INFO  c.a.z.ai.DashScopeImageModel - 结果4: 名称=易拉罐, 分类=可回收垃圾, 置信度=0.95, 建议=请将易拉罐清洗干净后投入可回收垃圾桶。
+2025-10-28 11:20:14.518 [http-nio-8080-exec-3] INFO  c.a.z.ai.DashScopeImageModel - 结果5: 名称=纸团, 分类=可回收垃圾, 置信度=0.94, 建议=请将纸团投入可回收垃圾桶。
+2025-10-28 11:20:14.598 [http-nio-8080-exec-3] INFO  c.a.z.s.GarbageRecognitionService - 为垃圾 未剥皮的香蕉 估算碳减排系数: 0.25
+2025-10-28 11:20:14.628 [http-nio-8080-exec-3] INFO  c.a.z.c.ImageRecognitionController - 图像识别请求处理完成，结果: 成功
+2025-10-28 11:20:14.630 [http-nio-8080-exec-3] INFO  c.a.z.c.ImageRecognitionController - 识别到 5 个垃圾物品
+2025-10-28 11:20:56.895 [SpringApplicationShutdownHook] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+2025-10-28 11:20:56.899 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2025-10-28 11:20:56.905 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2025-10-28 11:21:01.828 [main] INFO  c.a.z.ZhinenglajifenleizhushoushejiApplication - Starting ZhinenglajifenleizhushoushejiApplication using Java 17.0.1 with PID 11764 (D:\Java项目\zhinenglajifenleizhushousheji\target\classes started by Administrator in D:\Java项目\zhinenglajifenleizhushousheji)
+2025-10-28 11:21:01.830 [main] DEBUG c.a.z.ZhinenglajifenleizhushoushejiApplication - Running with Spring Boot v3.2.5, Spring v6.1.6
+2025-10-28 11:21:01.830 [main] INFO  c.a.z.ZhinenglajifenleizhushoushejiApplication - The following 1 profile is active: "-Dfile.encoding=UTF-8"
+2025-10-28 11:21:02.665 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2025-10-28 11:21:02.666 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-10-28 11:21:02.818 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 145 ms. Found 19 JPA repository interfaces.
+2025-10-28 11:21:02.833 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2025-10-28 11:21:02.834 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2025-10-28 11:21:02.846 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.AppointmentRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:21:02.847 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.BlindBoxQuestionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:21:02.847 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.CommunityRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:21:02.847 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.CommunityStatsRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:21:02.847 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.DisposalPointRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:21:02.847 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.EcoProductRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:21:02.847 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.FamilyRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:21:02.847 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GarbageInfoRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:21:02.847 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GarbageRecordRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:21:02.848 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GreenAlternativeRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:21:02.848 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GreenProductRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:21:02.848 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.RecyclingReceiptRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:21:02.848 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.RegionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:21:02.848 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.ScienceInfoRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:21:02.848 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.UserBadgeRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:21:02.849 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.UserRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:21:02.849 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.UserWrongAnswerRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:21:02.849 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.VirtualTransactionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:21:02.849 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.VirtualWalletRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:21:02.849 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 9 ms. Found 0 Redis repository interfaces.
+2025-10-28 11:21:03.363 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat initialized with port 8080 (http)
+2025-10-28 11:21:03.371 [main] INFO  o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8080"]
+2025-10-28 11:21:03.372 [main] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
+2025-10-28 11:21:03.373 [main] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.20]
+2025-10-28 11:21:03.501 [main] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2025-10-28 11:21:03.502 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1466 ms
+2025-10-28 11:21:03.641 [main] INFO  o.h.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-10-28 11:21:03.705 [main] INFO  org.hibernate.Version - HHH000412: Hibernate ORM core version 6.4.4.Final
+2025-10-28 11:21:03.738 [main] INFO  o.h.c.i.RegionFactoryInitiator - HHH000026: Second-level cache disabled
+2025-10-28 11:21:03.975 [main] INFO  o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2025-10-28 11:21:04.006 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2025-10-28 11:21:04.342 [main] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@1e01b195
+2025-10-28 11:21:04.344 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2025-10-28 11:21:04.389 [main] WARN  org.hibernate.orm.deprecation - HHH90000025: MySQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2025-10-28 11:21:05.279 [main] INFO  o.h.e.t.j.p.i.JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2025-10-28 11:21:05.323 [main] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-10-28 11:21:05.626 [main] INFO  o.s.d.j.r.query.QueryEnhancerFactory - Hibernate is in classpath; If applicable, HQL parser will be used.
+2025-10-28 11:21:06.681 [main] WARN  o.s.b.a.o.j.JpaBaseConfiguration$JpaWebConfiguration - spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2025-10-28 11:21:07.031 [main] INFO  o.a.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8080"]
+2025-10-28 11:21:07.039 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat started on port 8080 (http) with context path ''
+2025-10-28 11:21:07.049 [main] INFO  c.a.z.ZhinenglajifenleizhushoushejiApplication - Started ZhinenglajifenleizhushoushejiApplication in 5.822 seconds (process running for 6.824)
+2025-10-28 11:21:28.448 [http-nio-8080-exec-1] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2025-10-28 11:21:28.449 [http-nio-8080-exec-1] INFO  o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2025-10-28 11:21:28.450 [http-nio-8080-exec-1] INFO  o.s.web.servlet.DispatcherServlet - Completed initialization in 1 ms
+2025-10-28 11:21:38.475 [http-nio-8080-exec-2] INFO  c.a.z.c.ImageRecognitionController - 收到文件上传请求，文件名: 解决 SQL 插入值与列数不匹配问题.png, 文件大小: 1379888 bytes, 用户ID: 1
+2025-10-28 11:21:38.484 [http-nio-8080-exec-2] INFO  c.a.z.c.ImageRecognitionController - 文件转换为Base64完成，Base64字符串长度: 1839852
+2025-10-28 11:21:38.485 [http-nio-8080-exec-2] INFO  c.a.z.c.ImageRecognitionController - 收到图像识别请求，用户ID: 1, Base64数据长度: 1839852
+2025-10-28 11:21:38.485 [http-nio-8080-exec-2] INFO  c.a.z.s.GarbageRecognitionService - 用户 1 开始识别垃圾
+2025-10-28 11:21:38.485 [http-nio-8080-exec-2] INFO  c.a.z.ai.DashScopeImageModel - 开始调用DashScope图像识别API，Base64数据长度: 1839852
+2025-10-28 11:21:46.552 [http-nio-8080-exec-2] INFO  c.a.z.ai.DashScopeImageModel - DashScope API调用成功
+2025-10-28 11:21:46.552 [http-nio-8080-exec-2] INFO  c.a.z.ai.DashScopeImageModel - 开始解析识别结果
+2025-10-28 11:21:46.552 [http-nio-8080-exec-2] INFO  c.a.z.ai.DashScopeImageModel - API返回内容: ```json
+[
+  {
+    "name": "塑料瓶",
+    "category": "可回收垃圾",
+    "confidence": 0.95,
+    "suggestion": "请将瓶身清洗干净后压扁，投放至可回收物垃圾桶。",
+    "complexProcessingSteps": [
+      "1. 清洗瓶内残留液体",
+      "2. 移除瓶盖（如果可分离）",
+      "3. 压扁瓶子以节省空间"
+    ],
+    "specialHandling": "",
+    "carbonReductionCoefficient": 0.08,
+    "unit": "个",
+    "recyclingValue": 0.2,
+    "environmentalTip": "塑料瓶可通过再生利用制成新塑料制品，减少资源浪费。",
+    "degradationTime": 450
+  },
+  {
+    "name": "易拉罐",
+    "category": "可回收垃圾",
+    "confidence": 0.97,
+    "suggestion": "请将易拉罐清洗干净后投放至可回收物垃圾桶。",
+    "complexProcessingSteps": [
+      "1. 清洗罐内残留液体",
+      "2. 确保罐体无明显变形或破损"
+    ],
+    "specialHandling": "",
+    "carbonReductionCoefficient": 0.12,
+    "unit": "个",
+    "recyclingValue": 0.3,
+    "environmentalTip": "金属易拉罐可无限循环利用，节约能源。",
+    "degradationTime": 20
+  },
+  {
+    "name": "香蕉皮",
+    "category": "厨余垃圾",
+    "confidence": 0.98,
+    "suggestion": "请将香蕉皮单独投放至厨余垃圾桶。",
+    "complexProcessingSteps": [
+      "1. 将香蕉皮与其他垃圾分离",
+      "2. 投放至指定的厨余垃圾桶"
+    ],
+    "specialHandling": "",
+    "carbonReductionCoefficient": 0.03,
+    "unit": "根",
+    "recyclingValue": 0.05,
+    "environmentalTip": "厨余垃圾可通过堆肥处理转化为有机肥料。",
+    "degradationTime": 2
+  },
+  {
+    "name": "纸团",
+    "category": "可回收垃圾",
+    "confidence": 0.96,
+    "suggestion": "请将纸团整理后投放至可回收物垃圾桶。",
+    "complexProcessingSteps": [
+      "1. 确保纸团无明显污渍或油渍",
+      "2. 投放至可回收物垃圾桶"
+    ],
+    "specialHandling": "",
+    "carbonReductionCoefficient": 0.05,
+    "unit": "个",
+    "recyclingValue": 0.1,
+    "environmentalTip": "干净的纸张可再生利用，减少树木砍伐。",
+    "degradationTime": 2
+  }
+]
+```
+2025-10-28 11:21:46.559 [http-nio-8080-exec-2] INFO  c.a.z.ai.DashScopeImageModel - 解析后的识别结果数量: 4
+2025-10-28 11:21:46.559 [http-nio-8080-exec-2] INFO  c.a.z.ai.DashScopeImageModel - 结果1: 名称=塑料瓶, 分类=可回收垃圾, 置信度=0.95, 建议=请将瓶身清洗干净后压扁，投放至可回收物垃圾桶。
+2025-10-28 11:21:46.559 [http-nio-8080-exec-2] INFO  c.a.z.ai.DashScopeImageModel - 结果2: 名称=易拉罐, 分类=可回收垃圾, 置信度=0.97, 建议=请将易拉罐清洗干净后投放至可回收物垃圾桶。
+2025-10-28 11:21:46.559 [http-nio-8080-exec-2] INFO  c.a.z.ai.DashScopeImageModel - 结果3: 名称=瓜果皮, 分类=厨余垃圾, 置信度=0.98, 建议=请投放至厨余垃圾桶。
+2025-10-28 11:21:46.559 [http-nio-8080-exec-2] INFO  c.a.z.ai.DashScopeImageModel - 结果4: 名称=纸团, 分类=可回收垃圾, 置信度=0.96, 建议=请将纸团整理后投放至可回收物垃圾桶。
+2025-10-28 11:21:46.622 [http-nio-8080-exec-2] INFO  c.a.z.c.ImageRecognitionController - 图像识别请求处理完成，结果: 成功
+2025-10-28 11:21:46.622 [http-nio-8080-exec-2] INFO  c.a.z.c.ImageRecognitionController - 识别到 4 个垃圾物品
+2025-10-28 11:21:55.529 [http-nio-8080-exec-3] INFO  c.a.z.c.CarbonFootprintController - 获取用户 1 的碳足迹数据
+2025-10-28 11:31:05.005 [http-nio-8080-exec-6] INFO  c.a.z.c.ImageRecognitionController - 收到文件上传请求，文件名: 微信图片_20251018164104_589_9.jpg, 文件大小: 107459 bytes, 用户ID: 1
+2025-10-28 11:31:05.008 [http-nio-8080-exec-6] INFO  c.a.z.c.ImageRecognitionController - 文件转换为Base64完成，Base64字符串长度: 143280
+2025-10-28 11:31:05.008 [http-nio-8080-exec-6] INFO  c.a.z.c.ImageRecognitionController - 收到图像识别请求，用户ID: 1, Base64数据长度: 143280
+2025-10-28 11:31:05.008 [http-nio-8080-exec-6] INFO  c.a.z.s.GarbageRecognitionService - 用户 1 开始识别垃圾
+2025-10-28 11:31:05.008 [http-nio-8080-exec-6] INFO  c.a.z.ai.DashScopeImageModel - 开始调用DashScope图像识别API，Base64数据长度: 143280
+2025-10-28 11:31:12.632 [http-nio-8080-exec-6] INFO  c.a.z.ai.DashScopeImageModel - DashScope API调用成功
+2025-10-28 11:31:12.632 [http-nio-8080-exec-6] INFO  c.a.z.ai.DashScopeImageModel - 开始解析识别结果
+2025-10-28 11:31:12.632 [http-nio-8080-exec-6] INFO  c.a.z.ai.DashScopeImageModel - API返回内容: ```json
+[
+  {
+    "name": "塑料瓶",
+    "category": "可回收垃圾",
+    "confidence": 0.98,
+    "suggestion": "请清洗干净后投放至可回收物垃圾桶。",
+    "complexProcessingSteps": [
+      "1. 清洗塑料瓶内部，去除残留液体。",
+      "2. 移除瓶盖和标签（如果有）。",
+      "3. 压扁塑料瓶以减少体积。",
+      "4. 投放至可回收物收集点。"
+    ],
+    "specialHandling": "",
+    "carbonReductionCoefficient": 0.15,
+    "unit": "个",
+    "recyclingValue": 0.2,
+    "environmentalTip": "塑料瓶回收后可制成新的塑料制品，减少对石油资源的依赖。",
+    "degradationTime": 450
+  },
+  {
+    "name": "纸团",
+    "category": "可回收垃圾",
+    "confidence": 0.97,
+    "suggestion": "请直接投放至可回收物垃圾桶。",
+    "complexProcessingSteps": [
+      "1. 确保纸团干燥无油污。",
+      "2. 直接投放至可回收物收集点。"
+    ],
+    "specialHandling": "",
+    "carbonReductionCoefficient": 0.05,
+    "unit": "个",
+    "recyclingValue": 0.05,
+    "environmentalTip": "纸张回收可减少树木砍伐，保护森林资源。",
+    "degradationTime": 2
+  },
+  {
+    "name": "易拉罐",
+    "category": "可回收垃圾",
+    "confidence": 0.96,
+    "suggestion": "请清洗干净后投放至可回收物垃圾桶。",
+    "complexProcessingSteps": [
+      "1. 清洗易拉罐内部，去除残留液体。",
+      "2. 压扁易拉罐以减少体积。",
+      "3. 投放至可回收物收集点。"
+    ],
+    "specialHandling": "",
+    "carbonReductionCoefficient": 0.2,
+    "unit": "个",
+    "recyclingValue": 0.3,
+    "environmentalTip": "金属回收可节约能源，减少矿石开采。",
+    "degradationTime": 100
+  },
+  {
+    "name": "香蕉皮",
+    "category": "厨余垃圾",
+    "confidence": 0.99,
+    "suggestion": "请投放至厨余垃圾桶。",
+    "complexProcessingSteps": [
+      "1. 将香蕉皮与其他厨余垃圾一同收集。",
+      "2. 投放至指定的厨余垃圾桶内。"
+    ],
+    "specialHandling": "避免与有害垃圾混合。",
+    "carbonReductionCoefficient": 0.02,
+    "unit": "个",
+    "recyclingValue": 0.01,
+    "environmentalTip": "厨余垃圾可通过堆肥转化为有机肥料，促进土壤改良。",
+    "degradationTime": 2
+  }
+]
+```
+2025-10-28 11:31:12.632 [http-nio-8080-exec-6] INFO  c.a.z.ai.DashScopeImageModel - 解析后的识别结果数量: 4
+2025-10-28 11:31:12.634 [http-nio-8080-exec-6] INFO  c.a.z.ai.DashScopeImageModel - 结果1: 名称=塑料瓶, 分类=可回收垃圾, 置信度=0.98, 建议=请清洗干净后投放至可回收物垃圾桶。
+2025-10-28 11:31:12.634 [http-nio-8080-exec-6] INFO  c.a.z.ai.DashScopeImageModel - 结果2: 名称=纸团, 分类=可回收垃圾, 置信度=0.97, 建议=请直接投放至可回收物垃圾桶。
+2025-10-28 11:31:12.634 [http-nio-8080-exec-6] INFO  c.a.z.ai.DashScopeImageModel - 结果3: 名称=易拉罐, 分类=可回收垃圾, 置信度=0.96, 建议=请清洗干净后投放至可回收物垃圾桶。
+2025-10-28 11:31:12.634 [http-nio-8080-exec-6] INFO  c.a.z.ai.DashScopeImageModel - 结果4: 名称=瓜果皮, 分类=厨余垃圾, 置信度=0.99, 建议=请投放至厨余垃圾桶。
+2025-10-28 11:31:12.671 [http-nio-8080-exec-6] INFO  c.a.z.c.ImageRecognitionController - 图像识别请求处理完成，结果: 成功
+2025-10-28 11:31:12.672 [http-nio-8080-exec-6] INFO  c.a.z.c.ImageRecognitionController - 识别到 4 个垃圾物品
+2025-10-28 11:31:36.828 [http-nio-8080-exec-9] INFO  c.a.z.controller.AiChatController - 用户 1 提问: 电池属于什么垃圾？
+2025-10-28 11:31:36.828 [http-nio-8080-exec-9] INFO  c.a.z.service.AiChatService - 开始调用DashScope问答API，问题: 电池属于什么垃圾？
+2025-10-28 11:31:45.955 [http-nio-8080-exec-9] INFO  c.a.z.service.AiChatService - DashScope API调用成功，回答: 电池属于**有害垃圾**。
+
+因为废旧电池中含有重金属（如汞、铅、镉等）和有害化学物质，如果随意丢弃，可能会污染土壤和水源，对环境和人体健康造成危害。因此，应将其投放到专门的有害垃圾回收箱或交给指定回收点。
+
+需要注意的是：
+- 普通干电池（如一次性碱性电池）在目前国家部分城市已可按**其他垃圾**处理（因技术进步，已实现低汞或无汞化），但建议仍按当地最新分类规定执行。
+- 充电电池、纽扣电池、锂电池、蓄电池等一律属于**有害垃圾**，必须单独回收。
+
+建议：查看本地垃圾分类指南，或投放至小区内的有害垃圾专用回收桶。
+2025-10-28 11:39:13.079 [SpringApplicationShutdownHook] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+2025-10-28 11:39:13.086 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2025-10-28 11:39:13.093 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2025-10-28 11:39:19.248 [main] INFO  c.a.z.ZhinenglajifenleizhushoushejiApplication - Starting ZhinenglajifenleizhushoushejiApplication using Java 17.0.1 with PID 24864 (D:\Java项目\zhinenglajifenleizhushousheji\target\classes started by Administrator in D:\Java项目\zhinenglajifenleizhushousheji)
+2025-10-28 11:39:19.249 [main] DEBUG c.a.z.ZhinenglajifenleizhushoushejiApplication - Running with Spring Boot v3.2.5, Spring v6.1.6
+2025-10-28 11:39:19.249 [main] INFO  c.a.z.ZhinenglajifenleizhushoushejiApplication - The following 1 profile is active: "-Dfile.encoding=UTF-8"
+2025-10-28 11:39:20.301 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2025-10-28 11:39:20.303 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-10-28 11:39:20.482 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 172 ms. Found 19 JPA repository interfaces.
+2025-10-28 11:39:20.501 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2025-10-28 11:39:20.502 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2025-10-28 11:39:20.524 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.AppointmentRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:39:20.525 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.BlindBoxQuestionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:39:20.525 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.CommunityRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:39:20.525 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.CommunityStatsRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:39:20.525 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.DisposalPointRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:39:20.526 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.EcoProductRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:39:20.526 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.FamilyRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:39:20.526 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GarbageInfoRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:39:20.526 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GarbageRecordRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:39:20.526 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GreenAlternativeRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:39:20.526 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GreenProductRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:39:20.527 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.RecyclingReceiptRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:39:20.527 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.RegionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:39:20.527 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.ScienceInfoRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:39:20.527 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.UserBadgeRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:39:20.527 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.UserRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:39:20.529 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.UserWrongAnswerRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:39:20.529 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.VirtualTransactionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:39:20.529 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.VirtualWalletRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:39:20.529 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 17 ms. Found 0 Redis repository interfaces.
+2025-10-28 11:39:21.205 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat initialized with port 8080 (http)
+2025-10-28 11:39:21.217 [main] INFO  o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8080"]
+2025-10-28 11:39:21.218 [main] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
+2025-10-28 11:39:21.219 [main] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.20]
+2025-10-28 11:39:21.339 [main] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2025-10-28 11:39:21.340 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1824 ms
+2025-10-28 11:39:21.521 [main] INFO  o.h.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-10-28 11:39:21.603 [main] INFO  org.hibernate.Version - HHH000412: Hibernate ORM core version 6.4.4.Final
+2025-10-28 11:39:21.645 [main] INFO  o.h.c.i.RegionFactoryInitiator - HHH000026: Second-level cache disabled
+2025-10-28 11:39:21.904 [main] INFO  o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2025-10-28 11:39:21.936 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2025-10-28 11:39:22.268 [main] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@56dde9f7
+2025-10-28 11:39:22.271 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2025-10-28 11:39:22.326 [main] WARN  org.hibernate.orm.deprecation - HHH90000025: MySQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2025-10-28 11:39:23.405 [main] INFO  o.h.e.t.j.p.i.JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2025-10-28 11:39:23.462 [main] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-10-28 11:39:23.826 [main] INFO  o.s.d.j.r.query.QueryEnhancerFactory - Hibernate is in classpath; If applicable, HQL parser will be used.
+2025-10-28 11:39:25.124 [main] WARN  o.s.b.a.o.j.JpaBaseConfiguration$JpaWebConfiguration - spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2025-10-28 11:39:25.633 [main] INFO  o.a.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8080"]
+2025-10-28 11:39:25.650 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat started on port 8080 (http) with context path ''
+2025-10-28 11:39:25.666 [main] INFO  c.a.z.ZhinenglajifenleizhushoushejiApplication - Started ZhinenglajifenleizhushoushejiApplication in 7.073 seconds (process running for 8.245)
+2025-10-28 11:39:44.034 [http-nio-8080-exec-1] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2025-10-28 11:39:44.034 [http-nio-8080-exec-1] INFO  o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2025-10-28 11:39:44.035 [http-nio-8080-exec-1] INFO  o.s.web.servlet.DispatcherServlet - Completed initialization in 1 ms
+2025-10-28 11:40:11.782 [http-nio-8080-exec-2] INFO  c.a.z.controller.AiChatController - 用户 1 提问: 废旧电池怎么处理？
+2025-10-28 11:40:11.782 [http-nio-8080-exec-2] INFO  c.a.z.service.AiChatService - 开始调用DashScope问答API，问题: 废旧电池怎么处理？
+2025-10-28 11:40:25.091 [http-nio-8080-exec-2] INFO  c.a.z.service.AiChatService - DashScope API调用成功，回答: 废旧电池属于**有害垃圾**，不能随意丢弃，应妥善处理，避免污染环境。不同类型的电池处理方式略有不同，具体如下：
+
+### 1. **普通干电池（如5号、7号碱性电池）**
+- 目前我国生产的普通一次性碱性电池已基本实现无汞化，**可随日常生活垃圾一起投放**（但建议尽量回收）。
+- 建议：投入“其他垃圾”或“有害垃圾”收集箱（根据当地政策），优先选择集中回收。
+
+### 2. **充电电池（如镍镉、镍氢电池）**
+- 属于**有害垃圾**，含有重金属（如镉、铅），必须**单独回收**。
+- 常见于老式充电设备、电动工具等。
+
+### 3. **锂电池（如手机、笔记本、电动车电池）**
+- 属于**有害垃圾或可回收物**，需专业处理。
+- 不可随意丢弃或挤压，防止短路起火。
+- 可送至电子产品销售点、维修点或专门回收机构。
+
+### 4. **纽扣电池（如手表、计算器用）**
+- 多含汞或银，**有毒性强**，属于**有害垃圾**，必须回收。
+
+---
+
+### 正确处理方法：
+✅ **投放到有害垃圾收集容器**  
+✅ **送至社区、超市、电子商店的电池回收点**  
+✅ **参与学校、单位组织的环保回收活动**
+
+🚫 **不要焚烧、不要拆解、不要混入厨余垃圾或普通垃圾桶**
+
+---
+
+### 小贴士：
+- 很多城市设有“有害垃圾回收日”或智能回收箱，可通过“垃圾分类小程序”查询附近回收点。
+- 保持电池完整，可用胶带封住电极，防止短路。
+
+保护环境，从正确处理一节废电池开始！🔋🌍
+2025-10-28 11:40:31.200 [http-nio-8080-exec-3] INFO  c.a.z.controller.AiChatController - 用户 1 提问: 有哪些环保的生活小习惯？
+2025-10-28 11:40:31.200 [http-nio-8080-exec-3] INFO  c.a.z.service.AiChatService - 开始调用DashScope问答API，问题: 有哪些环保的生活小习惯？
+2025-10-28 11:40:41.915 [http-nio-8080-exec-3] INFO  c.a.z.service.AiChatService - DashScope API调用成功，回答: 养成环保的生活小习惯，不仅能减少资源浪费、降低碳排放，还能为保护地球环境贡献力量。以下是一些简单易行的环保生活小习惯：
+
+1. **减少一次性用品使用**  
+   - 使用可重复使用的购物袋、水杯、餐具和吸管，避免塑料污染。
+
+2. **节约用水**  
+   - 洗手、刷牙时关闭水龙头；收集雨水浇花；使用节水型洁具。
+
+3. **节约用电**  
+   - 随手关灯，拔掉不用的电器插头；优先使用节能灯具和高能效家电。
+
+4. **垃圾分类**  
+   - 正确分类可回收物、厨余垃圾、有害垃圾和其他垃圾，促进资源再利用。
+
+5. **绿色出行**  
+   - 多步行、骑自行车或乘坐公共交通；短途出行尽量不开车，减少碳排放。
+
+6. **减少食物浪费**  
+   - 合理采购食材，按需烹饪；妥善保存食物，避免变质；剩菜可合理再利用。
+
+7. **支持可持续消费**  
+   - 购买本地、当季食品，减少运输碳足迹；选择环保包装或无包装商品。
+
+8. **纸张双面使用**  
+   - 打印或书写时尽量双面使用纸张，减少树木砍伐。
+
+9. **旧物再利用与捐赠**  
+   - 旧衣物、书籍、电子产品可捐赠或改造利用，延长使用寿命。
+
+10. **种植绿植**  
+    - 在家中或阳台种植植物，改善空气质量，增加绿化。
+
+从小事做起，每个人的一点改变，汇聚起来就是对环境的巨大保护。🌱🌍
+2025-10-28 11:40:47.621 [SpringApplicationShutdownHook] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+2025-10-28 11:40:47.624 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2025-10-28 11:40:47.631 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2025-10-28 11:40:51.316 [main] INFO  c.a.z.ZhinenglajifenleizhushoushejiApplication - Starting ZhinenglajifenleizhushoushejiApplication using Java 17.0.1 with PID 2872 (D:\Java项目\zhinenglajifenleizhushousheji\target\classes started by Administrator in D:\Java项目\zhinenglajifenleizhushousheji)
+2025-10-28 11:40:51.319 [main] DEBUG c.a.z.ZhinenglajifenleizhushoushejiApplication - Running with Spring Boot v3.2.5, Spring v6.1.6
+2025-10-28 11:40:51.320 [main] INFO  c.a.z.ZhinenglajifenleizhushoushejiApplication - The following 1 profile is active: "-Dfile.encoding=UTF-8"
+2025-10-28 11:40:52.109 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2025-10-28 11:40:52.111 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-10-28 11:40:52.283 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 165 ms. Found 19 JPA repository interfaces.
+2025-10-28 11:40:52.304 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2025-10-28 11:40:52.305 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2025-10-28 11:40:52.321 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.AppointmentRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:40:52.321 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.BlindBoxQuestionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:40:52.321 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.CommunityRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:40:52.321 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.CommunityStatsRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:40:52.321 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.DisposalPointRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:40:52.321 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.EcoProductRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:40:52.321 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.FamilyRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:40:52.323 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GarbageInfoRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:40:52.323 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GarbageRecordRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:40:52.323 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GreenAlternativeRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:40:52.323 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.GreenProductRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:40:52.323 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.RecyclingReceiptRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:40:52.323 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.RegionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:40:52.323 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.ScienceInfoRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:40:52.324 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.UserBadgeRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:40:52.324 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.UserRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:40:52.324 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.UserWrongAnswerRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:40:52.324 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.VirtualTransactionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:40:52.324 [main] INFO  o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.atguigu.zhinenglajifenleizhushousheji.repository.VirtualWalletRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2025-10-28 11:40:52.325 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 10 ms. Found 0 Redis repository interfaces.
+2025-10-28 11:40:52.858 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat initialized with port 8080 (http)
+2025-10-28 11:40:52.867 [main] INFO  o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8080"]
+2025-10-28 11:40:52.868 [main] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
+2025-10-28 11:40:52.868 [main] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.20]
+2025-10-28 11:40:52.957 [main] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2025-10-28 11:40:52.958 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1442 ms
+2025-10-28 11:40:53.096 [main] INFO  o.h.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-10-28 11:40:53.150 [main] INFO  org.hibernate.Version - HHH000412: Hibernate ORM core version 6.4.4.Final
+2025-10-28 11:40:53.179 [main] INFO  o.h.c.i.RegionFactoryInitiator - HHH000026: Second-level cache disabled
+2025-10-28 11:40:53.402 [main] INFO  o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2025-10-28 11:40:53.431 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2025-10-28 11:40:53.670 [main] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@665b441e
+2025-10-28 11:40:53.671 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2025-10-28 11:40:53.710 [main] WARN  org.hibernate.orm.deprecation - HHH90000025: MySQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2025-10-28 11:40:54.546 [main] INFO  o.h.e.t.j.p.i.JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2025-10-28 11:40:54.592 [main] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-10-28 11:40:54.946 [main] INFO  o.s.d.j.r.query.QueryEnhancerFactory - Hibernate is in classpath; If applicable, HQL parser will be used.
+2025-10-28 11:40:55.936 [main] WARN  o.s.b.a.o.j.JpaBaseConfiguration$JpaWebConfiguration - spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2025-10-28 11:40:56.281 [main] INFO  o.a.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8080"]
+2025-10-28 11:40:56.290 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat started on port 8080 (http) with context path ''
+2025-10-28 11:40:56.300 [main] INFO  c.a.z.ZhinenglajifenleizhushoushejiApplication - Started ZhinenglajifenleizhushoushejiApplication in 5.568 seconds (process running for 6.436)
+2025-10-28 11:41:42.977 [http-nio-8080-exec-1] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2025-10-28 11:41:42.977 [http-nio-8080-exec-1] INFO  o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2025-10-28 11:41:42.978 [http-nio-8080-exec-1] INFO  o.s.web.servlet.DispatcherServlet - Completed initialization in 1 ms
+2025-10-28 11:45:12.138 [http-nio-8080-exec-2] INFO  c.a.z.controller.AiChatController - 用户 1 提问: 如何减少日常生活中的碳排放？
+2025-10-28 11:45:12.138 [http-nio-8080-exec-2] INFO  c.a.z.service.AiChatService - 开始调用DashScope问答API，问题: 如何减少日常生活中的碳排放？
+2025-10-28 11:45:20.763 [http-nio-8080-exec-2] INFO  c.a.z.service.AiChatService - DashScope API调用成功，回答: 减少日常生活中的碳排放可以从以下几个方面入手，简单易行且效果显著：
+
+1. **绿色出行**  
+   - 多步行、骑自行车或使用公共交通工具。  
+   - 如需驾车，可选择新能源汽车，或与同事、朋友拼车出行。  
+   - 减少不必要的长途飞行，优先选择高铁等低碳交通方式。
+
+2. **节约用电**  
+   - 使用节能灯具（如LED灯），随手关灯、拔掉不用的电器插头。  
+   - 选购高能效等级（如一级能效）的家电。  
+   - 合理使用空调和暖气，夏季空调温度设定在26℃以上，冬季暖气不高于20℃。
+
+3. **减少浪费，践行低碳饮食**  
+   - 减少食物浪费，按需购买和烹饪。  
+   - 增加植物性饮食比例，减少红肉摄入（畜牧业碳排放较高）。  
+   - 支持本地、当季食材，减少运输带来的碳足迹。
+
+4. **减少一次性用品使用**  
+   - 自带购物袋、水杯、餐具，减少塑料制品消耗。  
+   - 使用可重复使用的日用品（如布质毛巾代替纸巾）。
+
+5. **垃圾分类与资源回收**  
+   - 正确分类垃圾，促进可回收物（如纸张、塑料、金属）再利用。  
+   - 减少焚烧和填埋产生的温室气体。
+
+6. **绿色消费**  
+   - 购买耐用品，避免过度消费。  
+   - 支持环保品牌和低碳产品，减少“快时尚”衣物购买。
+
+7. **家庭绿化与节能改造**  
+   - 在阳台或庭院种植绿植，吸收二氧化碳。  
+   - 条件允许时安装太阳能热水器或光伏板。
+
+通过这些日常小改变，每个人都能为减缓气候变化贡献力量。低碳生活不仅环保，还能节省开支，提升生活质量。
+2025-10-28 11:45:32.429 [http-nio-8080-exec-3] INFO  c.a.z.controller.AiChatController - 用户 1 提问: 哈哈哈
+2025-10-28 11:45:32.429 [http-nio-8080-exec-3] INFO  c.a.z.service.AiChatService - 开始调用DashScope问答API，问题: 哈哈哈
+2025-10-28 11:45:33.884 [http-nio-8080-exec-3] INFO  c.a.z.service.AiChatService - DashScope API调用成功，回答: 哈哈，你笑得这么开心，是有什么有趣的事情分享吗？😊 如果有关于垃圾分类、环保小妙招或者节能减排的问题，我也很乐意帮你解答哦！🌱♻️
+2025-10-28 11:45:46.796 [http-nio-8080-exec-4] INFO  c.a.z.controller.AiChatController - 用户 1 提问: 好的
+2025-10-28 11:45:46.796 [http-nio-8080-exec-4] INFO  c.a.z.service.AiChatService - 开始调用DashScope问答API，问题: 好的
+2025-10-28 11:45:47.510 [http-nio-8080-exec-4] INFO  c.a.z.service.AiChatService - DashScope API调用成功，回答: 您好！如果您有关于垃圾分类、环保生活或节能减排的问题，欢迎随时提问。我可以为您提供实用的建议和指导。😊

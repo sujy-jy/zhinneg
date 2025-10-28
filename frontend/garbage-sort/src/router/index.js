@@ -4,7 +4,6 @@ import Register from '@/views/Register.vue'
 import Home from '@/views/Home.vue'
 import ImageRecognition from '@/views/ImageRecognition.vue'
 import TextSearch from '@/views/TextSearch.vue'
-import SpeechRecognition from '@/views/SpeechRecognition.vue'
 import GarbageThrow from '@/views/GarbageThrow.vue'
 import CarbonFootprint from '@/views/CarbonFootprint.vue'
 import Records from '@/views/Records.vue'
@@ -49,11 +48,6 @@ const routes = [
     path: '/text',
     name: 'TextSearch',
     component: TextSearch
-  },
-  {
-    path: '/speech',
-    name: 'SpeechRecognition',
-    component: SpeechRecognition
   },
   {
     path: '/throw',
