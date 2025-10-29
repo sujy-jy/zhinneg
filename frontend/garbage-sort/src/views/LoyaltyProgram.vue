@@ -238,6 +238,7 @@ import { useRouter } from 'vue-router'
 import { Coin, Document, ShoppingCart, Present } from '@element-plus/icons-vue'
 import QRCode from 'qrcode'
 import { ElMessage } from 'element-plus'
+import { virtualWalletAPI } from '@/api/garbage'
 
 export default {
   name: 'LoyaltyProgram',
@@ -278,10 +279,18 @@ export default {
     // 获取积分数据
     const loadPointsData = async () => {
       try {
-        // 模拟数据
-        pointsData.totalPoints = 1250
-        pointsData.availablePoints = 850
-        pointsData.consumedPoints = 400
+        // 从API获取真实数据
+        const totalPointsResponse = await virtualWalletAPI.getTotalPoints()
+        const walletResponse = await virtualWalletAPI.getWallet()
+        
+        const totalPoints = totalPointsResponse.data || totalPointsResponse
+        const walletInfo = walletResponse.data || walletResponse
+        
+        // 使用与VirtualWallet.vue相同的计算方式
+        pointsData.totalPoints = totalPoints || 0
+        pointsData.availablePoints = (walletInfo && walletInfo.balance) || 0
+        // 已使用积分 = 总积分 - 可用积分
+        pointsData.consumedPoints = Math.max(0, pointsData.totalPoints - pointsData.availablePoints)
         
         pointsData.earningHistory = [
           { date: '2023-06-15', activity: '垃圾分类记录', points: 50 },
@@ -299,6 +308,10 @@ export default {
         ]
       } catch (error) {
         console.error('加载积分数据失败:', error)
+        // 出错时使用默认值
+        pointsData.totalPoints = 0
+        pointsData.availablePoints = 0
+        pointsData.consumedPoints = 0
       }
     }
     

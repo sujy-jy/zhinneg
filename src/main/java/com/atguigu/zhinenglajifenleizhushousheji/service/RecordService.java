@@ -50,7 +50,9 @@ public class RecordService {
             record.setWeight(0.0);
             record.setCarbonReduction(0.0);
             
-            // 这里可以考虑添加一个专门的积分字段，或者用其他方式记录积分
+            // 保存记录
+            garbageRecordRepository.save(record);
+            
             log.info("为用户 {} 增加 {} 积分", userId, points);
         } catch (Exception e) {
             log.error("为用户 {} 增加积分失败", userId, e);
