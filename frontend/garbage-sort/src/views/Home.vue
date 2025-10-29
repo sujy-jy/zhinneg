@@ -2551,6 +2551,38 @@ export default {
   border-bottom-left-radius: 4px;
 }
 
+/* AI回复内容样式优化 */
+.ai-response {
+  line-height: 1.6;
+}
+
+.ai-response h3 {
+  margin: 10px 0 5px 0;
+  color: #303133;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.ai-response p {
+  margin: 5px 0;
+  color: #606266;
+}
+
+.ai-response ul, 
+.ai-response ol {
+  padding-left: 20px;
+  margin: 8px 0;
+}
+
+.ai-response li {
+  margin: 3px 0;
+  color: #606266;
+}
+
+.ai-response strong {
+  color: #303133;
+}
+
 .timestamp {
   font-size: 12px;
   color: #909399;
