@@ -82,10 +82,10 @@ public class AiChatService {
             GenerationResult result = generation.call(param);
             
             // 解析结果
-            if (result.getOutput() != null && result.getOutput().getChoices() != null 
+            if (result.getOutput() != null && result.getOutput().getChoices() != null
                 && !result.getOutput().getChoices().isEmpty()) {
                 String answer = result.getOutput().getChoices().get(0).getMessage().getContent();
-                log.info("DashScope API调用成功，回答: {}", answer);
+                log.info("DashScope API调用成功，回答长度: {}", answer.length());
                 return answer;
             } else {
                 log.warn("DashScope API返回结果为空");

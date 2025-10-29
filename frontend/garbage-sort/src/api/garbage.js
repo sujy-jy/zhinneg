@@ -366,6 +366,7 @@ export const virtualWalletAPI = {
 export const aiChatAPI = {
   // 发送问题并获取回答
   askQuestion(question, userId = 'anonymous') {
-    return request.post('/ai/chat', { question, userId });
+    // AI问答可能需要更长的超时时间
+    return request.post('/ai/chat', { question, userId }, { timeout: 30000 });
   }
 }

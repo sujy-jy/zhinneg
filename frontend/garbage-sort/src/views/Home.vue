@@ -1097,16 +1097,18 @@ export default {
         
         // 添加AI回答
         let answer = '抱歉，我暂时无法回答您的问题，请稍后重试。'
-        if (response && response.data) {
-          if (response.data.success) {
+        // 检查响应是否来自axios（具有data属性）或者直接是响应数据
+        const responseData = response.data || response;
+        if (responseData) {
+          if (responseData.success) {
             // 根据实际的响应结构处理
-            if (response.data.answer) {
-              // 实际结构: { data: { answer: "...", success: true } }
-              answer = response.data.answer
+            if (responseData.answer) {
+              // 实际结构: { answer: "...", success: true }
+              answer = responseData.answer
             }
-          } else if (response.data.answer) {
+          } else if (responseData.answer) {
             // 即使success为false，但有回答内容时也显示
-            answer = response.data.answer
+            answer = responseData.answer
           }
         }
         
@@ -1120,10 +1122,21 @@ export default {
         })
       } catch (error) {
         console.error('AI问答出错:', error)
+        let errorMessage = '抱歉，我暂时无法回答您的问题，请稍后重试。'
+        
+        // 根据错误类型提供更具体的错误信息
+        if (error.code === 'ECONNABORTED' || error.message.includes('timeout')) {
+          errorMessage = '请求超时，请稍后重试或尝试简化问题。'
+        } else if (error.response && error.response.status >= 500) {
+          errorMessage = '服务器暂时无法处理您的请求，请稍后再试。'
+        } else if (error.response && error.response.status >= 400) {
+          errorMessage = '请求参数有误，请重新尝试。'
+        }
+        
         // 错误处理
         aiChatDialog.value.messages.push({
           role: 'assistant',
-          content: '<div class="ai-response"><h3>⚠️ 抱歉，出现了点问题</h3><p>我暂时无法回答您的问题，请稍后重试。</p><p>您可以尝试重新表述问题，或者选择其他功能模块获取帮助。</p></div>',
+          content: `<div class="ai-response"><h3>⚠️ 抱歉，出现了点问题</h3><p>${errorMessage}</p><p>您可以尝试重新表述问题，或者选择其他功能模块获取帮助。</p></div>`,
           timestamp: new Date().toLocaleTimeString()
         })
       } finally {

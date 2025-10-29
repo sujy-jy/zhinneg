@@ -38,10 +38,14 @@ public class AiChatController {
             
             String answer = aiChatService.getAnswer(question, userId);
             
+            log.info("AI回答内容长度: {}", answer != null ? answer.length() : 0);
+            
             // 修改返回结构，直接返回answer字段而不是嵌套在data中
             Map<String, Object> response = new HashMap<>();
             response.put("answer", answer);
             response.put("success", true);
+            
+            log.info("返回给前端的响应: {}", response);
             
             return response;
         } catch (Exception e) {
