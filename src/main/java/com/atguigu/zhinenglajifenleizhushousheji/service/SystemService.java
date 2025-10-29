@@ -29,8 +29,8 @@ public class SystemService {
             redisTemplate.getConnectionFactory().getConnection().flushAll();
             return "缓存清理成功";
         } catch (Exception e) {
-            log.error("缓存清理失败", e);
-            return "缓存清理失败: " + e.getMessage();
+            log.warn("缓存清理失败，Redis可能未启动: {}", e.getMessage());
+            return "缓存清理失败: Redis服务未启动";
         }
     }
     
