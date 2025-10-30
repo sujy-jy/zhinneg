@@ -336,18 +336,7 @@
           <div class="knowledge-category">
             <h3 class="category-title">其他功能</h3>
             <el-row :gutter="20">
-              <el-col :xs="24" :sm="12" :md="8">
-                <el-card class="feature-card knowledge-card category-ar" @click="goToArClassroom">
-                  <div class="card-content">
-                    <div class="icon">
-                      <el-icon :size="40" color="#909399"><MagicStick /></el-icon>
-                    </div>
-                    <h3>AR课堂</h3>
-                    <p>增强现实垃圾分类教学</p>
-                    <div class="card-badge new">NEW</div>
-                  </div>
-                </el-card>
-              </el-col>
+              
             </el-row>
           </div>
         </div>
@@ -884,11 +873,7 @@ export default {
       showFeedback('您为地球减少 0.5kg 碳排！', true, 0.5, 10)
     }
     
-    const goToArClassroom = () => {
-      router.push('/ar-classroom')
-      // 模拟操作反馈
-      showFeedback('AR课堂已打开', true, 0.25, 6)
-    }
+    
     
     const goToSettings = () => {
       router.push('/settings')
@@ -1255,7 +1240,7 @@ export default {
       goToEcoProductSearch,
       goToGreenAlternatives,
       goToVirtualWallet,
-      goToArClassroom,
+
       goToSettings,
       logout,
       showFeedback,
@@ -2431,11 +2416,6 @@ export default {
 .category-loyalty {
   background: linear-gradient(135deg, #fef9e7 0%, #fdf5e6 100%);
   border-left: 4px solid #E6A23C;
-}
-
-.category-ar {
-  background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
-  border-left: 4px solid #909399;
 }
 
 /* 智能问答对话框样式 */
