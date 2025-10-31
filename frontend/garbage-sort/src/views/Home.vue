@@ -30,37 +30,6 @@
     </div>
 
     <div class="content">
-      <!-- 常用功能快速访问 -->
-      <div class="section quick-access-section">
-        <h2 class="section-title">常用功能</h2>
-        <div class="quick-access-grid">
-          <div class="quick-access-item" @click="goToImageRecognition">
-            <div class="icon">
-              <el-icon :size="24" color="#409EFF"><Picture /></el-icon>
-            </div>
-            <span>图像识别</span>
-          </div>
-          <div class="quick-access-item" @click="goToTextSearchTab">
-            <div class="icon">
-              <el-icon :size="24" color="#67C23A"><Document /></el-icon>
-            </div>
-            <span>文本搜索</span>
-          </div>
-          <div class="quick-access-item" @click="goToCarbonFootprint">
-            <div class="icon">
-              <el-icon :size="24" color="#909399"><DataAnalysis /></el-icon>
-            </div>
-            <span>碳足迹</span>
-          </div>
-          <div class="quick-access-item" @click="goToCommunity">
-            <div class="icon">
-              <el-icon :size="24" color="#409EFF"><User /></el-icon>
-            </div>
-            <span>社区</span>
-          </div>
-        </div>
-      </div>
-
       <!-- 核心工具区（高频功能前置） -->
       <div class="section core-tools-section" id="core-tools-section">
         <h2 class="section-title">核心识别工具</h2>
@@ -124,11 +93,42 @@
         </el-tabs>
       </div>
 
+      <!-- 常用功能快速访问 -->
+      <div class="section quick-access-section">
+        <h2 class="section-title">常用功能</h2>
+        <div class="quick-access-grid">
+          <div class="quick-access-item" @click="goToImageRecognition">
+            <div class="icon">
+              <el-icon :size="24" color="#409EFF"><Picture /></el-icon>
+            </div>
+            <span>图像识别</span>
+          </div>
+          <div class="quick-access-item" @click="goToTextSearchTab">
+            <div class="icon">
+              <el-icon :size="24" color="#67C23A"><Document /></el-icon>
+            </div>
+            <span>文本搜索</span>
+          </div>
+          <div class="quick-access-item" @click="goToCarbonFootprint">
+            <div class="icon">
+              <el-icon :size="24" color="#909399"><DataAnalysis /></el-icon>
+            </div>
+            <span>碳足迹</span>
+          </div>
+          <div class="quick-access-item" @click="goToCommunity">
+            <div class="icon">
+              <el-icon :size="24" color="#409EFF"><User /></el-icon>
+            </div>
+            <span>社区</span>
+          </div>
+        </div>
+      </div>
+
       <!-- 互动参与区 -->
       <div class="section interactive-section" id="interactive-section">
         <h2 class="section-title">互动参与</h2>
         <el-row :gutter="20">
-          <el-col :xs="24" :sm="12" :md="8">
+          <el-col :xs="24" :sm="12" :md="6">
             <el-card class="feature-card interactive-card" @click="goToGarbageThrow">
               <div class="card-content">
                 <div class="icon">
@@ -140,7 +140,7 @@
             </el-card>
           </el-col>
           
-          <el-col :xs="24" :sm="12" :md="8">
+          <el-col :xs="24" :sm="12" :md="6">
             <el-card class="feature-card interactive-card carbon-card" @click="goToCarbonFootprint">
               <div class="card-content">
                 <div class="icon">
@@ -162,7 +162,7 @@
             </el-card>
           </el-col>
           
-          <el-col :xs="24" :sm="12" :md="8">
+          <el-col :xs="24" :sm="12" :md="6">
             <el-card class="feature-card interactive-card community-card" @click="goToCommunity">
               <div class="card-content">
                 <div class="icon">
@@ -185,7 +185,7 @@
             </el-card>
           </el-col>
           
-          <el-col :xs="24" :sm="12" :md="8">
+          <el-col :xs="24" :sm="12" :md="6">
             <el-card class="feature-card interactive-card records-card" @click="goToRecords">
               <div class="card-content empty-state" v-if="recordsEmpty">
                 <div class="empty-illustration">
@@ -215,7 +215,7 @@
           <div class="knowledge-category">
             <h3 class="category-title">科普与问答</h3>
             <el-row :gutter="20">
-              <el-col :xs="24" :sm="12" :md="8">
+              <el-col :xs="24" :sm="12" :md="4">
                 <el-card class="feature-card knowledge-card category-science" @click="goToBlindBox">
                   <div class="card-content front">
                     <div class="icon">
@@ -232,7 +232,7 @@
                 </el-card>
               </el-col>
               
-              <el-col :xs="24" :sm="12" :md="8">
+              <el-col :xs="24" :sm="12" :md="4">
                 <el-card class="feature-card knowledge-card category-science" @click="goToScience">
                   <div class="card-content">
                     <div class="icon">
@@ -245,7 +245,7 @@
               </el-col>
               
               <!-- 智能问答卡片 -->
-              <el-col :xs="24" :sm="12" :md="8">
+              <el-col :xs="24" :sm="12" :md="4">
                 <el-card class="feature-card knowledge-card category-science" @click="openAIChat">
                   <div class="card-content">
                     <div class="icon">
@@ -264,7 +264,7 @@
           <div class="knowledge-category">
             <h3 class="category-title">区域与替代</h3>
             <el-row :gutter="20">
-              <el-col :xs="24" :sm="12" :md="8">
+              <el-col :xs="24" :sm="12" :md="6">
                 <el-card class="feature-card knowledge-card category-regional" @click="goToRegional">
                   <div class="card-content">
                     <div class="icon">
@@ -276,7 +276,7 @@
                 </el-card>
               </el-col>
               
-              <el-col :xs="24" :sm="12" :md="8">
+              <el-col :xs="24" :sm="12" :md="6">
                 <el-card class="feature-card knowledge-card category-alternative" @click="goToGreenAlternatives">
                   <div class="card-content">
                     <div class="icon">
@@ -294,7 +294,7 @@
           <div class="knowledge-category">
             <h3 class="category-title">商城与权益</h3>
             <el-row :gutter="20">
-              <el-col :xs="24" :sm="12" :md="8">
+              <el-col :xs="24" :sm="12" :md="4">
                 <el-card class="feature-card knowledge-card category-shop" @click="goToVirtualWallet">
                   <div class="card-content">
                     <div class="icon">
@@ -306,7 +306,7 @@
                 </el-card>
               </el-col>
               
-              <el-col :xs="24" :sm="12" :md="8">
+              <el-col :xs="24" :sm="12" :md="4">
                 <el-card class="feature-card knowledge-card category-loyalty" @click="goToLoyaltyProgram">
                   <div class="card-content">
                     <div class="icon">
@@ -318,7 +318,7 @@
                 </el-card>
               </el-col>
               
-              <el-col :xs="24" :sm="12" :md="8">
+              <el-col :xs="24" :sm="12" :md="4">
                 <el-card class="feature-card knowledge-card category-shop" @click="goToEcoProductSearch">
                   <div class="card-content">
                     <div class="icon">
@@ -1277,6 +1277,32 @@ export default {
   overflow-x: hidden;
 }
 
+/* 优化布局结构 */
+.section {
+  margin-bottom: 25px;
+}
+
+.section-title {
+  font-size: 22px;
+  font-weight: 600;
+  color: #2c5234;
+  margin-bottom: 20px;
+  position: relative;
+  padding-left: 15px;
+}
+
+.section-title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 5px;
+  height: 22px;
+  background: linear-gradient(to bottom, #4CAF50, #81C784);
+  border-radius: 2px;
+}
+
 /* 装饰性元素 */
 .decoration-element {
   position: absolute;
@@ -1358,6 +1384,7 @@ export default {
   border-radius: 16px;
   padding: 24px;
   box-shadow: 0 4px 12px rgba(0, 200, 100, 0.05), 0 8px 24px rgba(0, 200, 100, 0.1);
+  border: 1px solid #bbdefb;
 }
 
 .core-tools-container {
@@ -1431,57 +1458,39 @@ export default {
   border-radius: 16px;
   padding: 24px;
   box-shadow: 0 4px 12px rgba(0, 200, 100, 0.05), 0 8px 24px rgba(0, 200, 100, 0.1);
+  border: 1px solid #c8e6c9;
 }
 
-.interactive-flow {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 15px;
-}
-
-.flow-item {
-  flex: 1;
-  min-width: 180px;
-  cursor: pointer;
-}
-
-.flow-card {
-  border: none;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+.interactive-card {
   transition: all 0.3s ease;
+  height: 100%;
 }
 
-.flow-card:hover {
-  transform: translateY(-3px);
+.interactive-card:hover {
+  transform: translateY(-5px);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
-}
-
-.flow-arrow {
-  color: #909399;
-  display: flex;
-  align-items: center;
 }
 
 .card-content {
   text-align: center;
-  padding: 15px;
+  padding: 20px 15px;
 }
 
 .card-content .icon {
-  margin-bottom: 10px;
+  margin-bottom: 15px;
 }
 
 .card-content h3 {
-  margin: 0 0 6px 0;
-  color: #303133;
-  font-size: 16px;
+  margin: 0 0 8px 0;
+  color: #2c5234;
+  font-size: 18px;
+  font-weight: 600;
 }
 
 .card-content p {
   margin: 0;
-  color: #909399;
-  font-size: 12px;
+  color: #606266;
+  font-size: 14px;
 }
 
 /* 环保足迹卡片 */
@@ -1506,6 +1515,7 @@ export default {
   border-radius: 16px;
   padding: 24px;
   box-shadow: 0 4px 12px rgba(0, 200, 100, 0.05), 0 8px 24px rgba(0, 200, 100, 0.1);
+  border: 1px solid #c8e6c9;
 }
 
 .collapse-title {
@@ -1602,7 +1612,7 @@ export default {
   }
   
   .section-title {
-    font-size: 18px;
+    font-size: 20px;
   }
   
   .tool-content {
@@ -1622,6 +1632,15 @@ export default {
   
   .enhanced-search-box {
     padding: 15px 0 0 0;
+  }
+  
+  /* 调整移动端网格布局 */
+  .quick-access-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  
+  .el-col {
+    margin-bottom: 15px;
   }
 }
 
@@ -2141,24 +2160,16 @@ export default {
 /* 常用功能快速访问区域 */
 .quick-access-section {
   margin-top: 20px;
-  padding: 15px;
+  padding: 20px;
   background: white;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.quick-access-title {
-  font-size: 18px;
-  color: #303133;
-  margin-bottom: 15px;
-  padding-left: 10px;
-  border-left: 4px solid #E6A23C;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 .quick-access-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
-  gap: 15px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
 }
 
 .quick-access-item {
@@ -2166,14 +2177,16 @@ export default {
   flex-direction: column;
   align-items: center;
   cursor: pointer;
-  padding: 10px;
-  border-radius: 8px;
+  padding: 15px 10px;
+  border-radius: 12px;
   transition: all 0.3s ease;
+  background: #f8f9fa;
 }
 
 .quick-access-item:hover {
-  background-color: #f5f7fa;
+  background-color: #e8f5e9;
   transform: translateY(-3px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
 .quick-access-item:active {
@@ -2181,13 +2194,14 @@ export default {
 }
 
 .quick-access-item .icon {
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .quick-access-item span {
-  font-size: 12px;
-  color: #606266;
+  font-size: 14px;
+  color: #2c5234;
   text-align: center;
+  font-weight: 500;
 }
 
 /* 知识与服务区样式改进 */
@@ -2235,26 +2249,56 @@ export default {
 .category-science {
   background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
   border-left: 4px solid #409EFF;
+  transition: all 0.3s ease;
+}
+
+.category-science:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 12px rgba(64, 158, 255, 0.2);
 }
 
 .category-regional {
   background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
   border-left: 4px solid #F56C6C;
+  transition: all 0.3s ease;
+}
+
+.category-regional:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 12px rgba(245, 108, 108, 0.2);
 }
 
 .category-alternative {
   background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
   border-left: 4px solid #67C23A;
+  transition: all 0.3s ease;
+}
+
+.category-alternative:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 12px rgba(103, 194, 58, 0.2);
 }
 
 .category-shop {
   background: linear-gradient(135deg, #fafafa 0%, #eeeeee 100%);
   border-left: 4px solid #909399;
+  transition: all 0.3s ease;
+}
+
+.category-shop:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 12px rgba(144, 147, 153, 0.2);
 }
 
 .category-loyalty {
   background: linear-gradient(135deg, #fef9e7 0%, #fdf5e6 100%);
   border-left: 4px solid #E6A23C;
+  transition: all 0.3s ease;
+}
+
+.category-loyalty:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 12px rgba(230, 162, 60, 0.2);
 }
 
 /* 智能问答对话框样式 */

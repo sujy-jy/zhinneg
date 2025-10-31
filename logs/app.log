@@ -55,3 +55,77 @@
 2025-10-31 14:46:07.586 [http-nio-8080-exec-7] INFO  c.a.z.c.ImageRecognitionController - 收到图像识别请求，用户ID: 1, Base64数据长度: 3509412
 2025-10-31 14:46:07.586 [http-nio-8080-exec-7] INFO  c.a.z.s.GarbageRecognitionService - 用户 1 开始识别垃圾
 2025-10-31 14:46:07.586 [http-nio-8080-exec-7] INFO  c.a.z.ai.DashScopeImageModel - 开始调用DashScope图像识别API，Base64数据长度: 3509412
+2025-10-31 14:46:16.358 [http-nio-8080-exec-7] INFO  c.a.z.ai.DashScopeImageModel - DashScope API调用成功
+2025-10-31 14:46:16.358 [http-nio-8080-exec-7] INFO  c.a.z.ai.DashScopeImageModel - 开始解析识别结果
+2025-10-31 14:46:16.358 [http-nio-8080-exec-7] INFO  c.a.z.ai.DashScopeImageModel - API返回内容: ```json
+[
+  {
+    "name": "易拉罐",
+    "category": "可回收垃圾",
+    "confidence": 0.98,
+    "suggestion": "请清洁后投放至可回收物垃圾桶。",
+    "complexProcessingSteps": [
+      "1. 清空罐内残留液体",
+      "2. 压扁易拉罐以节省空间",
+      "3. 投放至指定的可回收物收集点"
+    ],
+    "specialHandling": "",
+    "carbonReductionCoefficient": 0.15,
+    "unit": "个",
+    "recyclingValue": 0.2,
+    "environmentalTip": "金属回收可有效减少资源浪费和环境污染。",
+    "degradationTime": 100
+  },
+  {
+    "name": "塑料手套",
+    "category": "其他垃圾",
+    "confidence": 0.97,
+    "suggestion": "请直接投放至其他垃圾（干垃圾）垃圾桶。",
+    "complexProcessingSteps": [
+      "1. 确保手套无残留物质",
+      "2. 将手套揉成团状",
+      "3. 投放至其他垃圾收集点"
+    ],
+    "specialHandling": "特殊处理规范：避免与食物残渣混合，防止污染其他垃圾。",
+    "carbonReductionCoefficient": 0.05,
+    "unit": "个",
+    "recyclingValue": 0.05,
+    "environmentalTip": "塑料制品降解周期长，尽量减少使用。",
+    "degradationTime": 400
+  },
+  {
+    "name": "苹果核",
+    "category": "厨余垃圾",
+    "confidence": 0.96,
+    "suggestion": "请将果核与其他厨余垃圾一起投放至厨余垃圾桶。",
+    "complexProcessingSteps": [
+      "1. 分离果皮和果核",
+      "2. 将果核投入厨余垃圾桶",
+      "3. 果皮可作为堆肥原料"
+    ],
+    "specialHandling": "特殊处理规范：避免混入其他垃圾，保持厨余垃圾纯净。",
+    "carbonReductionCoefficient": 0.03,
+    "unit": "个",
+    "recyclingValue": 0.01,
+    "environmentalTip": "厨余垃圾可通过生物降解转化为有机肥料。",
+    "degradationTime": 1
+  }
+]
+```
+2025-10-31 14:46:16.365 [http-nio-8080-exec-7] INFO  c.a.z.ai.DashScopeImageModel - 解析后的识别结果数量: 3
+2025-10-31 14:46:16.365 [http-nio-8080-exec-7] INFO  c.a.z.ai.DashScopeImageModel - 结果1: 名称=易拉罐, 分类=可回收垃圾, 置信度=0.98, 建议=请清洁后投放至可回收物垃圾桶。
+2025-10-31 14:46:16.367 [http-nio-8080-exec-7] INFO  c.a.z.ai.DashScopeImageModel - 结果2: 名称=塑料手套, 分类=其他垃圾, 置信度=0.97, 建议=请直接投放至其他垃圾（干垃圾）垃圾桶。
+2025-10-31 14:46:16.367 [http-nio-8080-exec-7] INFO  c.a.z.ai.DashScopeImageModel - 结果3: 名称=苹果核, 分类=厨余垃圾, 置信度=0.96, 建议=请将果核与其他厨余垃圾一起投放至厨余垃圾桶。
+2025-10-31 14:46:16.530 [http-nio-8080-exec-7] INFO  c.a.z.s.GarbageRecognitionService - 为垃圾 塑料手套 估算碳减排系数: 0.05
+2025-10-31 14:46:16.553 [http-nio-8080-exec-7] INFO  c.a.z.s.GarbageRecognitionService - 为垃圾 苹果核 估算碳减排系数: 0.12435483870967744
+2025-10-31 14:46:16.561 [http-nio-8080-exec-7] INFO  c.a.z.c.ImageRecognitionController - 图像识别请求处理完成，结果: 成功
+2025-10-31 14:46:16.561 [http-nio-8080-exec-7] INFO  c.a.z.c.ImageRecognitionController - 识别到 3 个垃圾物品
+2025-10-31 14:48:44.881 [http-nio-8080-exec-10] INFO  c.a.z.c.CarbonFootprintController - 获取用户 1 的碳足迹数据
+2025-10-31 14:51:53.354 [http-nio-8080-exec-2] INFO  c.a.z.c.GarbageThrowController - 收到垃圾投掷识别请求，用户ID: 1, 垃圾名称: 报纸
+2025-10-31 14:51:53.354 [http-nio-8080-exec-2] INFO  c.a.z.c.GarbageThrowController - 垃圾投掷识别完成: 报纸 - 可回收垃圾
+2025-10-31 14:51:58.212 [http-nio-8080-exec-3] INFO  c.a.z.c.GarbageThrowController - 收到垃圾投掷识别请求，用户ID: 1, 垃圾名称: 电池
+2025-10-31 14:51:58.212 [http-nio-8080-exec-3] INFO  c.a.z.c.GarbageThrowController - 垃圾投掷识别完成: 电池 - 有害垃圾
+2025-10-31 14:52:06.039 [http-nio-8080-exec-4] INFO  c.a.z.c.GarbageThrowController - 收到垃圾投掷识别请求，用户ID: 1, 垃圾名称: 电池
+2025-10-31 14:52:06.039 [http-nio-8080-exec-4] INFO  c.a.z.c.GarbageThrowController - 垃圾投掷识别完成: 电池 - 有害垃圾
+2025-10-31 14:54:11.813 [http-nio-8080-exec-6] INFO  c.a.z.c.GarbageThrowController - 收到垃圾投掷识别请求，用户ID: 1, 垃圾名称: 易拉罐
+2025-10-31 14:54:11.814 [http-nio-8080-exec-6] INFO  c.a.z.c.GarbageThrowController - 垃圾投掷识别完成: 易拉罐 - 可回收垃圾
