@@ -3,7 +3,8 @@ import axios from 'axios'
 // 创建axios实例
 const request = axios.create({
   baseURL: '/api',
-  timeout: 10000
+  timeout: 10000,
+  withCredentials: true // 添加这一行以携带cookie
 })
 
 // 图像识别相关API

@@ -58,26 +58,32 @@ public class RecyclingController {
     public Map<String, Object> submitRecyclingReceipt(@RequestBody RecyclingReceipt receipt, HttpSession session) {
         Map<String, Object> result = new HashMap<>();
         try {
+            log.info("开始提交回收凭证: {}", receipt);
             Long userId = (Long) session.getAttribute("userId");
+            log.info("用户ID: {}", userId);
             if (userId == null) {
+                log.warn("用户未登录，无法提交回收凭证");
                 result.put("success", false);
                 result.put("errorMsg", "用户未登录");
                 return result;
             }
             
             receipt.setUserId(userId);
+            log.info("设置用户ID后的凭证信息: {}", receipt);
             RecyclingReceipt savedReceipt = recyclingService.submitRecyclingReceipt(receipt);
+            log.info("保存后的凭证信息: {}", savedReceipt);
             if (savedReceipt != null) {
                 result.put("success", true);
                 result.put("data", savedReceipt);
             } else {
+                log.error("提交回收凭证失败，savedReceipt为null");
                 result.put("success", false);
                 result.put("errorMsg", "提交回收凭证失败");
             }
         } catch (Exception e) {
-            log.error("提交回收凭证失败", e);
+            log.error("提交回收凭证失败，发生异常: ", e);
             result.put("success", false);
-            result.put("errorMsg", "提交回收凭证失败");
+            result.put("errorMsg", "提交回收凭证失败: " + e.getMessage());
         }
         return result;
     }

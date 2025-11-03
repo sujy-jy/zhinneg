@@ -198,10 +198,13 @@ export default {
               garbageName: receiptForm.garbageName,
               weight: receiptForm.weight,
               recyclingType: receiptForm.recyclingType,
-              receiptImageUrl: receiptForm.receiptImageUrl || '' // 确保字段存在
+              receiptImageUrl: receiptForm.receiptImageUrl || '', // 确保字段存在
+              status: '待审核' // 明确设置状态
             }
             
+            console.log('准备提交的回收凭证数据:', receiptData)
             const response = await recyclingAPI.submitRecyclingReceipt(receiptData)
+            console.log('提交回收凭证响应:', response)
             if (response.success) {
               ElMessage.success('凭证提交成功，等待审核')
               resetForm()
@@ -210,7 +213,7 @@ export default {
             }
           } catch (error) {
             console.error('提交凭证失败:', error)
-            ElMessage.error('提交凭证失败')
+            ElMessage.error('提交凭证失败: ' + (error.message || '未知错误'))
           }
         } else {
           ElMessage.warning('请填写完整信息')

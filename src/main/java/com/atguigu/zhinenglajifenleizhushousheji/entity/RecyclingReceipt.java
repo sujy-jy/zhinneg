@@ -41,7 +41,10 @@ public class RecyclingReceipt {
     private LocalDateTime auditTime;
     
     // Constructors
-    public RecyclingReceipt() {}
+    public RecyclingReceipt() {
+        this.createTime = LocalDateTime.now();
+        this.status = "待审核";
+    }
     
     public RecyclingReceipt(Long userId, String garbageName, Double weight, String recyclingType) {
         this.userId = userId;

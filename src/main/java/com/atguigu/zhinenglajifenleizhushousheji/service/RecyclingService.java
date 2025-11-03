@@ -55,18 +55,23 @@ public class RecyclingService {
     @Transactional
     public RecyclingReceipt submitRecyclingReceipt(RecyclingReceipt receipt) {
         try {
+            log.info("开始处理回收凭证提交: {}", receipt);
+            
             // 设置创建时间
             if (receipt.getCreateTime() == null) {
                 receipt.setCreateTime(java.time.LocalDateTime.now());
+                log.info("设置创建时间: {}", receipt.getCreateTime());
             }
             
             // 设置默认状态
             if (receipt.getStatus() == null || receipt.getStatus().isEmpty()) {
                 receipt.setStatus("待审核");
+                log.info("设置默认状态为: {}", receipt.getStatus());
             }
             
             // 计算积分和碳减排量
             GarbageInfo garbageInfo = getGarbageInfoByName(receipt.getGarbageName());
+            log.info("获取垃圾信息: {}", garbageInfo);
             if (garbageInfo != null && receipt.getWeight() != null) {
                 // 积分规则：1kg 可回收物 = 5 积分 + 碳排减免 0.2kg
                 int points = (int) Math.round(receipt.getWeight() * 5);
@@ -74,10 +79,13 @@ public class RecyclingService {
                 
                 receipt.setPointsEarned(points);
                 receipt.setCarbonReduction(carbonReduction);
+                log.info("计算积分: {}, 碳减排量: {}", points, carbonReduction);
             }
             
             // 保存凭证
+            log.info("准备保存凭证");
             RecyclingReceipt savedReceipt = recyclingReceiptRepository.save(receipt);
+            log.info("保存后的凭证: {}", savedReceipt);
             
             return savedReceipt;
         } catch (Exception e) {
