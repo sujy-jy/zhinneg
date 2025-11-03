@@ -42,14 +42,15 @@ public class CommunityService {
         
         try {
             // 获取社区信息
-            Optional<Community> communityOptional = communityRepository.findByCommunityName(communityName);
-            if (!communityOptional.isPresent()) {
+            List<Community> communityList = communityRepository.findByCommunityName(communityName);
+            if (communityList.isEmpty()) {
                 communityVO.setSuccess(false);
                 communityVO.setErrorMsg("未找到指定社区信息");
                 return communityVO;
             }
             
-            Community community = communityOptional.get();
+            // 如果有多个同名社区，使用第一个
+            Community community = communityList.get(0);
             communityVO.setSuccess(true);
             communityVO.setCommunityName(community.getCommunityName());
             communityVO.setAddress(community.getAddress());
