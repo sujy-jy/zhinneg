@@ -193,7 +193,15 @@ export default {
       await receiptFormRef.value.validate(async (valid) => {
         if (valid) {
           try {
-            const response = await recyclingAPI.submitRecyclingReceipt(receiptForm)
+            // 创建一个包含所有必要字段的完整对象
+            const receiptData = {
+              garbageName: receiptForm.garbageName,
+              weight: receiptForm.weight,
+              recyclingType: receiptForm.recyclingType,
+              receiptImageUrl: receiptForm.receiptImageUrl || '' // 确保字段存在
+            }
+            
+            const response = await recyclingAPI.submitRecyclingReceipt(receiptData)
             if (response.success) {
               ElMessage.success('凭证提交成功，等待审核')
               resetForm()

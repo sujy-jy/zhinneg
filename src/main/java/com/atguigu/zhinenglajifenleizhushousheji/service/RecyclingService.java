@@ -55,6 +55,16 @@ public class RecyclingService {
     @Transactional
     public RecyclingReceipt submitRecyclingReceipt(RecyclingReceipt receipt) {
         try {
+            // 设置创建时间
+            if (receipt.getCreateTime() == null) {
+                receipt.setCreateTime(java.time.LocalDateTime.now());
+            }
+            
+            // 设置默认状态
+            if (receipt.getStatus() == null || receipt.getStatus().isEmpty()) {
+                receipt.setStatus("待审核");
+            }
+            
             // 计算积分和碳减排量
             GarbageInfo garbageInfo = getGarbageInfoByName(receipt.getGarbageName());
             if (garbageInfo != null && receipt.getWeight() != null) {
