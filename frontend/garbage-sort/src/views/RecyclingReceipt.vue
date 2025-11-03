@@ -169,7 +169,7 @@ export default {
     const onGarbageChange = async (garbageName) => {
       try {
         const response = await recyclingAPI.getGarbageRecyclingInfo(garbageName)
-        if (response.success) {
+        if (response.data) {
           selectedGarbage.value = response.data
         } else {
           ElMessage.error(response.errorMsg || '获取垃圾信息失败')
