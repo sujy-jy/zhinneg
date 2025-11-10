@@ -2,6 +2,11 @@
   <div class="image-recognition">
     <el-page-header @back="goBack" content="图像识别" />
     
+    <div class="page-header">
+      <h1>智能图像识别</h1>
+      <p>拍照识别垃圾类型，助力绿色生活</p>
+    </div>
+    
     <el-row :gutter="20">
       <el-col :span="12">
         <el-card class="upload-section">
@@ -159,24 +164,32 @@
             <h3><el-icon><Document /></el-icon>常见垃圾示例</h3>
           </div>
           
-          <h4>可回收垃圾</h4>
-          <div class="example-grid">
-            <el-tag v-for="item in recyclableExamples" :key="item" type="success">{{ item }}</el-tag>
+          <div class="category-section">
+            <h4 class="category-title recyclable">可回收垃圾</h4>
+            <div class="example-grid">
+              <el-tag v-for="item in recyclableExamples" :key="item" type="success">{{ item }}</el-tag>
+            </div>
           </div>
           
-          <h4>有害垃圾</h4>
-          <div class="example-grid">
-            <el-tag v-for="item in hazardousExamples" :key="item" type="danger">{{ item }}</el-tag>
+          <div class="category-section">
+            <h4 class="category-title hazardous">有害垃圾</h4>
+            <div class="example-grid">
+              <el-tag v-for="item in hazardousExamples" :key="item" type="danger">{{ item }}</el-tag>
+            </div>
           </div>
           
-          <h4>厨余垃圾</h4>
-          <div class="example-grid">
-            <el-tag v-for="item in kitchenExamples" :key="item" type="warning">{{ item }}</el-tag>
+          <div class="category-section">
+            <h4 class="category-title kitchen">厨余垃圾</h4>
+            <div class="example-grid">
+              <el-tag v-for="item in kitchenExamples" :key="item" type="warning">{{ item }}</el-tag>
+            </div>
           </div>
           
-          <h4>其他垃圾</h4>
-          <div class="example-grid">
-            <el-tag v-for="item in otherExamples" :key="item" type="info">{{ item }}</el-tag>
+          <div class="category-section">
+            <h4 class="category-title other">其他垃圾</h4>
+            <div class="example-grid">
+              <el-tag v-for="item in otherExamples" :key="item" type="info">{{ item }}</el-tag>
+            </div>
           </div>
         </el-card>
       </el-col>
@@ -466,23 +479,76 @@ export default {
 <style scoped>
 .image-recognition {
   padding: 20px;
-  background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
+  background: linear-gradient(135deg, #e0f7e0 0%, #c8e6c9 100%);
   min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+.image-recognition::before {
+  content: "";
+  position: absolute;
+  top: -50px;
+  right: -50px;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: rgba(76, 175, 80, 0.1);
+  z-index: 0;
+}
+
+.image-recognition::after {
+  content: "";
+  position: absolute;
+  bottom: -80px;
+  left: -30px;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: rgba(139, 195, 74, 0.1);
+  z-index: 0;
+}
+
+.page-header {
+  text-align: center;
+  margin-bottom: 30px;
+  position: relative;
+  z-index: 1;
+}
+
+.page-header h1 {
+  font-size: 2.5rem;
+  color: #2e7d32;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.page-header p {
+  font-size: 1.1rem;
+  color: #4caf50;
+  margin-bottom: 0;
 }
 
 .upload-section,
 .result-section,
 .examples-section {
   margin-bottom: 20px;
-  border-radius: 12px;
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  border: none;
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(10px);
 }
 
 .upload-section :deep(.el-card__header),
 .result-section :deep(.el-card__header),
 .examples-section :deep(.el-card__header) {
-  border-bottom: 1px solid #ebeef5;
+  border-bottom: 1px solid #e8f5e9;
   padding: 15px 20px;
+  background: rgba(76, 175, 80, 0.05);
 }
 
 .upload-section :deep(.el-card__header) h3,
@@ -492,7 +558,31 @@ export default {
   align-items: center;
   gap: 10px;
   margin: 0;
-  color: #303133;
+  color: #2e7d32;
+  font-weight: 600;
+}
+
+.upload-demo :deep(.el-upload) {
+  width: 100%;
+}
+
+.upload-demo :deep(.el-upload-dragger) {
+  width: 100%;
+  border: 2px dashed #81c784;
+  border-radius: 12px;
+  background: rgba(232, 245, 233, 0.5);
+  transition: all 0.3s ease;
+}
+
+.upload-demo :deep(.el-upload-dragger:hover) {
+  border-color: #4caf50;
+  background: rgba(222, 240, 223, 0.7);
+}
+
+.upload-demo :deep(.el-upload-dragger .el-icon-upload) {
+  font-size: 67px;
+  color: #4caf50;
+  margin: 20px 0;
 }
 
 .preview-container {
@@ -503,150 +593,264 @@ export default {
 .preview-image {
   max-width: 100%;
   max-height: 300px;
-  border-radius: 8px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e0e0e0;
 }
 
 .action-buttons {
   text-align: center;
+  margin-top: 20px;
+}
+
+.action-buttons :deep(.el-button) {
+  background: linear-gradient(135deg, #4caf50, #2e7d32);
+  border: none;
+  padding: 12px 24px;
+  font-size: 16px;
+  border-radius: 30px;
+  box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+  transition: all 0.3s ease;
+}
+
+.action-buttons :deep(.el-button:hover) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+  background: linear-gradient(135deg, #43a047, #1b5e20);
+}
+
+.action-buttons :deep(.el-button:disabled) {
+  background: #cccccc;
+  box-shadow: none;
 }
 
 .result-content {
   padding: 20px 0;
 }
 
-.overall-result {
-  margin-top: 30px;
+.result-main {
+  text-align: center;
+  padding: 20px;
+  background: rgba(232, 245, 233, 0.5);
+  border-radius: 12px;
+  margin-bottom: 20px;
 }
 
 .garbage-name {
-  font-size: 24px;
+  font-size: 28px;
   font-weight: bold;
   margin: 15px 0;
-  color: #303133;
+  color: #2e7d32;
 }
 
-.description,
-.processing-method {
-  margin: 10px 0;
-  color: #606266;
+.category :deep(.el-tag) {
+  font-size: 16px;
+  padding: 10px 20px;
+  border-radius: 30px;
+  border: none;
+  font-weight: 600;
 }
 
-.carbon-info {
-  margin-top: 15px;
+.confidence {
+  font-size: 16px;
+  color: #666;
+  margin-top: 10px;
+}
+
+.result-details h4 {
+  color: #2e7d32;
+  margin-top: 20px;
+  margin-bottom: 10px;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.result-details p {
+  color: #666;
+  line-height: 1.6;
+  font-size: 15px;
 }
 
 .example-grid {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin: 15px 0;
+  margin: 15px 0 25px 0;
 }
 
 .example-grid .el-tag {
   margin: 5px;
+  border-radius: 20px;
+  padding: 8px 15px;
+  background: rgba(232, 245, 233, 0.7);
+  border: 1px solid #c8e6c9;
+  color: #2e7d32;
 }
 
-.alternatives-section {
-  margin-top: 30px;
+.example-grid .el-tag:hover {
+  background: #c8e6c9;
+  transform: translateY(-2px);
+  transition: all 0.3s ease;
 }
 
-.alternatives-section h4 {
+.category-section {
+  margin-bottom: 25px;
+}
+
+.category-title {
+  color: #2e7d32;
+  padding-left: 10px;
+  border-left: 4px solid #4caf50;
   margin-bottom: 15px;
-  color: #303133;
+  font-weight: 600;
 }
 
-.alternative-card {
-  margin-bottom: 15px;
+.category-title.recyclable {
+  border-color: #4caf50;
 }
 
-.alternative-content h5 {
-  margin: 0 0 10px 0;
-  color: #303133;
+.category-title.hazardous {
+  border-color: #f44336;
 }
 
-.brand {
-  color: #909399;
-  font-size: 14px;
-  margin-bottom: 10px;
+.category-title.kitchen {
+  border-color: #ff9800;
 }
 
-.description {
-  color: #606266;
-  margin-bottom: 15px;
-}
-
-.comparison-info {
-  margin: 15px 0;
-}
-
-.degradation-comparison,
-.carbon-comparison {
-  margin-bottom: 10px;
-}
-
-.carbon-saving {
-  color: #67C23A;
-  font-weight: bold;
-}
-
-.disposal-instructions {
-  margin: 15px 0;
-  padding: 10px;
-  background-color: #f4f4f5;
-  border-radius: 4px;
-}
-
-.purchase-link {
-  text-align: right;
-  margin-top: 15px;
+.category-title.other {
+  border-color: #9e9e9e;
 }
 
 .recycling-info {
-  background-color: #f0f9eb;
-  border: 1px solid #e1f3d8;
-  border-radius: 8px;
-  padding: 15px;
-  margin-top: 15px;
+  background-color: #e8f5e9;
+  border: 1px solid #c8e6c9;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 20px;
 }
 
 .recycling-info h4 {
-  margin: 0 0 10px 0;
-  color: #67c23a;
+  margin: 0 0 15px 0;
+  color: #2e7d32;
   display: flex;
   align-items: center;
   gap: 8px;
+  font-size: 18px;
 }
 
 .recycling-info p {
   margin: 8px 0;
-  color: #606266;
-  line-height: 1.5;
+  color: #666;
+  line-height: 1.6;
 }
 
 .recycling-info .highlight {
-  color: #67c23a;
+  color: #2e7d32;
   font-weight: bold;
 }
 
 .lifecycle-info {
-  background-color: #ecf5ff;
-  border: 1px solid #d9ecff;
-  border-radius: 8px;
-  padding: 15px;
-  margin-top: 15px;
+  background-color: #e3f2fd;
+  border: 1px solid #bbdefb;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 20px;
 }
 
 .lifecycle-info h4 {
-  margin: 0 0 10px 0;
-  color: #409eff;
+  margin: 0 0 15px 0;
+  color: #1976d2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+}
+
+.lifecycle-info p {
+  margin: 8px 0;
+  color: #666;
+  line-height: 1.6;
+}
+
+.complex-steps {
+  margin-top: 20px;
+}
+
+.complex-steps h4 {
+  color: #2e7d32;
+  margin-bottom: 15px;
+  font-size: 18px;
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.lifecycle-info p {
+.special-handling {
+  background-color: #fff3e0;
+  border: 1px solid #ffe0b2;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 20px;
+}
+
+.special-handling h4 {
+  margin: 0 0 15px 0;
+  color: #ef6c00;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+}
+
+.special-handling p {
   margin: 8px 0;
-  color: #606266;
-  line-height: 1.5;
+  color: #666;
+  line-height: 1.6;
+}
+
+.result-actions {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 20px;
+  padding: 20px;
+  border-top: 1px solid #eee;
+}
+
+.result-actions :deep(.el-button) {
+  border-radius: 30px;
+  padding: 10px 20px;
+}
+
+.result-actions :deep(.el-button--success) {
+  background: linear-gradient(135deg, #4caf50, #2e7d32);
+  border: none;
+}
+
+@media (max-width: 768px) {
+  .image-recognition {
+    padding: 10px;
+  }
+  
+  .page-header h1 {
+    font-size: 2rem;
+  }
+  
+  .el-col {
+    width: 100%;
+    margin-bottom: 20px;
+  }
+  
+  .result-actions {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .result-actions :deep(.el-button) {
+    width: 80%;
+    margin-bottom: 10px;
+  }
 }
 </style>
