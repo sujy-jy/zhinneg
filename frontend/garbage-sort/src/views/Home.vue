@@ -23,8 +23,8 @@
         <h1>智能垃圾分类助手</h1>
       </div>
       <div class="quick-actions">
-        <el-button type="primary" @click="goToTextSearch" circle>
-          <el-icon :size="20"><Search /></el-icon>
+        <el-button type="primary" @click="goToImageRecognition" circle>
+          <el-icon :size="20"><Picture /></el-icon>
         </el-button>
       </div>
     </div>
@@ -52,44 +52,6 @@
               </div>
             </div>
           </el-tab-pane>
-          <el-tab-pane label="文本搜索" name="text">
-            <div class="tool-card">
-              <div class="icon">
-                <el-icon :size="40" color="#67C23A"><Document /></el-icon>
-              </div>
-              <div class="tool-info">
-                <h3>文本搜索</h3>
-                <p>输入垃圾名称查询分类</p>
-                <!-- 搜索框 -->
-                <div class="search-box">
-                  <el-input
-                    ref="searchInput"
-                    v-model="searchText"
-                    placeholder="请输入垃圾名称"
-                    @keyup.enter="performTextSearch"
-                    clearable
-                  >
-                    <template #append>
-                      <el-button @click="performTextSearch">
-                        <el-icon><Search /></el-icon>
-                      </el-button>
-                    </template>
-                  </el-input>
-                  <!-- 联想下拉 -->
-                  <div v-if="searchSuggestions.length > 0 && searchText" class="suggestions-dropdown">
-                    <div 
-                      v-for="suggestion in searchSuggestions" 
-                      :key="suggestion"
-                      class="suggestion-item"
-                      @click="selectSuggestion(suggestion)"
-                    >
-                      {{ suggestion }}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </el-tab-pane>
         </el-tabs>
       </div>
 
@@ -102,12 +64,6 @@
               <el-icon :size="24" color="#409EFF"><Picture /></el-icon>
             </div>
             <span>图像识别</span>
-          </div>
-          <div class="quick-access-item" @click="goToTextSearchTab">
-            <div class="icon">
-              <el-icon :size="24" color="#67C23A"><Document /></el-icon>
-            </div>
-            <span>文本搜索</span>
           </div>
           <div class="quick-access-item" @click="goToCarbonFootprint">
             <div class="icon">
@@ -640,11 +596,6 @@ export default {
       treeCount: 0
     })
     
-    // 文本搜索相关
-    const searchText = ref('')
-    const searchSuggestions = ref([])
-    const searchInput = ref(null)
-    
     // 记录相关
     const recordsEmpty = ref(true)
     const isRecordsIconPulsing = ref(false)
@@ -698,14 +649,6 @@ export default {
       { color: '#38B09D', percentage: 100 }
     ])
 
-    // 模拟搜索建议
-    const allGarbageNames = [
-      '矿泉水瓶', '塑料袋', '废纸', '电池', '玻璃瓶', 
-      '易拉罐', '旧衣服', '剩菜剩饭', '过期药品', '废灯管',
-      '纽扣电池', '干电池', '锂电池', '泡沫塑料', '快递盒',
-      '落叶', '果皮', '骨头', '陶瓷', '烟蒂'
-    ]
-
     const showFeedback = (message, showTree = false, carbonReduction = 0, treeCount = 0) => {
       feedbackDialog.value = {
         visible: true,
@@ -732,38 +675,6 @@ export default {
     
     const handleTabChange = (tabName) => {
       // 标签切换时的处理
-      if (tabName === 'text') {
-        // 自动聚焦搜索框
-        nextTick(() => {
-          if (searchInput.value) {
-            searchInput.value.focus()
-          }
-        })
-      }
-    }
-    
-    const performTextSearch = () => {
-      if (searchText.value && searchText.value.trim()) {
-        // 模拟搜索操作
-        showFeedback(`识别到：${searchText.value} 可回收物`, true, 0.1, 2)
-        searchSuggestions.value = []
-      }
-    }
-    
-    const selectSuggestion = (suggestion) => {
-      searchText.value = suggestion
-      performTextSearch()
-    }
-    
-    // 监听搜索文本变化，提供联想建议
-    const updateSuggestions = () => {
-      if (searchText.value && searchText.value.trim()) {
-        searchSuggestions.value = allGarbageNames.filter(name => 
-          name.includes(searchText.value.trim())
-        ).slice(0, 5)
-      } else {
-        searchSuggestions.value = []
-      }
     }
     
     const goToImageRecognition = () => {
@@ -783,19 +694,6 @@ export default {
       }, 3000)
     }
     
-    const goToTextSearchTab = () => {
-      activeTab.value = 'text'
-      // 模拟操作反馈
-      showFeedback('文本搜索功能已启动', true, 0.05, 1)
-    }
-    
-    const goToTextSearch = () => {
-      activeTab.value = 'text'
-      router.push('/text')
-      // 模拟操作反馈
-      showFeedback('文本搜索功能已启动', true, 0.05, 1)
-    }
-    
     const goToGarbageThrow = () => {
       router.push('/throw')
       // 模拟操作反馈
@@ -812,9 +710,6 @@ export default {
         isSaplingGrowing.value = false
       }, 1000)
     }
-    
-
-
     
     const goToRecords = () => {
       router.push('/records')
@@ -874,8 +769,6 @@ export default {
       // 模拟操作反馈
       showFeedback('您为地球减少 0.5kg 碳排！', true, 0.5, 10)
     }
-    
-    
     
     const goToSettings = () => {
       router.push('/settings')
@@ -1150,9 +1043,6 @@ export default {
       })
     })
     
-    // 监听搜索文本变化
-    const searchTextWatcher = ref(null)
-    
     // 初始化动态背景效果
     const initDynamicBackground = () => {
       // 创建星光粒子效果
@@ -1189,27 +1079,14 @@ export default {
     }
     
     onMounted(() => {
-      // 监听搜索文本变化
-      searchTextWatcher.value = setInterval(updateSuggestions, 300)
-      
       // 初始化动态背景
       initDynamicBackground()
-    })
-    
-    onUnmounted(() => {
-      // 清理监听器
-      if (searchTextWatcher.value) {
-        clearInterval(searchTextWatcher.value)
-      }
     })
     
     return {
       activeTab,
       activeKnowledgePanels,
       feedbackDialog,
-      searchText,
-      searchSuggestions,
-      searchInput,
       recordsEmpty,
       showLeafAnimation,
       showSoundWave,
@@ -1226,11 +1103,7 @@ export default {
       voiceInputDialog,
       chatMessagesRef,
       handleTabChange,
-      performTextSearch,
-      selectSuggestion,
       goToImageRecognition,
-      goToTextSearch,
-      goToTextSearchTab,
       goToGarbageThrow,
       goToCarbonFootprint,
       goToRecords,

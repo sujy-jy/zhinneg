@@ -24,13 +24,27 @@ public class RecordController {
      */
     @PostMapping("/save")
     public GarbageRecord saveRecord(@RequestBody GarbageRecord record, HttpSession session) {
-        // 从session中获取用户ID
-        Long userId = (Long) session.getAttribute("userId");
-        if (userId == null) {
-            throw new IllegalStateException("用户未登录");
+        try {
+            // 从session中获取用户ID
+            Long userId = (Long) session.getAttribute("userId");
+            if (userId == null) {
+                // 如果session中没有userId，尝试从record中获取
+                if (record.getUserId() != null && !record.getUserId().isEmpty()) {
+                    // 如果record中已经有userId，直接使用
+                    // 这是为了兼容前端直接传递userId的情况
+                } else {
+                    // 如果都没有，使用匿名用户
+                    record.setUserId("anonymous");
+                }
+            } else {
+                record.setUserId(userId.toString());
+            }
+            
+            return recordService.saveRecord(record);
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw e;
         }
-        record.setUserId(userId.toString());
-        return recordService.saveRecord(record);
     }
 
     /**

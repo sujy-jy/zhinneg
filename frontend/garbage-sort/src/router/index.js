@@ -3,7 +3,6 @@ import Login from '@/views/Login.vue'
 import Register from '@/views/Register.vue'
 import Home from '@/views/Home.vue'
 import ImageRecognition from '@/views/ImageRecognition.vue'
-import TextSearch from '@/views/TextSearch.vue'
 import GarbageThrow from '@/views/GarbageThrow.vue'
 import CarbonFootprint from '@/views/CarbonFootprint.vue'
 import Records from '@/views/Records.vue'
@@ -43,11 +42,6 @@ const routes = [
     path: '/image',
     name: 'ImageRecognition',
     component: ImageRecognition
-  },
-  {
-    path: '/text',
-    name: 'TextSearch',
-    component: TextSearch
   },
   {
     path: '/throw',

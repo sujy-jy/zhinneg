@@ -38,23 +38,6 @@ export const imageAPI = {
   }
 }
 
-// 文本搜索相关API
-export const searchAPI = {
-  // 文本搜索
-  searchText(keyword) {
-    return request.get('/search/text', { params: { keyword } })
-  },
-  
-  // 获取热门搜索
-  getPopular() {
-    return request.get('/search/popular')
-  },
-  // 按分类搜索
-  searchByCategory(category, keyword) {
-    return request.get('/search/category', { params: { category, keyword } })
-  }
-}
-
 // 语音识别相关API
 export const speechAPI = {
   // 上传音频文件进行语音识别和垃圾分类查询
@@ -77,19 +60,24 @@ export const speechAPI = {
 export const recordAPI = {
   // 保存垃圾分类记录
   saveRecord(record) {
-    return request.post('/records/save', record)
+    return request.post('/records/save', record, {
+      withCredentials: true // 确保携带cookie/session信息
+    })
   },
   
   // 获取用户的识别记录
   getRecordsByUserId(userId, page = 0, size = 10) {
     return request.get(`/records/user/${userId}`, {
-      params: { page, size }
+      params: { page, size },
+      withCredentials: true // 确保携带cookie/session信息
     })
   },
   
   // 删除识别记录
   deleteRecord(recordId) {
-    return request.delete(`/records/${recordId}`)
+    return request.delete(`/records/${recordId}`, {
+      withCredentials: true // 确保携带cookie/session信息
+    })
   }
 }
 
