@@ -467,12 +467,6 @@
               :disabled="aiChatDialog.loading"
               clearable
             >
-              <template #prepend>
-                <el-button @click="toggleVoiceInput" :loading="aiChatDialog.voiceLoading">
-                  <el-icon v-if="!aiChatDialog.voiceLoading"><Microphone /></el-icon>
-                  <el-icon v-else><Loading /></el-icon>
-                </el-button>
-              </template>
               <template #append>
                 <el-button 
                   @click="sendAIQuestion" 
@@ -488,35 +482,6 @@
         </div>
       </div>
     </el-dialog>
-    
-    <!-- 语音输入提示对话框 -->
-    <el-dialog v-model="voiceInputDialog.visible" title="语音输入" width="400px" custom-class="voice-input-dialog">
-      <div class="voice-input-content">
-        <div class="voice-visualizer" :class="{ 'recording': voiceInputDialog.isRecording }">
-          <div class="bar"></div>
-          <div class="bar"></div>
-          <div class="bar"></div>
-          <div class="bar"></div>
-          <div class="bar"></div>
-        </div>
-        <p class="voice-instruction">{{ voiceInputDialog.instruction }}</p>
-        <div class="voice-tips">
-          <p>提示：请说"废旧电池属于什么垃圾？"</p>
-        </div>
-      </div>
-      <template #footer>
-        <span class="dialog-footer">
-          <el-button @click="cancelVoiceInput">取消</el-button>
-          <el-button 
-            type="primary" 
-            @click="stopVoiceInput" 
-            :disabled="!voiceInputDialog.isRecording"
-          >
-            完成输入
-          </el-button>
-        </span>
-      </template>
-    </el-dialog>
   </div>
 </template>
 
@@ -526,7 +491,6 @@ import { useRouter } from 'vue-router'
 import { 
   Picture, 
   Document, 
-  Microphone, 
   Position, 
   DataAnalysis, 
   Tickets, 
@@ -559,7 +523,6 @@ export default {
   components: {
     Picture,
     Document,
-    Microphone,
     Position,
     DataAnalysis,
     Tickets,
@@ -615,7 +578,6 @@ export default {
     const aiChatDialog = ref({
       visible: false,
       loading: false,
-      voiceLoading: false,
       input: '',
       messages: [
         {
@@ -631,14 +593,6 @@ export default {
         '🌍 如何减少碳排放？',
         '💡 有哪些环保小习惯？'
       ]
-    })
-    
-    // 语音输入相关
-    const voiceInputDialog = ref({
-      visible: false,
-      isRecording: false,
-      instruction: '点击下方按钮开始语音输入',
-      recognition: null
     })
     
     const chatMessagesRef = ref(null)
@@ -872,77 +826,6 @@ export default {
       sendAIQuestion()
     }
     
-    // 切换语音输入
-    const toggleVoiceInput = async () => {
-      if (aiChatDialog.value.voiceLoading) return
-      
-      // 检查浏览器是否支持语音识别
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
-      if (!SpeechRecognition) {
-        showFeedback('您的浏览器不支持语音识别功能', false)
-        return
-      }
-      
-      aiChatDialog.value.voiceLoading = true
-      
-      try {
-        voiceInputDialog.value.visible = true
-        voiceInputDialog.value.isRecording = true
-        voiceInputDialog.value.instruction = '正在录音，请说话...'
-        
-        // 初始化语音识别
-        if (!voiceInputDialog.value.recognition) {
-          voiceInputDialog.value.recognition = new SpeechRecognition()
-          voiceInputDialog.value.recognition.lang = 'zh-CN'
-          voiceInputDialog.value.recognition.continuous = false
-          voiceInputDialog.value.recognition.interimResults = false
-          
-          voiceInputDialog.value.recognition.onresult = (event) => {
-            const transcript = event.results[0][0].transcript
-            aiChatDialog.value.input = transcript
-            voiceInputDialog.value.instruction = '识别完成'
-          }
-          
-          voiceInputDialog.value.recognition.onerror = (event) => {
-            console.error('语音识别错误:', event.error)
-            voiceInputDialog.value.instruction = '识别出错，请重试'
-            showFeedback('语音识别出错，请重试', false)
-          }
-          
-          voiceInputDialog.value.recognition.onend = () => {
-            voiceInputDialog.value.isRecording = false
-          }
-        }
-        
-        // 开始语音识别
-        voiceInputDialog.value.recognition.start()
-      } catch (error) {
-        console.error('语音识别初始化失败:', error)
-        voiceInputDialog.value.visible = false
-        showFeedback('语音识别初始化失败', false)
-      } finally {
-        aiChatDialog.value.voiceLoading = false
-      }
-    }
-    
-    // 停止语音输入
-    const stopVoiceInput = () => {
-      if (voiceInputDialog.value.recognition && voiceInputDialog.value.isRecording) {
-        voiceInputDialog.value.recognition.stop()
-      }
-      voiceInputDialog.value.visible = false
-    }
-    
-    // 取消语音输入
-    const cancelVoiceInput = () => {
-      if (voiceInputDialog.value.recognition && voiceInputDialog.value.isRecording) {
-        voiceInputDialog.value.recognition.stop()
-      }
-      voiceInputDialog.value.visible = false
-      voiceInputDialog.value.isRecording = false
-      voiceInputDialog.value.instruction = '点击下方按钮开始语音输入'
-    }
-    
     // 发送AI问题
     const sendAIQuestion = async () => {
       if (!aiChatDialog.value.input.trim() || aiChatDialog.value.loading) return
@@ -1100,7 +983,6 @@ export default {
       showTreeGrowAnimation,
       // 智能问答相关
       aiChatDialog,
-      voiceInputDialog,
       chatMessagesRef,
       handleTabChange,
       goToImageRecognition,
@@ -1130,9 +1012,6 @@ export default {
       exportAIChat,
       openFeedbackDialog,
       selectQuickQuestion,
-      toggleVoiceInput,
-      stopVoiceInput,
-      cancelVoiceInput,
       sendAIQuestion
     }
   }
@@ -2391,67 +2270,6 @@ export default {
 .chat-input {
   display: flex;
   gap: 10px;
-}
-
-/* 语音输入对话框样式 */
-.voice-input-dialog {
-  border-radius: 12px;
-}
-
-.voice-input-content {
-  text-align: center;
-  padding: 20px;
-}
-
-.voice-visualizer {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100px;
-  gap: 5px;
-  margin-bottom: 20px;
-}
-
-.voice-visualizer .bar {
-  width: 8px;
-  height: 30px;
-  background: #409EFF;
-  border-radius: 4px;
-  transition: height 0.2s ease;
-}
-
-.voice-visualizer.recording .bar {
-  animation: voiceAnimation 0.8s infinite ease-in-out;
-}
-
-.voice-visualizer.recording .bar:nth-child(1) { animation-delay: 0s; }
-.voice-visualizer.recording .bar:nth-child(2) { animation-delay: 0.1s; }
-.voice-visualizer.recording .bar:nth-child(3) { animation-delay: 0.2s; }
-.voice-visualizer.recording .bar:nth-child(4) { animation-delay: 0.3s; }
-.voice-visualizer.recording .bar:nth-child(5) { animation-delay: 0.4s; }
-
-@keyframes voiceAnimation {
-  0%, 100% { height: 30px; }
-  50% { height: 60px; }
-}
-
-.voice-instruction {
-  font-size: 16px;
-  margin: 15px 0;
-  color: #303133;
-}
-
-.voice-tips {
-  background: #e8f5e9;
-  padding: 10px;
-  border-radius: 8px;
-  margin-top: 15px;
-}
-
-.voice-tips p {
-  margin: 0;
-  font-size: 14px;
-  color: #67C23A;
 }
 
 /* 响应式设计 */

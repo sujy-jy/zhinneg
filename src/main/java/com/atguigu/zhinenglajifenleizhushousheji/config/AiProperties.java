@@ -13,7 +13,6 @@ public class AiProperties {
     
     private ImageProperties image = new ImageProperties();
     private EmbeddingProperties embedding = new EmbeddingProperties();
-    private SpeechProperties speech = new SpeechProperties();
     
     @Data
     public static class ImageProperties {
@@ -26,17 +25,5 @@ public class AiProperties {
     public static class EmbeddingProperties {
         private String model;
         private Integer vectorDim;
-    }
-    
-    @Data
-    public static class SpeechProperties {
-        private BaiduSpeechProperties baidu = new BaiduSpeechProperties();
-    }
-    
-    @Data
-    public static class BaiduSpeechProperties {
-        private String appId;
-        private String apiKey;
-        private String secretKey;
     }
 }

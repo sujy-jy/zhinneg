@@ -38,24 +38,6 @@ export const imageAPI = {
   }
 }
 
-// 语音识别相关API
-export const speechAPI = {
-  // 上传音频文件进行语音识别和垃圾分类查询
-  recognizeSpeech(audioFile, userId = 'anonymous') {
-    // 检查文件大小
-    if (audioFile.size > 50 * 1024 * 1024) { // 50MB
-      throw new Error('音频文件过大，请选择小于50MB的音频文件');
-    }
-    
-    const formData = new FormData()
-    formData.append('audioFile', audioFile)
-    formData.append('userId', userId)
-    return request.post('/speech/recognize', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' }
-    })
-  }
-}
-
 // 记录相关API
 export const recordAPI = {
   // 保存垃圾分类记录

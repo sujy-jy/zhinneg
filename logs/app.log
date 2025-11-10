@@ -850,3 +850,89 @@ com.atguigu.zhinenglajifenleizhushousheji.exception.BusinessException: 图像识
 2025-11-10 18:15:00.349 [http-nio-8080-exec-8] INFO  c.a.z.c.ImageRecognitionController - 图像识别请求处理完成，结果: 成功
 2025-11-10 18:15:00.349 [http-nio-8080-exec-8] INFO  c.a.z.c.ImageRecognitionController - 识别到 1 个垃圾物品
 2025-11-10 18:15:21.228 [http-nio-8080-exec-1] INFO  c.a.z.c.CarbonFootprintController - 获取用户 1 的碳足迹数据
+2025-11-10 18:24:06.999 [http-nio-8080-exec-2] INFO  c.a.z.c.ImageRecognitionController - 收到文件上传请求，文件名: 微信图片_20251018164104_589_9.jpg, 文件大小: 107459 bytes, 用户ID: 1
+2025-11-10 18:24:07.001 [http-nio-8080-exec-2] INFO  c.a.z.c.ImageRecognitionController - 文件转换为Base64完成，Base64字符串长度: 143280
+2025-11-10 18:24:07.001 [http-nio-8080-exec-2] INFO  c.a.z.c.ImageRecognitionController - 收到图像识别请求，用户ID: 1, Base64数据长度: 143280
+2025-11-10 18:24:07.001 [http-nio-8080-exec-2] INFO  c.a.z.s.GarbageRecognitionService - 用户 1 开始识别垃圾
+2025-11-10 18:24:07.001 [http-nio-8080-exec-2] INFO  c.a.z.ai.DashScopeImageModel - 开始调用DashScope图像识别API，Base64数据长度: 143280
+2025-11-10 18:24:16.289 [http-nio-8080-exec-2] INFO  c.a.z.ai.DashScopeImageModel - DashScope API调用成功
+2025-11-10 18:24:16.289 [http-nio-8080-exec-2] INFO  c.a.z.ai.DashScopeImageModel - 开始解析识别结果
+2025-11-10 18:24:16.289 [http-nio-8080-exec-2] INFO  c.a.z.ai.DashScopeImageModel - API返回内容: ```json
+[
+  {
+    "name": "塑料瓶",
+    "category": "可回收垃圾",
+    "confidence": 0.98,
+    "suggestion": "请清洗干净后压扁，放入可回收垃圾桶。",
+    "complexProcessingSteps": [
+      "1. 清洗瓶内残留物",
+      "2. 移除瓶盖和标签",
+      "3. 压扁塑料瓶以节省空间"
+    ],
+    "specialHandling": "",
+    "carbonReductionCoefficient": 0.15,
+    "unit": "个",
+    "recyclingValue": 0.05,
+    "environmentalTip": "塑料瓶回收后可制成新瓶子或纺织品，减少资源浪费。",
+    "degradationTime": 450
+  },
+  {
+    "name": "纸团",
+    "category": "可回收垃圾",
+    "confidence": 0.97,
+    "suggestion": "请直接投入可回收垃圾桶。",
+    "complexProcessingSteps": [
+      "1. 确保纸团干燥无油污",
+      "2. 直接投入可回收垃圾桶"
+    ],
+    "specialHandling": "",
+    "carbonReductionCoefficient": 0.02,
+    "unit": "个",
+    "recyclingValue": 0.01,
+    "environmentalTip": "干净的纸张可以有效回收利用，减少森林砍伐。",
+    "degradationTime": 2
+  },
+  {
+    "name": "易拉罐",
+    "category": "可回收垃圾",
+    "confidence": 0.96,
+    "suggestion": "请清洗干净后投入可回收垃圾桶。",
+    "complexProcessingSteps": [
+      "1. 清洗罐内残留物",
+      "2. 确保罐体无尖锐边缘",
+      "3. 投入可回收垃圾桶"
+    ],
+    "specialHandling": "",
+    "carbonReductionCoefficient": 0.20,
+    "unit": "个",
+    "recyclingValue": 0.15,
+    "environmentalTip": "金属易拉罐回收后可无限循环使用，节约能源。",
+    "degradationTime": 100
+  },
+  {
+    "name": "香蕉皮",
+    "category": "厨余垃圾",
+    "confidence": 0.99,
+    "suggestion": "请放入厨余垃圾桶，可用于堆肥。",
+    "complexProcessingSteps": [
+      "1. 分离果皮与其他垃圾",
+      "2. 投入厨余垃圾桶",
+      "3. 可用于家庭堆肥或社区 composting"
+    ],
+    "specialHandling": "",
+    "carbonReductionCoefficient": 0.05,
+    "unit": "个",
+    "recyclingValue": 0.02,
+    "environmentalTip": "厨余垃圾通过堆肥可转化为有机肥料，改善土壤质量。",
+    "degradationTime": 1
+  }
+]
+```
+2025-11-10 18:24:16.290 [http-nio-8080-exec-2] INFO  c.a.z.ai.DashScopeImageModel - 解析后的识别结果数量: 4
+2025-11-10 18:24:16.290 [http-nio-8080-exec-2] INFO  c.a.z.ai.DashScopeImageModel - 结果1: 名称=塑料瓶, 分类=可回收垃圾, 置信度=0.98, 建议=请清洗干净后压扁，放入可回收垃圾桶。
+2025-11-10 18:24:16.290 [http-nio-8080-exec-2] INFO  c.a.z.ai.DashScopeImageModel - 结果2: 名称=纸团, 分类=可回收垃圾, 置信度=0.97, 建议=请直接投入可回收垃圾桶。
+2025-11-10 18:24:16.290 [http-nio-8080-exec-2] INFO  c.a.z.ai.DashScopeImageModel - 结果3: 名称=易拉罐, 分类=可回收垃圾, 置信度=0.96, 建议=请清洗干净后投入可回收垃圾桶。
+2025-11-10 18:24:16.290 [http-nio-8080-exec-2] INFO  c.a.z.ai.DashScopeImageModel - 结果4: 名称=瓜果皮, 分类=厨余垃圾, 置信度=0.99, 建议=请投放至厨余垃圾桶。
+2025-11-10 18:24:16.318 [http-nio-8080-exec-2] INFO  c.a.z.c.ImageRecognitionController - 图像识别请求处理完成，结果: 成功
+2025-11-10 18:24:16.319 [http-nio-8080-exec-2] INFO  c.a.z.c.ImageRecognitionController - 识别到 4 个垃圾物品
+2025-11-10 18:24:32.639 [http-nio-8080-exec-4] INFO  c.a.z.c.CarbonFootprintController - 获取用户 1 的碳足迹数据
