@@ -4,8 +4,22 @@
       <el-page-header @back="goBack" content="图像识别" />
       
       <div class="page-header">
-        <h1>智能图像识别</h1>
-        <p>拍照识别垃圾类型，助力绿色生活</p>
+        <div class="header-content">
+          <h1 class="main-title">
+            <span class="title-icon"><el-icon><Camera /></el-icon></span>
+            智能图像识别
+          </h1>
+          <div class="subtitle-section">
+            <p class="subtitle-item">
+              <el-icon><Picture /></el-icon>
+              拍照识别垃圾类型
+            </p>
+            <p class="subtitle-item">
+              <el-icon><Lightning /></el-icon>
+              助力绿色生活
+            </p>
+          </div>
+        </div>
       </div>
       
       <el-row :gutter="40" class="main-content">
@@ -44,6 +58,27 @@
                   <el-icon><MagicStick /></el-icon>
                   开始识别
                 </el-button>
+                
+                <!-- 添加示例图片入口 -->
+                <el-button @click="showExampleImages" type="info" size="large">
+                  <el-icon><Picture /></el-icon>
+                  示例图片
+                </el-button>
+              </div>
+            </div>
+          </el-card>
+          
+          <!-- 添加垃圾分类知识小贴士模块 -->
+          <el-card class="tips-section" v-if="!showResult">
+            <div slot="header">
+              <h3><el-icon><Lightning /></el-icon>垃圾分类知识小贴士</h3>
+            </div>
+            
+            <div class="tips-content">
+              <div class="tip-item" v-for="(tip, index) in garbageTips" :key="index">
+                <el-tag :type="tip.type">{{ tip.category }}</el-tag>
+                <p class="tip-question">{{ tip.question }}</p>
+                <p class="tip-answer">{{ tip.answer }}</p>
               </div>
             </div>
           </el-card>
@@ -69,6 +104,8 @@
                         <el-tag :type="getCategoryType(result.category)" size="large">
                           {{ result.category }}
                         </el-tag>
+                        <!-- 添加为何这样分的说明 -->
+                        <p class="category-explanation">{{ getCategoryExplanation(result.category) }}</p>
                       </div>
                       <div class="confidence" v-if="result.confidence">
                         置信度: {{ (result.confidence * 100).toFixed(2) }}%
@@ -168,34 +205,89 @@
             <div class="category-section">
               <h4 class="category-title recyclable"><el-icon><Delete /></el-icon>可回收垃圾</h4>
               <div class="example-grid">
-                <el-tag v-for="item in recyclableExamples" :key="item" type="success">{{ item }}</el-tag>
+                <el-tag 
+                  v-for="item in recyclableExamples" 
+                  :key="item" 
+                  type="success"
+                  @mouseenter="showCategoryDetail('可回收垃圾', item)"
+                >
+                  {{ item }}
+                </el-tag>
               </div>
             </div>
             
             <div class="category-section">
               <h4 class="category-title hazardous"><el-icon><Warning /></el-icon>有害垃圾</h4>
               <div class="example-grid">
-                <el-tag v-for="item in hazardousExamples" :key="item" type="danger">{{ item }}</el-tag>
+                <el-tag 
+                  v-for="item in hazardousExamples" 
+                  :key="item" 
+                  type="danger"
+                  @mouseenter="showCategoryDetail('有害垃圾', item)"
+                >
+                  {{ item }}
+                </el-tag>
               </div>
             </div>
             
             <div class="category-section">
               <h4 class="category-title kitchen"><el-icon><Food /></el-icon>厨余垃圾</h4>
               <div class="example-grid">
-                <el-tag v-for="item in kitchenExamples" :key="item" type="warning">{{ item }}</el-tag>
+                <el-tag 
+                  v-for="item in kitchenExamples" 
+                  :key="item" 
+                  type="warning"
+                  @mouseenter="showCategoryDetail('厨余垃圾', item)"
+                >
+                  {{ item }}
+                </el-tag>
               </div>
             </div>
             
             <div class="category-section">
               <h4 class="category-title other"><el-icon><Document /></el-icon>其他垃圾</h4>
               <div class="example-grid">
-                <el-tag v-for="item in otherExamples" :key="item" type="info">{{ item }}</el-tag>
+                <el-tag 
+                  v-for="item in otherExamples" 
+                  :key="item" 
+                  type="info"
+                  @mouseenter="showCategoryDetail('其他垃圾', item)"
+                >
+                  {{ item }}
+                </el-tag>
               </div>
+            </div>
+          </el-card>
+          
+          <!-- 添加分类原因和处理流程浮窗 -->
+          <el-card class="category-detail-section" v-if="showCategoryDetailCard">
+            <div slot="header">
+              <h3><el-icon><InfoFilled /></el-icon>{{ categoryDetail.title }}</h3>
+            </div>
+            
+            <div class="detail-content">
+              <p><strong>分类原因：</strong>{{ categoryDetail.reason }}</p>
+              <p><strong>处理流程：</strong>{{ categoryDetail.process }}</p>
             </div>
           </el-card>
         </el-col>
       </el-row>
     </div>
+    
+    <!-- 示例图片对话框 -->
+    <el-dialog v-model="showExampleDialog" title="示例图片" width="60%">
+      <div class="example-images-grid">
+        <div 
+          class="example-image-item" 
+          v-for="(image, index) in exampleImages" 
+          :key="index"
+          @click="selectExampleImage(image)"
+        >
+          <img :src="image.url" :alt="image.name" />
+          <p>{{ image.name }}</p>
+        </div>
+      </div>
+    </el-dialog>
     
     <!-- 回到顶部按钮 -->
     <el-backtop :right="50" :bottom="50" />
@@ -206,7 +298,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { imageAPI, recordAPI, recyclingAPI } from '@/api/garbage'
 import { ElMessage } from 'element-plus'
-import { Coin, InfoFilled, List, Warning, Picture, MagicStick, Document, Delete, Food } from '@element-plus/icons-vue'
+import { Coin, InfoFilled, List, Warning, Picture, MagicStick, Document, Delete, Food, Lightning, DataAnalysis, Camera } from '@element-plus/icons-vue'
 import { useRouter } from 'vue-router'
 
 export default {
@@ -220,7 +312,10 @@ export default {
     MagicStick,
     Document,
     Delete,
-    Food
+    Food,
+    Lightning,
+    DataAnalysis,
+    Camera
   },
   setup() {
     const router = useRouter()
@@ -231,6 +326,49 @@ export default {
     const recognitionResult = ref(null)
     const recognitionResults = ref([]) // 用于存储所有识别结果
     const recyclingInfo = ref(null)
+    const showCategoryDetailCard = ref(false)
+    const categoryDetail = ref({
+      title: '',
+      reason: '',
+      process: ''
+    })
+    
+    // 示例图片相关
+    const showExampleDialog = ref(false)
+    const exampleImages = ref([
+      { name: '塑料瓶', url: '/images/shilie/plastic_bottle.png' },
+      { name: '废电池', url: '/images/shilie/used_batteries.png' },
+      { name: '苹果皮', url: '/images/shilie/apple_peel.png' },
+      { name: '旧衣服', url: '/images/shilie/old_clothes.png' }
+    ])
+    
+    // 垃圾分类知识小贴士
+    const garbageTips = ref([
+      {
+        category: '可回收垃圾',
+        type: 'success',
+        question: '你知道旧手机属于啥垃圾不？',
+        answer: '旧手机属于可回收垃圾，含有贵金属可以回收利用。'
+      },
+      {
+        category: '有害垃圾',
+        type: 'danger',
+        question: '废灯管为什么不能随意丢弃？',
+        answer: '废灯管含有汞等有害物质，需要特殊处理防止污染环境。'
+      },
+      {
+        category: '厨余垃圾',
+        type: 'warning',
+        question: '瓜果皮核属于什么垃圾？',
+        answer: '瓜果皮核属于厨余垃圾，可以用于堆肥制作有机肥料。'
+      },
+      {
+        category: '其他垃圾',
+        type: 'info',
+        question: '用过的纸巾属于什么垃圾？',
+        answer: '用过的纸巾属于其他垃圾，因为已被污染无法回收利用。'
+      }
+    ])
     
     // 计算是否有可回收物品
     const hasRecyclableItems = computed(() => {
@@ -374,6 +512,17 @@ export default {
       return typeMap[category] || 'info'
     }
     
+    // 获取分类解释
+    const getCategoryExplanation = (category) => {
+      const explanationMap = {
+        '可回收垃圾': '可再生循环利用的废弃物',
+        '有害垃圾': '含毒有害物质，需特殊处理',
+        '厨余垃圾': '易腐烂，可堆肥或沼气发酵',
+        '其他垃圾': '除上述三类外的其他生活废弃物'
+      }
+      return explanationMap[category] || ''
+    }
+    
     const submitAllRecords = async () => {
       try {
         const userId = localStorage.getItem('userId') || 'anonymous'
@@ -457,6 +606,89 @@ export default {
       }
     }
     
+    // 显示分类详情
+    const showCategoryDetail = (category, itemName) => {
+      showCategoryDetailCard.value = true;
+      
+      // 根据分类和物品名称设置详细信息
+      const detailMap = {
+        '可回收垃圾': {
+          title: `${itemName}的分类信息`,
+          reason: `${itemName}可以回收再利用，具有再生价值。`,
+          process: '清洁晾干后投放至可回收物收集容器。'
+        },
+        '有害垃圾': {
+          title: `${itemName}的分类信息`,
+          reason: `${itemName}含有害物质，随意丢弃会污染环境。`,
+          process: '密封包装后投放至有害垃圾收集容器，或送至指定回收点。'
+        },
+        '厨余垃圾': {
+          title: `${itemName}的分类信息`,
+          reason: `${itemName}易腐烂，可用于堆肥或沼气发酵。`,
+          process: '沥干水分后投放至厨余垃圾收集容器。'
+        },
+        '其他垃圾': {
+          title: `${itemName}的分类信息`,
+          reason: `${itemName}无再生利用价值，且不易降解。`,
+          process: '装入垃圾袋后投放至其他垃圾收集容器。'
+        }
+      };
+      
+      categoryDetail.value = detailMap[category] || {
+        title: `${itemName}的分类信息`,
+        reason: '暂无详细分类原因',
+        process: '请按当地垃圾分类标准投放'
+      };
+    }
+    
+    // 显示示例图片
+    const showExampleImages = () => {
+      showExampleDialog.value = true;
+    }
+    
+    // 选择示例图片
+    const selectExampleImage = async (image) => {
+      try {
+        // 显示加载状态
+        recognizing.value = true;
+        showExampleDialog.value = false;
+        
+        // 构建图片的完整URL
+        const imageUrl = image.url;
+        
+        // 使用fetch获取图片数据
+        const response = await fetch(imageUrl);
+        const blob = await response.blob();
+        
+        // 创建File对象
+        const fileName = `${image.name}.jpg`;
+        const file = new File([blob], fileName, { type: 'image/jpeg' });
+        
+        // 设置imageFile
+        imageFile.value = file;
+        
+        // 设置预览图片
+        previewImage.value = URL.createObjectURL(file);
+        
+        // 显示成功消息
+        ElMessage.success(`已选择示例图片: ${image.name}，正在识别中...`);
+        
+        // 等待一段时间确保UI更新后再开始识别
+        setTimeout(() => {
+          recognizeImage();
+        }, 500);
+      } catch (error) {
+        console.error('选择示例图片失败:', error);
+        ElMessage.error('选择示例图片失败: ' + (error.message || '未知错误'));
+        recognizing.value = false;
+      }
+    }
+    
+    // 跳转到垃圾分类游戏
+    const goToGarbageGame = () => {
+      router.push('/throw')
+    }
+    
     return {
       imageFile,
       previewImage,
@@ -474,10 +706,20 @@ export default {
       handleFileChange,
       recognizeImage,
       getCategoryType,
+      getCategoryExplanation,
       goToAlternatives,
       checkGreenAlternatives,
       goToPurchase,
-      hasRecyclableItems // 添加这个计算属性到返回值中
+      hasRecyclableItems, // 添加这个计算属性到返回值中
+      showCategoryDetailCard,
+      categoryDetail,
+      showCategoryDetail,
+      garbageTips,
+      showExampleDialog,
+      exampleImages,
+      showExampleImages,
+      selectExampleImage,
+      goToGarbageGame
     }
   }
 }
@@ -528,19 +770,54 @@ export default {
   margin-bottom: 30px;
   position: relative;
   z-index: 1;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
-.page-header h1 {
-  font-size: 2.5rem;
+.header-content {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.main-title {
+  font-size: 2.2rem;
   color: #2e7d32;
-  margin-bottom: 10px;
-  font-weight: 600;
+  margin-bottom: 20px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
 }
 
-.page-header p {
+.title-icon {
+  background: linear-gradient(135deg, #4caf50, #2e7d32);
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.subtitle-section {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  flex-wrap: wrap;
+}
+
+.subtitle-item {
   font-size: 1.1rem;
   color: #4caf50;
-  margin-bottom: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
 }
 
 .main-content {
@@ -549,7 +826,9 @@ export default {
 
 .upload-section,
 .result-section,
-.examples-section {
+.examples-section,
+.tips-section,
+.category-detail-section {
   margin-bottom: 20px;
   border-radius: 16px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
@@ -563,7 +842,9 @@ export default {
 
 .upload-section :deep(.el-card__header),
 .result-section :deep(.el-card__header),
-.examples-section :deep(.el-card__header) {
+.examples-section :deep(.el-card__header),
+.tips-section :deep(.el-card__header),
+.category-detail-section :deep(.el-card__header) {
   border-bottom: 1px solid #e8f5e9;
   padding: 15px 20px;
   background: rgba(76, 175, 80, 0.05);
@@ -571,7 +852,9 @@ export default {
 
 .upload-section :deep(.el-card__header) h3,
 .result-section :deep(.el-card__header) h3,
-.examples-section :deep(.el-card__header) h3 {
+.examples-section :deep(.el-card__header) h3,
+.tips-section :deep(.el-card__header) h3,
+.category-detail-section :deep(.el-card__header) h3 {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -619,6 +902,10 @@ export default {
 .action-buttons {
   text-align: center;
   margin-top: 20px;
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  flex-wrap: wrap;
 }
 
 .action-buttons :deep(.el-button) {
@@ -640,6 +927,14 @@ export default {
 .action-buttons :deep(.el-button:disabled) {
   background: #cccccc;
   box-shadow: none;
+}
+
+.action-buttons :deep(.el-button--info) {
+  background: linear-gradient(135deg, #909399, #606266);
+}
+
+.action-buttons :deep(.el-button--info:hover) {
+  background: linear-gradient(135deg, #707276, #404244);
 }
 
 .result-content {
@@ -667,6 +962,13 @@ export default {
   border-radius: 30px;
   border: none;
   font-weight: 600;
+}
+
+.category-explanation {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #666;
+  font-style: italic;
 }
 
 .confidence {
@@ -736,12 +1038,14 @@ export default {
   background: rgba(232, 245, 233, 0.7);
   border: 1px solid #c8e6c9;
   color: #2e7d32;
+  cursor: pointer;
+  transition: all 0.3s ease;
 }
 
 .example-grid .el-tag:hover {
   background: #c8e6c9;
   transform: translateY(-2px);
-  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .recycling-info {
@@ -850,6 +1154,126 @@ export default {
   border: none;
 }
 
+/* 新增样式 */
+.tips-content {
+  padding: 15px 0;
+}
+
+.tip-item {
+  margin-bottom: 20px;
+  padding: 15px;
+  border-radius: 10px;
+  background-color: #f5f9ff;
+  border: 1px solid #e1ebf5;
+}
+
+.tip-item:last-child {
+  margin-bottom: 0;
+}
+
+.tip-question {
+  font-weight: bold;
+  margin: 10px 0 5px 0;
+  color: #333;
+}
+
+.tip-answer {
+  margin: 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.history-content {
+  padding: 15px 0;
+}
+
+.history-item {
+  margin-bottom: 15px;
+  padding: 15px;
+  border-radius: 10px;
+  background-color: #fffaf0;
+  border: 1px solid #ffe5b4;
+}
+
+.history-item:last-child {
+  margin-bottom: 0;
+}
+
+.history-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.history-name {
+  font-weight: bold;
+  color: #333;
+}
+
+.history-description {
+  font-size: 14px;
+  color: #666;
+  margin: 0;
+}
+
+.game-entry {
+  text-align: center;
+  padding: 15px 0;
+  border-top: 1px dashed #e0e0e0;
+  margin-top: 15px;
+}
+
+.detail-content {
+  padding: 15px 0;
+}
+
+.detail-content p {
+  margin: 10px 0;
+  line-height: 1.6;
+}
+
+.example-images-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 20px;
+  padding: 20px 0;
+}
+
+.example-image-item {
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.example-image-item:hover {
+  transform: translateY(-5px);
+  background-color: #f5f9ff;
+}
+
+.example-image-item img {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border: 2px solid transparent;
+  transition: border-color 0.3s ease;
+}
+
+.example-image-item:hover img {
+  border-color: #4caf50;
+}
+
+.example-image-item p {
+  margin: 10px 0 0 0;
+  font-size: 14px;
+  color: #333;
+  font-weight: 500;
+}
+
 /* 响应式设计 */
 @media (max-width: 992px) {
   .container {
@@ -871,6 +1295,15 @@ export default {
   .example-grid .el-tag {
     padding: 6px 12px;
     font-size: 14px;
+  }
+  
+  .action-buttons {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .action-buttons :deep(.el-button) {
+    width: 80%;
   }
 }
 
@@ -910,15 +1343,28 @@ export default {
     width: 80%;
     margin-bottom: 10px;
   }
+  
+  .example-images-grid {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
 }
 
 @media (max-width: 576px) {
-  .page-header h1 {
+  .page-header {
+    padding: 15px 10px;
+  }
+  
+  .main-title {
     font-size: 1.5rem;
   }
   
-  .page-header p {
-    font-size: 0.8rem;
+  .title-icon {
+    width: 40px;
+    height: 40px;
+  }
+  
+  .subtitle-item {
+    font-size: 0.9rem;
   }
   
   .example-grid .el-tag {
@@ -933,6 +1379,10 @@ export default {
   .category :deep(.el-tag) {
     font-size: 14px;
     padding: 8px 16px;
+  }
+  
+  .example-images-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 </style>
