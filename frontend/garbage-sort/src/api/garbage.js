@@ -72,12 +72,12 @@ export const scienceAPI = {
   
   // 按分类获取科普信息
   getByCategory(category) {
-    return request.get('/science/category', { params: { category } })
+    return request.get(`/science/category/${encodeURIComponent(category)}`)
   },
   
   // 按地区获取科普信息
   getByRegion(region) {
-    return request.get('/science/region', { params: { region } })
+    return request.get(`/science/region/${encodeURIComponent(region)}`)
   },
   
   // 标记为已读

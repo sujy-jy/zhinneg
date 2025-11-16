@@ -125,10 +125,18 @@ export default {
               localStorage.setItem('isLoggedIn', 'true')
               localStorage.setItem('username', this.loginForm.username)
               localStorage.setItem('userId', response.data.userId)
+              localStorage.setItem('role', response.data.role || 'RESIDENT')
+              if (response.data.communityId) {
+                localStorage.setItem('communityId', response.data.communityId)
+              }
               // 延迟跳转以显示动画
               setTimeout(() => {
-                // 跳转到主页
-                this.$router.push('/home')
+                const role = localStorage.getItem('role')
+                if (role === 'COMMUNITY_ADMIN') {
+                  this.$router.push('/community')
+                } else {
+                  this.$router.push('/home')
+                }
               }, 1500)
             } else {
               this.$message.error(response.data.errorMsg || '登录失败')

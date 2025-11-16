@@ -133,12 +133,19 @@ router.beforeEach((to, from, next) => {
   
   // 检查用户信息
   const username = localStorage.getItem('username')
+  const role = localStorage.getItem('role')
   
   if (requiresAuth && (!isLoggedIn || !username)) {
     // 需要登录但未登录或缺少必要信息，跳转到登录页
     next('/login')
   } else if ((to.path === '/login' || to.path === '/register') && isLoggedIn && username) {
     // 已登录用户访问登录页，重定向到主页
+    if (role === 'COMMUNITY_ADMIN') {
+      next('/community')
+    } else {
+      next('/home')
+    }
+  } else if (to.path === '/community' && role !== 'COMMUNITY_ADMIN') {
     next('/home')
   } else {
     // 其他情况正常跳转

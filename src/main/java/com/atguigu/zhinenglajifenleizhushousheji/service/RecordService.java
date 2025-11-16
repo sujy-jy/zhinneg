@@ -97,7 +97,13 @@ public class RecordService {
      * @param days 天数
      */
     public void cleanRecordsBeforeDays(int days) {
-        // 实现清空逻辑
-        // 这里需要添加具体的实现
+        try {
+            LocalDateTime threshold = LocalDateTime.now().minusDays(days);
+            garbageRecordRepository.deleteByCreateTimeBefore(threshold);
+            log.info("已清理 {} 天之前的垃圾记录", days);
+        } catch (Exception e) {
+            log.error("清理历史记录失败", e);
+            throw e;
+        }
     }
 }

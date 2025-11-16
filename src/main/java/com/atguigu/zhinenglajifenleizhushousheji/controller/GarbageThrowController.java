@@ -21,6 +21,12 @@ public class GarbageThrowController {
     @Autowired
     private GarbageRecognitionService garbageRecognitionService;
     
+    @Autowired
+    private com.atguigu.zhinenglajifenleizhushousheji.repository.GarbageRecordRepository garbageRecordRepository;
+    
+    @Autowired
+    private com.atguigu.zhinenglajifenleizhushousheji.repository.UserRepository userRepository;
+    
     // 预定义的垃圾数据
     private static final List<GarbageItem> GARBAGE_ITEMS = new ArrayList<>();
     
@@ -84,6 +90,37 @@ public class GarbageThrowController {
             results.add(recognitionResult);
             
             result.setResults(results);
+            try {
+                if (userId != null) {
+                    for (GarbageRecognitionVO.RecognitionResult r : results) {
+                        com.atguigu.zhinenglajifenleizhushousheji.entity.GarbageRecord record = new com.atguigu.zhinenglajifenleizhushousheji.entity.GarbageRecord();
+                        if ("anonymous".equals(userId)) {
+                            record.setUserId(userId);
+                        } else {
+                            record.setUserId(Long.valueOf(userId));
+                        }
+                        record.setGarbageName(r.getName());
+                        record.setCategory(r.getCategory());
+                        record.setMethod("throw");
+                        record.setCreateTime(java.time.LocalDateTime.now());
+                        if (r.getCarbonReductionCoefficient() != null) {
+                            record.setCarbonReduction(r.getCarbonReductionCoefficient());
+                        }
+                        try {
+                            if (!"anonymous".equals(userId)) {
+                                Long uid = Long.valueOf(userId);
+                                com.atguigu.zhinenglajifenleizhushousheji.entity.User u = userRepository.findById(uid).orElse(null);
+                                if (u != null) {
+                                    record.setCommunityId(u.getCommunityId());
+                                }
+                            }
+                        } catch (Exception ignore) {}
+                        garbageRecordRepository.save(record);
+                    }
+                }
+            } catch (Exception e) {
+                log.warn("保存投掷记录失败", e);
+            }
             
             log.info("垃圾投掷识别完成: {} - {}", selectedItem.getName(), selectedItem.getCategory());
             return result;

@@ -8,6 +8,8 @@ public class UserVO {
     private String password;
     private Long familyId;
     private String familyName;
+    private String role;
+    private Long communityId;
     
     // Constructors
     public UserVO() {}
@@ -67,5 +69,21 @@ public class UserVO {
     
     public void setFamilyName(String familyName) {
         this.familyName = familyName;
+    }
+    
+    public String getRole() {
+        return role;
+    }
+    
+    public void setRole(String role) {
+        this.role = role;
+    }
+    
+    public Long getCommunityId() {
+        return communityId;
+    }
+    
+    public void setCommunityId(Long communityId) {
+        this.communityId = communityId;
     }
 }

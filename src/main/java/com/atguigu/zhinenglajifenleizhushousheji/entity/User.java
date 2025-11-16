@@ -22,6 +22,12 @@ public class User {
     @Column(name = "family_id")
     private Long familyId;
     
+    @Column(name = "role")
+    private String role;
+    
+    @Column(name = "community_id")
+    private Long communityId;
+    
     // Constructors
     public User() {}
     
@@ -70,5 +76,21 @@ public class User {
     
     public void setFamilyId(Long familyId) {
         this.familyId = familyId;
+    }
+    
+    public String getRole() {
+        return role;
+    }
+    
+    public void setRole(String role) {
+        this.role = role;
+    }
+    
+    public Long getCommunityId() {
+        return communityId;
+    }
+    
+    public void setCommunityId(Long communityId) {
+        this.communityId = communityId;
     }
 }

@@ -33,6 +33,7 @@ public class UserService {
         
         // 创建新用户
         User user = new User(username, password);
+        user.setRole("RESIDENT");
         return userRepository.save(user);
     }
     

@@ -71,7 +71,7 @@
             </div>
             <span>碳足迹</span>
           </div>
-          <div class="quick-access-item" @click="goToCommunity">
+          <div class="quick-access-item" @click="goToCommunity" v-if="isCommunityAdmin">
             <div class="icon">
               <el-icon :size="24" color="#409EFF"><User /></el-icon>
             </div>
@@ -118,7 +118,7 @@
             </el-card>
           </el-col>
           
-          <el-col :xs="24" :sm="12" :md="6">
+          <el-col :xs="24" :sm="12" :md="6" v-if="isCommunityAdmin">
             <el-card class="feature-card interactive-card community-card" @click="goToCommunity">
               <div class="card-content">
                 <div class="icon">
@@ -549,6 +549,7 @@ export default {
   setup() {
     const router = useRouter()
     const activeTab = ref('image')
+    const isCommunityAdmin = ref(localStorage.getItem('role') === 'COMMUNITY_ADMIN')
     const activeKnowledgePanels = ref(['science']) // 默认展开科普与问答面板
     const feedbackDialog = ref({
       visible: false,
@@ -968,6 +969,7 @@ export default {
     
     return {
       activeTab,
+      isCommunityAdmin,
       activeKnowledgePanels,
       feedbackDialog,
       recordsEmpty,

@@ -54,7 +54,7 @@ spring.main.allow-bean-definition-overriding: true
 
 aliyun:
   dashscope:
-    api-key: sk-4eefcb299b8a46598c96ab861c8f694a
+    api-key: sk-cb472393840940b08148f46b7cca68d6
     image:
       model: dashscope-qwen-vl-plus
       confidence-threshold: 0.8

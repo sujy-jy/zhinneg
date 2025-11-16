@@ -31,6 +31,9 @@ public class GarbageRecord {
     @Column(name = "carbon_reduction")
     private Double carbonReduction; // 碳减排量(kg CO2)
     
+    @Column(name = "community_id")
+    private Long communityId;
+    
     // Constructors
     public GarbageRecord() {}
     
@@ -112,6 +115,14 @@ public class GarbageRecord {
     
     public void setCarbonReduction(Double carbonReduction) {
         this.carbonReduction = carbonReduction;
+    }
+    
+    public Long getCommunityId() {
+        return communityId;
+    }
+    
+    public void setCommunityId(Long communityId) {
+        this.communityId = communityId;
     }
     
     @Override

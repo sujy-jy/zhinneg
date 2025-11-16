@@ -19,6 +19,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.data.redis.core.RedisTemplate;
+import com.atguigu.zhinenglajifenleizhushousheji.config.AiProperties;
 
 import jakarta.annotation.PostConstruct;
 import java.util.*;
@@ -39,6 +41,12 @@ public class DashScopeImageModel implements AiModel {
     private MultiModalConversation multiModalConversation;
     
     private ObjectMapper objectMapper;
+    
+    @Autowired
+    private AiProperties aiProperties;
+    
+    @Autowired(required = false)
+    private RedisTemplate<String, Object> redisTemplate;
     
     @PostConstruct
     public void init() {
@@ -205,6 +213,19 @@ public class DashScopeImageModel implements AiModel {
                          i+1, r.getName(), r.getCategory(), r.getConfidence(), r.getSuggestion());
             }
             
+            // 应用置信度阈值与结果数量限制
+            double threshold = getConfidenceThreshold();
+            Integer maxResults = getMaxResults();
+            if (threshold > 0) {
+                int before = results.size();
+                results.removeIf(r -> r.getConfidence() != null && r.getConfidence() < threshold);
+                log.info("应用阈值 {} 后结果数量: {}（筛除 {}）", threshold, results.size(), (before - results.size()));
+            }
+            if (maxResults != null && maxResults > 0 && results.size() > maxResults) {
+                results = results.subList(0, maxResults);
+                log.info("应用最大返回数 {} 后结果数量: {}", maxResults, results.size());
+            }
+            
             return results;
         } catch (Exception e) {
             log.error("解析识别结果失败", e);
@@ -295,5 +316,25 @@ public class DashScopeImageModel implements AiModel {
                 // 其他垃圾名称保持不变
                 break;
         }
+    }
+    
+    private double getConfidenceThreshold() {
+        try {
+            if (redisTemplate != null) {
+                Object v = redisTemplate.opsForValue().get("system:confidence-threshold");
+                if (v instanceof Number) return ((Number) v).doubleValue();
+                if (v instanceof String) return Double.parseDouble((String) v);
+            }
+        } catch (Exception ignore) {}
+        try {
+            Double t = aiProperties.getImage().getConfidenceThreshold();
+            return t != null ? t : 0.0;
+        } catch (Exception e) { return 0.0; }
+    }
+    
+    private Integer getMaxResults() {
+        try {
+            return aiProperties.getImage().getMaxResults();
+        } catch (Exception e) { return null; }
     }
 }

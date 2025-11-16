@@ -152,6 +152,8 @@ public class GarbageRecognitionVO {
         private String category;     // 分类
         private Double confidence;   // 置信度
         private String suggestion;   // 处理建议
+        private String description;  // 描述（数据库补充）
+        private String processingMethod; // 处理方式（数据库补充）
         private List<String> complexProcessingSteps; // 复杂垃圾处理步骤
         private String specialHandling; // 特殊垃圾处理规范
         private Double carbonReductionCoefficient; // 碳减排系数
@@ -201,6 +203,22 @@ public class GarbageRecognitionVO {
         
         public void setSuggestion(String suggestion) {
             this.suggestion = suggestion;
+        }
+        
+        public String getDescription() {
+            return description;
+        }
+        
+        public void setDescription(String description) {
+            this.description = description;
+        }
+        
+        public String getProcessingMethod() {
+            return processingMethod;
+        }
+        
+        public void setProcessingMethod(String processingMethod) {
+            this.processingMethod = processingMethod;
         }
         
         public List<String> getComplexProcessingSteps() {
@@ -266,6 +284,8 @@ public class GarbageRecognitionVO {
                     ", category='" + category + '\'' +
                     ", confidence=" + confidence +
                     ", suggestion='" + suggestion + '\'' +
+                    ", description='" + description + '\'' +
+                    ", processingMethod='" + processingMethod + '\'' +
                     ", complexProcessingSteps=" + complexProcessingSteps +
                     ", specialHandling='" + specialHandling + '\'' +
                     ", carbonReductionCoefficient=" + carbonReductionCoefficient +

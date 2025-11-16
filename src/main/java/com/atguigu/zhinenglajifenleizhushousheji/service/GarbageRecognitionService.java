@@ -34,6 +34,9 @@ public class GarbageRecognitionService {
     private GarbageRecordRepository garbageRecordRepository;
     
     @Autowired
+    private com.atguigu.zhinenglajifenleizhushousheji.repository.UserRepository userRepository;
+    
+    @Autowired
     private GarbageInfoService garbageInfoService;
     
     /**
@@ -90,6 +93,9 @@ public class GarbageRecognitionService {
                         recognitionResult.setRecyclingValue(info.getRecyclingValue());
                         recognitionResult.setEnvironmentalTip(info.getEnvironmentalTip());
                         recognitionResult.setDegradationTime(info.getDegradationTime());
+                        // 补充描述与处理方式
+                        recognitionResult.setDescription(info.getDescription());
+                        recognitionResult.setProcessingMethod(info.getProcessingMethod());
                     } else {
                         // 对于数据库中不存在的垃圾，尝试估算碳减排系数
                         Double estimatedCoefficient = garbageInfoService.estimateCarbonReductionCoefficient(recognitionResult.getName());
@@ -202,6 +208,15 @@ public class GarbageRecognitionService {
             record.setCategory(result.getCategory());
             record.setMethod(method);
             record.setCreateTime(LocalDateTime.now());
+            try {
+                if (!"anonymous".equals(userId)) {
+                    Long uid = Long.valueOf(userId);
+                    com.atguigu.zhinenglajifenleizhushousheji.entity.User u = userRepository.findById(uid).orElse(null);
+                    if (u != null) {
+                        record.setCommunityId(u.getCommunityId());
+                    }
+                }
+            } catch (Exception ignore) {}
             
             // 如果有碳减排系数信息，计算碳减排量（默认按1个单位计算）
             if (result.getCarbonReductionCoefficient() != null) {
@@ -238,6 +253,15 @@ public class GarbageRecognitionService {
             record.setCategory(result.getCategory());
             record.setMethod(method);
             record.setCreateTime(LocalDateTime.now());
+            try {
+                if (!"anonymous".equals(userId)) {
+                    Long uid = Long.valueOf(userId);
+                    com.atguigu.zhinenglajifenleizhushousheji.entity.User u = userRepository.findById(uid).orElse(null);
+                    if (u != null) {
+                        record.setCommunityId(u.getCommunityId());
+                    }
+                }
+            } catch (Exception ignore) {}
             
             // 如果有碳减排系数信息，计算碳减排量（默认按1个单位计算）
             if (result.getCarbonReductionCoefficient() != null) {

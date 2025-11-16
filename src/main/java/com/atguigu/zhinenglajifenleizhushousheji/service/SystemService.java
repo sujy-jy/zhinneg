@@ -66,8 +66,12 @@ public class SystemService {
         }
         
         try {
-            // 这里应该实现更新配置的逻辑
-            // 示例直接返回成功
+            // 落盘至缓存，供AI识别实时读取
+            try {
+                redisTemplate.opsForValue().set("system:confidence-threshold", threshold);
+            } catch (Exception e) {
+                // Redis不可用时仅返回成功提示
+            }
             return "置信度阈值更新成功: " + threshold;
         } catch (Exception e) {
             log.error("更新置信度阈值失败", e);

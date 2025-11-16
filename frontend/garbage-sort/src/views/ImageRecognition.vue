@@ -123,10 +123,10 @@
                         <p>{{ result.processingMethod }}</p>
                       </div>
                       
-                      <div class="carbon-reduction" v-if="result.carbonReduction">
-                        <h4>碳减排</h4>
-                        <p>本次分类可减少 {{ result.carbonReduction.toFixed(2) }} kg CO₂ 排放</p>
-                      </div>
+                    <div class="carbon-reduction" v-if="result.carbonReductionCoefficient">
+                      <h4>碳减排</h4>
+                      <p>碳减排系数约 {{ result.carbonReductionCoefficient.toFixed(2) }} kg CO₂ / 单位</p>
+                    </div>
                     </div>
                     
                     <!-- 回收价值信息 -->
@@ -164,6 +164,22 @@
                           平台已为您匹配 3 家提供可降解包装的商家
                         </p>
                       </div>
+                    </div>
+                    
+                    <!-- 绿色替代品推荐 -->
+                    <div class="alternatives" v-if="alternatives && alternatives.length">
+                      <h4><el-icon><InfoFilled /></el-icon> 绿色替代品推荐</h4>
+                      <el-table :data="alternatives" size="small" style="width: 100%">
+                        <el-table-column prop="originalProduct" label="原始物品" width="160" />
+                        <el-table-column prop="alternativeProduct" label="替代品" width="200" />
+                        <el-table-column prop="carbonSaving" label="预计减排(kg)" width="140" />
+                        <el-table-column prop="disposalInstructions" label="处理建议" />
+                        <el-table-column prop="purchaseLink" label="购买链接" width="140">
+                          <template #default="scope">
+                            <el-button v-if="scope.row.purchaseLink" type="primary" link @click="goToPurchase(scope.row.purchaseLink)">前往</el-button>
+                          </template>
+                        </el-table-column>
+                      </el-table>
                     </div>
                     
                     <!-- 复杂垃圾处理步骤 -->
@@ -296,7 +312,7 @@
 
 <script>
 import { ref, computed, onMounted } from 'vue'
-import { imageAPI, recordAPI, recyclingAPI } from '@/api/garbage'
+import { imageAPI, recordAPI, recyclingAPI, greenAlternativeAPI } from '@/api/garbage'
 import { ElMessage } from 'element-plus'
 import { Coin, InfoFilled, List, Warning, Picture, MagicStick, Document, Delete, Food, Lightning, DataAnalysis, Camera } from '@element-plus/icons-vue'
 import { useRouter } from 'vue-router'
@@ -326,6 +342,7 @@ export default {
     const recognitionResult = ref(null)
     const recognitionResults = ref([]) // 用于存储所有识别结果
     const recyclingInfo = ref(null)
+    const alternatives = ref([])
     const showCategoryDetailCard = ref(false)
     const categoryDetail = ref({
       title: '',
@@ -490,6 +507,13 @@ export default {
             } catch (error) {
               console.error('获取回收信息失败:', error)
             }
+            // 获取绿色替代品
+            try {
+              const altRes = await greenAlternativeAPI.getGreenAlternatives(recognitionResult.value.garbageName)
+              alternatives.value = (altRes.data || altRes) || []
+            } catch (e) {
+              console.error('获取绿色替代品失败:', e)
+            }
           }
         } else {
           ElMessage.error((response.data && response.data.errorMsg) || response.errorMsg || '识别失败')
@@ -527,7 +551,7 @@ export default {
       try {
         const userId = localStorage.getItem('userId') || 'anonymous'
         const promises = recognitionResults.value.map(result => 
-          recordAPI.submitRecord({
+          recordAPI.saveRecord({
             userId,
             garbageName: result.garbageName,
             category: result.category,
@@ -566,7 +590,7 @@ export default {
         const userId = localStorage.getItem('userId') || 'anonymous'
         // 提交当前选中的识别结果（第一个）
         const result = recognitionResults.value[0];
-        const response = await recordAPI.submitRecord({
+        const response = await recordAPI.saveRecord({
           userId,
           garbageName: result.garbageName,
           category: result.category,
@@ -697,6 +721,7 @@ export default {
       recognitionResult,
       recognitionResults, // 添加到返回值中
       recyclingInfo,
+      alternatives,
       submitRecyclingReceipt,
       recyclableExamples,
       hazardousExamples,

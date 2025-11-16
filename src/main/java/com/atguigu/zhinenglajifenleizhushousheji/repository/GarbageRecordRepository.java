@@ -29,4 +29,13 @@ public interface GarbageRecordRepository extends JpaRepository<GarbageRecord, Lo
            "WHERE r.createTime >= :startOfMonth " +
            "GROUP BY r.userId")
     List<Object[]> getMonthlyCarbonReductionForAllUsers(@Param("startOfMonth") LocalDateTime startOfMonth);
+
+  // 删除指定时间之前的记录
+  void deleteByCreateTimeBefore(LocalDateTime threshold);
+  
+  @Query("SELECT r.communityId, SUM(r.carbonReduction), COUNT(r.id) FROM GarbageRecord r " +
+         "WHERE r.createTime >= :start AND r.createTime < :end AND r.communityId IS NOT NULL " +
+         "GROUP BY r.communityId")
+  List<Object[]> aggregateByCommunityAndMonth(@Param("start") LocalDateTime start,
+                                              @Param("end") LocalDateTime end);
 }

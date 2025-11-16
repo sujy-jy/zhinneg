@@ -29,6 +29,8 @@ public class UserController {
             User user = userService.registerUser(userVO.getUsername(), userVO.getPassword());
             userVO.setSuccess(true);
             userVO.setUserId(user.getId());
+            userVO.setRole(user.getRole());
+            userVO.setCommunityId(user.getCommunityId());
             userVO.setErrorMsg(null);
             return userVO;
         } catch (Exception e) {
@@ -53,9 +55,13 @@ public class UserController {
             // 将用户信息存储在会话中
             session.setAttribute("userId", user.getId());
             session.setAttribute("username", user.getUsername());
+            session.setAttribute("role", user.getRole());
+            session.setAttribute("communityId", user.getCommunityId());
             
             userVO.setSuccess(true);
             userVO.setUserId(user.getId());
+            userVO.setRole(user.getRole());
+            userVO.setCommunityId(user.getCommunityId());
             userVO.setErrorMsg(null);
             return userVO;
         } catch (Exception e) {
@@ -90,12 +96,16 @@ public class UserController {
     public UserVO status(HttpSession session) {
         Long userId = (Long) session.getAttribute("userId");
         String username = (String) session.getAttribute("username");
+        String role = (String) session.getAttribute("role");
+        Long communityId = (Long) session.getAttribute("communityId");
         
         UserVO result = new UserVO();
         if (userId != null && username != null) {
             result.setSuccess(true);
             result.setUserId(userId);
             result.setUsername(username);
+            result.setRole(role);
+            result.setCommunityId(communityId);
         } else {
             result.setSuccess(false);
         }

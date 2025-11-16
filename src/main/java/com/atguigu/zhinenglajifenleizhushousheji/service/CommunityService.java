@@ -97,6 +97,32 @@ public class CommunityService {
      * @return 排名列表
      */
     public List<CommunityStats> generateCommunityRanking(String month) {
-        return communityStatsRepository.findByMonthOrderByRankingAsc(month);
+        List<CommunityStats> stats = communityStatsRepository.findByMonthOrderByRankingAsc(month);
+        if (stats != null && !stats.isEmpty()) {
+            return stats;
+        }
+        java.time.LocalDate firstDay = java.time.LocalDate.parse(month + "-01");
+        java.time.LocalDateTime start = firstDay.atStartOfDay();
+        java.time.LocalDateTime end = firstDay.plusMonths(1).atStartOfDay();
+        List<Object[]> aggregates = garbageRecordRepository.aggregateByCommunityAndMonth(start, end);
+        java.util.List<CommunityStats> computed = new java.util.ArrayList<>();
+        int rank = 1;
+        aggregates.sort((a,b) -> {
+            double sa = a[1] != null ? ((Double)a[1]) : 0.0;
+            double sb = b[1] != null ? ((Double)b[1]) : 0.0;
+            return Double.compare(sb, sa);
+        });
+        for (Object[] row : aggregates) {
+            CommunityStats cs = new CommunityStats();
+            cs.setCommunityId((Long) row[0]);
+            cs.setMonth(month);
+            cs.setCarbonReduction(row[1] != null ? (Double) row[1] : 0.0);
+            cs.setWasteReduction(null);
+            cs.setParticipationRate(null);
+            cs.setClassificationAccuracy(null);
+            cs.setRanking(rank++);
+            computed.add(cs);
+        }
+        return computed;
     }
 }
