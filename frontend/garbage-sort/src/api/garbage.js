@@ -83,6 +83,26 @@ export const scienceAPI = {
   // 标记为已读
   markAsRead(id) {
     return request.post(`/science/mark-read/${id}`)
+  },
+  
+  // 发布文章（管理员）
+  publish(article) {
+    return request.post('/science/publish', article)
+  },
+  
+  // 搜索文章
+  search(keyword) {
+    return request.get('/science/search', { params: { keyword } })
+  },
+  
+  // 热门文章
+  trending() {
+    return request.get('/science/trending')
+  },
+  
+  // 点赞文章
+  like(id) {
+    return request.post(`/science/like/${id}`)
   }
 }
 
@@ -213,6 +233,11 @@ export const communityAPI = {
     return request.get('/community/info', { params: { communityName } });
   },
   
+  // 获取当前管理员所属社区信息
+  getMyCommunity() {
+    return request.get('/community/my');
+  },
+  
   // 获取社区排名
   getCommunityRanking(month) {
     return request.get('/community/ranking', { params: { month } });
@@ -300,6 +325,11 @@ export const virtualWalletAPI = {
   // 获取用户虚拟钱包信息
   getWallet() {
     return request.get('/virtual-wallet/wallet')
+  },
+  
+  // 增加钱包积分
+  addBalance(amount) {
+    return request.post('/virtual-wallet/add-balance', null, { params: { amount } })
   },
   
   // 获取所有绿色商品

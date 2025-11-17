@@ -1,6 +1,7 @@
 package com.atguigu.zhinenglajifenleizhushousheji.controller;
 
 import com.atguigu.zhinenglajifenleizhushousheji.service.RegionalService;
+import jakarta.servlet.http.HttpSession;
 import com.atguigu.zhinenglajifenleizhushousheji.vo.RegionalVO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,6 +20,8 @@ public class RegionalController {
     
     @Autowired
     private RegionalService regionalService;
+    
+    // HttpSession 在方法参数中按需传入，避免注入 javax.* 导致 JDK17 环境不兼容
     
     /**
      * 获取区域化垃圾分类信息
@@ -40,6 +43,36 @@ public class RegionalController {
             errorResult.setErrorMsg("获取区域化信息失败: " + e.getMessage());
             return errorResult;
         }
+    }
+    
+    /**
+     * 管理员获取本社区待处理预约
+     */
+    @GetMapping("/appointments/pending")
+    public java.util.List<com.atguigu.zhinenglajifenleizhushousheji.vo.AppointmentVO> getPendingAppointmentsForAdmin(HttpSession session) {
+        Long adminUserId = (Long) session.getAttribute("userId");
+        return regionalService.getPendingAppointmentsForCommunityAdmin(adminUserId);
+    }
+    
+    /** 审批通过 */
+    @PostMapping("/appointments/{id}/approve")
+    public boolean approveAppointment(@PathVariable Long id, HttpSession session) {
+        Long adminUserId = (Long) session.getAttribute("userId");
+        return regionalService.approveAppointment(adminUserId, id);
+    }
+    
+    /** 审批拒绝 */
+    @PostMapping("/appointments/{id}/reject")
+    public boolean rejectAppointment(@PathVariable Long id, HttpSession session) {
+        Long adminUserId = (Long) session.getAttribute("userId");
+        return regionalService.rejectAppointment(adminUserId, id);
+    }
+    
+    /** 完成投放（生成记录用于统计） */
+    @PostMapping("/appointments/{id}/complete")
+    public boolean completeAppointment(@PathVariable Long id, HttpSession session) {
+        Long adminUserId = (Long) session.getAttribute("userId");
+        return regionalService.completeAppointment(adminUserId, id);
     }
     
     /**

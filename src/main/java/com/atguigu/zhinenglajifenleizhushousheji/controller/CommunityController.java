@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import jakarta.servlet.http.HttpSession;
 
 @RestController
 @RequestMapping("/api/community")
@@ -33,6 +34,25 @@ public class CommunityController {
             CommunityVO errorResult = new CommunityVO();
             errorResult.setSuccess(false);
             errorResult.setErrorMsg("获取社区信息失败: " + e.getMessage());
+            return errorResult;
+        }
+    }
+    
+    @GetMapping("/my")
+    public CommunityVO getMyCommunity(HttpSession session) {
+        Long communityId = (Long) session.getAttribute("communityId");
+        if (communityId == null) {
+            CommunityVO errorResult = new CommunityVO();
+            errorResult.setSuccess(false);
+            errorResult.setErrorMsg("未登录或未绑定社区");
+            return errorResult;
+        }
+        try {
+            return communityService.getCommunityInfoById(communityId);
+        } catch (Exception e) {
+            CommunityVO errorResult = new CommunityVO();
+            errorResult.setSuccess(false);
+            errorResult.setErrorMsg("获取我的社区信息失败: " + e.getMessage());
             return errorResult;
         }
     }

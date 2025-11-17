@@ -33,4 +33,10 @@ public interface ScienceInfoRepository extends JpaRepository<ScienceInfo, Long> 
      */
     @Query(value = "SELECT * FROM science_info ORDER BY publish_time DESC LIMIT 5", nativeQuery = true)
     List<ScienceInfo> findLatestScienceInfo();
+    
+    @Query(value = "SELECT * FROM science_info WHERE (title LIKE %?1% OR content LIKE %?1% OR tags LIKE %?1%) ORDER BY publish_time DESC", nativeQuery = true)
+    List<ScienceInfo> searchByKeyword(String keyword);
+    
+    @Query(value = "SELECT * FROM science_info ORDER BY views DESC, likes DESC LIMIT 10", nativeQuery = true)
+    List<ScienceInfo> findTrending();
 }

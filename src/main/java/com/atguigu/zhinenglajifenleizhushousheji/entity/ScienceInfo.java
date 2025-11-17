@@ -48,4 +48,19 @@ public class ScienceInfo {
      */
     @Column(name = "is_read")
     private Boolean isRead = false;
+    
+    @Column(name = "cover_image_url")
+    private String coverImageUrl;
+    
+    @Column(name = "source")
+    private String source;
+    
+    @Column(name = "tags")
+    private String tags;
+    
+    @Column(name = "views")
+    private Integer views = 0;
+    
+    @Column(name = "likes")
+    private Integer likes = 0;
 }

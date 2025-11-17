@@ -38,4 +38,24 @@ public interface GarbageRecordRepository extends JpaRepository<GarbageRecord, Lo
          "GROUP BY r.communityId")
   List<Object[]> aggregateByCommunityAndMonth(@Param("start") LocalDateTime start,
                                               @Param("end") LocalDateTime end);
+
+  // 单社区当月总量（总碳减排、总重量、记录数、活跃用户数）
+  @Query("SELECT SUM(r.carbonReduction), SUM(r.weight), COUNT(r.id), COUNT(DISTINCT r.userId) FROM GarbageRecord r " +
+         "WHERE r.communityId = :communityId AND r.createTime >= :start AND r.createTime < :end")
+  List<Object[]> aggregateCurrentMonthForCommunity(@Param("communityId") Long communityId,
+                                                   @Param("start") LocalDateTime start,
+                                                   @Param("end") LocalDateTime end);
+
+  // 单社区按月聚合（近N月）：返回 yyyy-MM, sum(carbon), sum(weight), count(distinct userId)
+  @Query(value = "SELECT DATE_FORMAT(r.create_time, '%Y-%m') AS ym, " +
+                 "SUM(r.carbon_reduction) AS total_carbon, " +
+                 "SUM(r.weight) AS total_weight, " +
+                 "COUNT(DISTINCT r.user_id) AS active_users " +
+                 "FROM garbage_record r " +
+                 "WHERE r.community_id = :communityId AND r.create_time >= :start AND r.create_time < :end " +
+                 "GROUP BY ym ORDER BY ym DESC",
+         nativeQuery = true)
+  List<Object[]> aggregateByCommunityAndMonthRange(@Param("communityId") Long communityId,
+                                                   @Param("start") LocalDateTime start,
+                                                   @Param("end") LocalDateTime end);
 }

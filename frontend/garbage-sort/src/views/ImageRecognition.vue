@@ -166,21 +166,7 @@
                       </div>
                     </div>
                     
-                    <!-- 绿色替代品推荐 -->
-                    <div class="alternatives" v-if="alternatives && alternatives.length">
-                      <h4><el-icon><InfoFilled /></el-icon> 绿色替代品推荐</h4>
-                      <el-table :data="alternatives" size="small" style="width: 100%">
-                        <el-table-column prop="originalProduct" label="原始物品" width="160" />
-                        <el-table-column prop="alternativeProduct" label="替代品" width="200" />
-                        <el-table-column prop="carbonSaving" label="预计减排(kg)" width="140" />
-                        <el-table-column prop="disposalInstructions" label="处理建议" />
-                        <el-table-column prop="purchaseLink" label="购买链接" width="140">
-                          <template #default="scope">
-                            <el-button v-if="scope.row.purchaseLink" type="primary" link @click="goToPurchase(scope.row.purchaseLink)">前往</el-button>
-                          </template>
-                        </el-table-column>
-                      </el-table>
-                    </div>
+                    
                     
                     <!-- 复杂垃圾处理步骤 -->
                     <div class="complex-steps" v-if="result.complexProcessingSteps && result.complexProcessingSteps.length > 0">
@@ -204,8 +190,6 @@
               </div>
               
               <div class="result-actions">
-                <el-button @click="submitRecyclingReceipt" type="success" v-if="hasRecyclableItems">提交回收凭证</el-button>
-                <el-button @click="goToAlternatives">查看替代品</el-button>
                 <el-button @click="showResult = false">继续识别</el-button>
               </div>
             </el-card>
@@ -289,7 +273,6 @@
         </el-col>
       </el-row>
     </div>
-    
     <!-- 示例图片对话框 -->
     <el-dialog v-model="showExampleDialog" title="示例图片" width="60%">
       <div class="example-images-grid">
@@ -312,7 +295,7 @@
 
 <script>
 import { ref, computed, onMounted } from 'vue'
-import { imageAPI, recordAPI, recyclingAPI, greenAlternativeAPI } from '@/api/garbage'
+import { imageAPI, recordAPI } from '@/api/garbage'
 import { ElMessage } from 'element-plus'
 import { Coin, InfoFilled, List, Warning, Picture, MagicStick, Document, Delete, Food, Lightning, DataAnalysis, Camera } from '@element-plus/icons-vue'
 import { useRouter } from 'vue-router'
@@ -341,8 +324,7 @@ export default {
     const showResult = ref(false)
     const recognitionResult = ref(null)
     const recognitionResults = ref([]) // 用于存储所有识别结果
-    const recyclingInfo = ref(null)
-    const alternatives = ref([])
+    
     const showCategoryDetailCard = ref(false)
     const categoryDetail = ref({
       title: '',
@@ -387,17 +369,7 @@ export default {
       }
     ])
     
-    // 计算是否有可回收物品
-    const hasRecyclableItems = computed(() => {
-      return recognitionResults.value && recognitionResults.value.some(result => 
-        result.category === '可回收垃圾' || 
-        (result.recyclingValue && result.recyclingValue > 0) ||
-        result.garbageName === '旧衣服' ||
-        result.garbageName === '纸团' ||
-        result.garbageName === '易拉罐' ||
-        result.garbageName === '塑料瓶'
-      )
-    })
+    
     
     const recyclableExamples = [
       '塑料瓶', '玻璃瓶', '易拉罐', '废纸箱', '旧衣服', 
@@ -497,24 +469,7 @@ export default {
           
           showResult.value = true
           
-          // 获取回收信息
-          if (recognitionResult.value.garbageName) {
-            try {
-              const recyclingResponse = await recyclingAPI.getGarbageRecyclingInfo(recognitionResult.value.garbageName)
-              if (recyclingResponse.data && recyclingResponse.data.success) {
-                recyclingInfo.value = recyclingResponse.data.data || recyclingResponse.data
-              }
-            } catch (error) {
-              console.error('获取回收信息失败:', error)
-            }
-            // 获取绿色替代品
-            try {
-              const altRes = await greenAlternativeAPI.getGreenAlternatives(recognitionResult.value.garbageName)
-              alternatives.value = (altRes.data || altRes) || []
-            } catch (e) {
-              console.error('获取绿色替代品失败:', e)
-            }
-          }
+          
         } else {
           ElMessage.error((response.data && response.data.errorMsg) || response.errorMsg || '识别失败')
         }
@@ -579,11 +534,6 @@ export default {
       window.open(link, '_blank');
     }
     
-    // 提交回收凭证
-    const submitRecyclingReceipt = () => {
-      router.push('/recycling-receipt')
-    }
-    
     // 提交单个记录
     const submitRecord = async () => {
       try {
@@ -615,10 +565,6 @@ export default {
       }
     }
     
-    // 跳转到替代品页面
-    const goToAlternatives = () => {
-      router.push('/alternatives')
-    }
     
     // 检查绿色替代品
     const checkGreenAlternatives = async (garbageName) => {
@@ -713,16 +659,15 @@ export default {
       router.push('/throw')
     }
     
+    
     return {
       imageFile,
       previewImage,
       recognizing,
       showResult,
       recognitionResult,
-      recognitionResults, // 添加到返回值中
-      recyclingInfo,
-      alternatives,
-      submitRecyclingReceipt,
+      recognitionResults,
+      
       recyclableExamples,
       hazardousExamples,
       kitchenExamples,
@@ -732,10 +677,7 @@ export default {
       recognizeImage,
       getCategoryType,
       getCategoryExplanation,
-      goToAlternatives,
-      checkGreenAlternatives,
       goToPurchase,
-      hasRecyclableItems, // 添加这个计算属性到返回值中
       showCategoryDetailCard,
       categoryDetail,
       showCategoryDetail,

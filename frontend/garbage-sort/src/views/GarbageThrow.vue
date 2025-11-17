@@ -161,7 +161,7 @@
 </template>
 
 <script>
-import { throwAPI } from '@/api/garbage'
+import { throwAPI, recordAPI, virtualWalletAPI } from '@/api/garbage'
 import { InfoFilled, MagicStick, Refresh, Loading, Lightning } from '@element-plus/icons-vue'
 
 export default {
@@ -322,6 +322,12 @@ export default {
           if (isCorrect) {
             this.correctCount++
             this.score += 10
+            try {
+              await virtualWalletAPI.addBalance(10)
+              this.$message.success('正确投掷奖励：+10环保币已入账')
+            } catch (e) {
+              this.$message.warning('环保币发放失败，请稍后重试')
+            }
             this.lastThrowResult = {
               isCorrect: true,
               message: `正确！${this.currentGarbage.name} 属于${this.getBinName(this.currentGarbage.category)}，获得10分！`
@@ -373,6 +379,14 @@ export default {
         if (isCorrect) {
           this.correctCount++
           this.score += 10
+          ;(async () => {
+            try {
+              await virtualWalletAPI.addBalance(10)
+              this.$message.success('正确投掷奖励：+10环保币已入账')
+            } catch (e) {
+              this.$message.warning('环保币发放失败，请稍后重试')
+            }
+          })()
           this.$message.success(`正确投放！${this.currentGarbage.name} 属于${this.getBinName(this.currentGarbage.category)}`)
           this.lastThrowResult = {
             isCorrect: true,
@@ -410,11 +424,17 @@ export default {
         // 保存记录到服务器（如果用户已登录）
         if (userId && userId !== 'anonymous') {
           const record = {
+            userId,
             garbageName: this.currentGarbage.name,
             category: this.getBinName(this.currentGarbage.category),
-            method: 'throw',
-            weight: 0.0, // 投掷游戏没有重量
-            carbonReduction: 0.1 // 示例值
+            confidence: 1.0,
+            description: '',
+            processingMethod: '',
+            carbonReduction: 0.1,
+            recyclingValue: 0,
+            carbonReductionCoefficient: 0.1,
+            degradationTime: null,
+            environmentalTip: ''
           }
           
           try {

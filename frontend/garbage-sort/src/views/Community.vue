@@ -1,6 +1,11 @@
 <template>
   <div class="community">
     <el-page-header @back="goBack" content="社区环保统计" />
+    <div class="top-actions">
+      <el-button type="danger" @click="logout" plain>
+        退出登录
+      </el-button>
+    </div>
     
     <el-card class="community-info-card" v-if="communityInfo">
       <template #header>
@@ -44,39 +49,7 @@
       </div>
     </el-card>
     
-    <el-card class="ranking-card">
-      <template #header>
-        <div class="ranking-header">
-          <h3>社区环保排名</h3>
-          <el-select v-model="selectedMonth" @change="loadCommunityRanking" placeholder="选择月份" style="width: 150px;">
-            <el-option
-              v-for="item in monthOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value">
-            </el-option>
-          </el-select>
-        </div>
-      </template>
-      <div class="ranking-content">
-        <el-table :data="communityRanking" style="width: 100%" :row-class-name="rankingRowClassName">
-          <el-table-column type="index" label="排名" width="80" />
-          <el-table-column prop="communityName" label="社区名称" />
-          <el-table-column prop="classificationAccuracy" label="分类准确率">
-            <template #default="scope">
-              {{ scope.row.classificationAccuracy }}%
-            </template>
-          </el-table-column>
-          <el-table-column prop="wasteReduction" label="垃圾减量(kg)" />
-          <el-table-column prop="carbonReduction" label="碳减排量(kg)" />
-          <el-table-column prop="participationRate" label="参与率">
-            <template #default="scope">
-              {{ scope.row.participationRate }}%
-            </template>
-          </el-table-column>
-        </el-table>
-      </div>
-    </el-card>
+    
     
     <el-card class="stats-history-card">
       <template #header>
@@ -127,54 +100,23 @@ export default {
       currentMonthStats: null
     });
     
-    const communityRanking = ref([]);
-    const selectedMonth = ref('');
-    const monthOptions = ref([]);
     
-    // 初始化月份选项
-    const initMonthOptions = () => {
-      const currentDate = new Date();
-      const currentYear = currentDate.getFullYear();
-      const currentMonth = currentDate.getMonth();
-      
-      // 生成最近12个月的选项
-      for (let i = 0; i < 12; i++) {
-        const date = new Date(currentYear, currentMonth - i, 1);
-        const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, '0');
-        const value = `${year}-${month}`;
-        const label = `${year}年${month}月`;
-        
-        monthOptions.value.push({
-          value,
-          label
-        });
-      }
-      
-      // 设置默认选中月份为当前月份
-      selectedMonth.value = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
-    };
     
     // 页面加载时获取社区信息
     onMounted(() => {
-      initMonthOptions();
       loadCommunityInfo();
-      loadCommunityRanking();
     });
     
     // 获取社区信息
     const loadCommunityInfo = async () => {
       try {
-        // 这里应该根据用户所在社区获取信息，暂时写死为阳光小区
-        const communityName = '阳光小区';
-        const response = await communityAPI.getCommunityInfo(communityName);
-        if (response.data.success) {
+        const response = await communityAPI.getMyCommunity();
+        if (response.data && response.data.success) {
           communityInfo.value = response.data;
-          // 等待DOM更新后绘制图表
           await nextTick();
           drawChart();
         } else {
-          ElMessage.error(response.data.errorMsg || '获取社区信息失败');
+          ElMessage.error((response.data && response.data.errorMsg) || '获取社区信息失败');
         }
       } catch (error) {
         console.error('获取社区信息失败:', error);
@@ -182,19 +124,7 @@ export default {
       }
     };
     
-    // 获取社区排名
-    const loadCommunityRanking = async () => {
-      try {
-        const response = await communityAPI.getCommunityRanking(selectedMonth.value);
-        // 这里需要根据实际返回的数据结构处理
-        if (response.data) {
-          communityRanking.value = response.data || [];
-        }
-      } catch (error) {
-        console.error('获取社区排名失败:', error);
-        ElMessage.error('获取社区排名失败');
-      }
-    };
+    
     
     // 绘制图表
     const drawChart = () => {
@@ -273,27 +203,27 @@ export default {
       router.go(-1);
     };
     
-    // 排名表格行样式
-    const rankingRowClassName = ({ row, rowIndex }) => {
-      if (rowIndex === 0) {
-        return 'first-place';
-      } else if (rowIndex === 1) {
-        return 'second-place';
-      } else if (rowIndex === 2) {
-        return 'third-place';
-      }
-      return '';
+    
+    
+    const logout = async () => {
+      try {
+        // 调用后端登出，忽略返回即可
+        // await userAPI.logout(); // 如需要后端会话清理可取消注释
+      } catch (e) {}
+      localStorage.removeItem('isLoggedIn');
+      localStorage.removeItem('username');
+      localStorage.removeItem('userId');
+      localStorage.removeItem('role');
+      localStorage.removeItem('communityId');
+      router.push('/login');
     };
     
     return {
       communityInfo,
-      communityRanking,
-      selectedMonth,
-      monthOptions,
       chartContainer,
       goBack,
-      rankingRowClassName,
-      loadCommunityRanking
+      
+      logout
     };
   }
 };
@@ -307,7 +237,6 @@ export default {
 }
 
 .community-info-card,
-.ranking-card,
 .stats-history-card {
   margin-top: 20px;
   border-radius: 12px;
@@ -315,24 +244,16 @@ export default {
 }
 
 .community-info-card :deep(.el-card__header),
-.ranking-card :deep(.el-card__header),
 .stats-history-card :deep(.el-card__header) {
   border-bottom: 1px solid #ebeef5;
   padding: 15px 20px;
 }
 
 .community-info-card :deep(.el-card__header) h3,
-.ranking-card :deep(.el-card__header) h3,
 .stats-history-card :deep(.el-card__header) h3 {
   margin: 0;
   color: #303133;
   display: inline-block;
-}
-
-.ranking-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
 }
 
 .stat-item {
@@ -381,21 +302,5 @@ export default {
   height: 400px;
 }
 
-:deep(.first-place) {
-  background-color: #fff6f0;
-  color: #e6a23c;
-  font-weight: bold;
-}
-
-:deep(.second-place) {
-  background-color: #f4f4f5;
-  color: #909399;
-  font-weight: bold;
-}
-
-:deep(.third-place) {
-  background-color: #fdf6ec;
-  color: #e6a23c;
-  font-weight: bold;
-}
+ 
 </style>

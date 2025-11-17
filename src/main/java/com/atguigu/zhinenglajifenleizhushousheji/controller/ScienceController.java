@@ -54,7 +54,7 @@ public class ScienceController {
      */
     @PostMapping("/mark-read/{id}")
     public void markAsRead(@PathVariable Long id) {
-        scienceService.markAsRead(id);
+        scienceService.markRead(id);
     }
 
     /**
@@ -65,5 +65,29 @@ public class ScienceController {
     @GetMapping("/daily-push")
     public ScienceInfo dailyPush() {
         return scienceService.dailyPush();
+    }
+    
+    /** 发布科普文章 */
+    @PostMapping("/publish")
+    public ScienceInfo publish(@RequestBody ScienceInfo info) {
+        return scienceService.publishArticle(info);
+    }
+    
+    /** 搜索 */
+    @GetMapping("/search")
+    public List<ScienceInfo> search(@RequestParam String keyword) {
+        return scienceService.search(keyword);
+    }
+    
+    /** 热门文章 */
+    @GetMapping("/trending")
+    public List<ScienceInfo> trending() {
+        return scienceService.trending();
+    }
+    
+    /** 点赞 */
+    @PostMapping("/like/{id}")
+    public void like(@PathVariable Long id) {
+        scienceService.like(id);
     }
 }

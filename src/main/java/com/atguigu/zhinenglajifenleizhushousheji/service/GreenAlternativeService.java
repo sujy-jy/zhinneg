@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Optional;
+import com.atguigu.zhinenglajifenleizhushousheji.entity.GarbageRecord;
 
 @Service
 public class GreenAlternativeService {
@@ -23,6 +24,7 @@ public class GreenAlternativeService {
     
     @Autowired
     private GarbageInfoRepository garbageInfoRepository;
+
     
     /**
      * 根据垃圾名称查找绿色替代品
@@ -90,4 +92,5 @@ public class GreenAlternativeService {
             return null;
         }
     }
+
 }

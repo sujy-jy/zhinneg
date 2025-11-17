@@ -66,6 +66,45 @@ public class CommunityService {
                 community.getId(), currentMonth);
             if (currentStatsOptional.isPresent()) {
                 communityVO.setCurrentMonthStats(currentStatsOptional.get());
+            } else {
+                // 回退：按记录动态聚合当月统计
+                java.time.LocalDate firstDay = java.time.LocalDate.parse(currentMonth + "-01");
+                java.time.LocalDateTime start = firstDay.atStartOfDay();
+                java.time.LocalDateTime end = firstDay.plusMonths(1).atStartOfDay();
+                List<Object[]> rows = garbageRecordRepository.aggregateCurrentMonthForCommunity(community.getId(), start, end);
+                if (rows != null && !rows.isEmpty()) {
+                    Object[] r = rows.get(0);
+                    CommunityStats cs = new CommunityStats();
+                    cs.setCommunityId(community.getId());
+                    cs.setMonth(currentMonth);
+                    cs.setCarbonReduction(r[0] != null ? (Double) r[0] : 0.0);
+                    cs.setWasteReduction(r[1] != null ? (Double) r[1] : 0.0);
+                    // 参与率占位：活跃用户数
+                    Double active = r[3] != null ? Double.valueOf(r[3].toString()) : 0.0;
+                    cs.setParticipationRate(active);
+                    cs.setClassificationAccuracy(null);
+                    communityVO.setCurrentMonthStats(cs);
+                }
+            }
+
+            // 历史统计为空时，按近6个月动态生成
+            if (communityStats == null || communityStats.isEmpty()) {
+                java.time.LocalDate endDate = java.time.LocalDate.now().plusMonths(1).withDayOfMonth(1);
+                java.time.LocalDate startDate = endDate.minusMonths(6);
+                List<Object[]> monthRows = garbageRecordRepository.aggregateByCommunityAndMonthRange(
+                        community.getId(), startDate.atStartOfDay(), endDate.atStartOfDay());
+                List<CommunityStats> computed = new java.util.ArrayList<>();
+                for (Object[] m : monthRows) {
+                    CommunityStats cs = new CommunityStats();
+                    cs.setCommunityId(community.getId());
+                    cs.setMonth((String) m[0]);
+                    cs.setCarbonReduction(m[1] != null ? (Double) m[1] : 0.0);
+                    cs.setWasteReduction(m[2] != null ? (Double) m[2] : 0.0);
+                    cs.setParticipationRate(m[3] != null ? Double.valueOf(m[3].toString()) : null);
+                    cs.setClassificationAccuracy(null);
+                    computed.add(cs);
+                }
+                communityVO.setCommunityStats(computed);
             }
             
         } catch (Exception e) {
@@ -74,6 +113,71 @@ public class CommunityService {
             communityVO.setErrorMsg("获取社区信息失败: " + e.getMessage());
         }
         
+        return communityVO;
+    }
+    
+    public CommunityVO getCommunityInfoById(Long communityId) {
+        CommunityVO communityVO = new CommunityVO();
+        try {
+            Optional<Community> opt = communityRepository.findById(communityId);
+            if (!opt.isPresent()) {
+                communityVO.setSuccess(false);
+                communityVO.setErrorMsg("未找到指定社区信息");
+                return communityVO;
+            }
+            Community community = opt.get();
+            communityVO.setSuccess(true);
+            communityVO.setCommunityName(community.getCommunityName());
+            communityVO.setAddress(community.getAddress());
+            communityVO.setContactInfo(community.getContactInfo());
+            List<CommunityStats> communityStats = communityStatsRepository.findByCommunityId(community.getId());
+            communityVO.setCommunityStats(communityStats);
+            String currentMonth = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM"));
+            Optional<CommunityStats> currentStatsOptional = communityStatsRepository.findByCommunityIdAndMonth(
+                    community.getId(), currentMonth);
+            if (currentStatsOptional.isPresent()) {
+                communityVO.setCurrentMonthStats(currentStatsOptional.get());
+            } else {
+                java.time.LocalDate firstDay = java.time.LocalDate.parse(currentMonth + "-01");
+                java.time.LocalDateTime start = firstDay.atStartOfDay();
+                java.time.LocalDateTime end = firstDay.plusMonths(1).atStartOfDay();
+                List<Object[]> rows = garbageRecordRepository.aggregateCurrentMonthForCommunity(community.getId(), start, end);
+                if (rows != null && !rows.isEmpty()) {
+                    Object[] r = rows.get(0);
+                    CommunityStats cs = new CommunityStats();
+                    cs.setCommunityId(community.getId());
+                    cs.setMonth(currentMonth);
+                    cs.setCarbonReduction(r[0] != null ? (Double) r[0] : 0.0);
+                    cs.setWasteReduction(r[1] != null ? (Double) r[1] : 0.0);
+                    Double active = r[3] != null ? Double.valueOf(r[3].toString()) : 0.0;
+                    cs.setParticipationRate(active);
+                    cs.setClassificationAccuracy(null);
+                    communityVO.setCurrentMonthStats(cs);
+                }
+            }
+            if (communityStats == null || communityStats.isEmpty()) {
+                java.time.LocalDate endDate = java.time.LocalDate.now().plusMonths(1).withDayOfMonth(1);
+                java.time.LocalDate startDate = endDate.minusMonths(6);
+                List<Object[]> monthRows = garbageRecordRepository.aggregateByCommunityAndMonthRange(
+                        community.getId(), startDate.atStartOfDay(), endDate.atStartOfDay());
+                List<CommunityStats> computed = new java.util.ArrayList<>();
+                for (Object[] m : monthRows) {
+                    CommunityStats cs = new CommunityStats();
+                    cs.setCommunityId(community.getId());
+                    cs.setMonth((String) m[0]);
+                    cs.setCarbonReduction(m[1] != null ? (Double) m[1] : 0.0);
+                    cs.setWasteReduction(m[2] != null ? (Double) m[2] : 0.0);
+                    cs.setParticipationRate(m[3] != null ? Double.valueOf(m[3].toString()) : null);
+                    cs.setClassificationAccuracy(null);
+                    computed.add(cs);
+                }
+                communityVO.setCommunityStats(computed);
+            }
+        } catch (Exception e) {
+            log.error("按ID获取社区信息失败", e);
+            communityVO.setSuccess(false);
+            communityVO.setErrorMsg("获取社区信息失败: " + e.getMessage());
+        }
         return communityVO;
     }
     

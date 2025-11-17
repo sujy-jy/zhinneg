@@ -32,6 +32,69 @@ public class ScienceService {
         }
     }
     
+    /** 发布科普文章 */
+    public ScienceInfo publishArticle(ScienceInfo info) {
+        try {
+            info.setPublishTime(LocalDateTime.now());
+            info.setIsRead(false);
+            if (info.getViews() == null) info.setViews(0);
+            if (info.getLikes() == null) info.setLikes(0);
+            return scienceInfoRepository.save(info);
+        } catch (Exception e) {
+            log.error("发布科普文章失败", e);
+            throw e;
+        }
+    }
+    
+    /** 搜索 */
+    public List<ScienceInfo> search(String keyword) {
+        try {
+            return scienceInfoRepository.searchByKeyword(keyword);
+        } catch (Exception e) {
+            log.error("搜索科普文章失败", e);
+            throw e;
+        }
+    }
+    
+    /** 热门 */
+    public List<ScienceInfo> trending() {
+        try {
+            return scienceInfoRepository.findTrending();
+        } catch (Exception e) {
+            log.error("获取热门科普文章失败", e);
+            throw e;
+        }
+    }
+    
+    /** 点赞 */
+    public void like(Long id) {
+        try {
+            ScienceInfo s = scienceInfoRepository.findById(id).orElse(null);
+            if (s != null) {
+                s.setLikes((s.getLikes() == null ? 0 : s.getLikes()) + 1);
+                scienceInfoRepository.save(s);
+            }
+        } catch (Exception e) {
+            log.error("点赞失败", e);
+            throw e;
+        }
+    }
+    
+    /** 标记阅读并增加浏览量 */
+    public void markRead(Long id) {
+        try {
+            ScienceInfo s = scienceInfoRepository.findById(id).orElse(null);
+            if (s != null) {
+                s.setIsRead(true);
+                s.setViews((s.getViews() == null ? 0 : s.getViews()) + 1);
+                scienceInfoRepository.save(s);
+            }
+        } catch (Exception e) {
+            log.error("标记为已读失败", e);
+            throw e;
+        }
+    }
+    
     /**
      * 根据分类获取科普信息
      *
