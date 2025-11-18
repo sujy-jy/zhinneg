@@ -18,7 +18,7 @@
     </el-card>
     
     <!-- 绿色消费排行榜 -->
-    <el-card class="ranking-card">
+    <el-card class="ranking-card" v-if="!onlyWalletView">
       <template #header>
         <div class="card-header">
           <span><el-icon><Trophy /></el-icon> 绿色消费排行榜</span>
@@ -42,12 +42,26 @@
     </el-card>
     
     <!-- 商品列表 -->
-    <el-card class="products-card">
+    <el-card class="products-card" v-if="!onlyWalletView">
       <template #header>
         <div class="card-header">
           <span><el-icon><ShoppingBag /></el-icon> 绿色商品</span>
         </div>
       </template>
+      <div class="products-search">
+        <el-form :inline="true" @submit.prevent>
+          <el-form-item label="商品名">
+            <el-input v-model="searchName" placeholder="输入商品名" clearable />
+          </el-form-item>
+          <el-form-item label="品牌">
+            <el-input v-model="searchBrand" placeholder="输入品牌" clearable />
+          </el-form-item>
+          <el-form-item>
+            <el-button type="primary" @click="searchProducts">搜索</el-button>
+            <el-button @click="resetSearch">重置</el-button>
+          </el-form-item>
+        </el-form>
+      </div>
       <div class="products-grid">
         <el-card 
           v-for="product in products" 
@@ -138,15 +152,29 @@
         </span>
       </template>
     </el-dialog>
+
+    <!-- 交易记录 -->
+    <el-card class="products-card" v-if="!onlyWalletView">
+      <template #header>
+        <div class="card-header">
+          <span><el-icon><Document /></el-icon> 交易记录</span>
+        </div>
+      </template>
+      <el-table :data="transactions" style="width: 100%" size="small">
+        <el-table-column prop="date" label="日期" width="140" />
+        <el-table-column prop="productName" label="商品" />
+        <el-table-column prop="amount" label="环保币" width="100" />
+      </el-table>
+    </el-card>
   </div>
 </template>
 
 <script>
-import { ref, onMounted, onUnmounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, onMounted, onUnmounted, computed } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Coin, Trophy, ShoppingBag, SuccessFilled } from '@element-plus/icons-vue'
-import { virtualWalletAPI } from '@/api/garbage'
+import { Coin, Trophy, ShoppingBag, SuccessFilled, Document } from '@element-plus/icons-vue'
+import { virtualWalletAPI, ecoProductAPI } from '@/api/garbage'
 
 export default {
   name: 'VirtualWallet',
@@ -158,10 +186,12 @@ export default {
   },
   setup() {
     const router = useRouter()
+    const route = useRoute()
     
     // 数据响应式变量
     const walletInfo = ref({})
     const products = ref([])
+    const transactions = ref([])
     const rankingList = ref([])
     const totalPoints = ref(0)
     const totalCarbonReduction = ref(0)
@@ -177,6 +207,8 @@ export default {
     
     // 默认商品图片
     const defaultProductImage = ref('/images/default-product.jpg')
+    const searchName = ref('')
+    const searchBrand = ref('')
     
     // 环保币更新事件监听器
     const handleEcoCoinUpdate = (event) => {
@@ -216,6 +248,9 @@ export default {
       return '0.00'
     }
     
+    // 仅钱包视图
+    const onlyWalletView = computed(() => route.query?.view === 'wallet')
+
     // 获取钱包信息
     const loadWalletInfo = async () => {
       try {
@@ -237,6 +272,24 @@ export default {
         ElMessage.error('获取商品列表失败')
       }
     }
+    const searchProducts = async () => {
+      try {
+        if (!searchName.value && !searchBrand.value) {
+          await loadProducts()
+          return
+        }
+        const response = await ecoProductAPI.searchEcoProducts(searchName.value || '', searchBrand.value || undefined)
+        products.value = response.data || response
+      } catch (error) {
+        console.error('搜索商品失败:', error)
+        ElMessage.error('搜索商品失败')
+      }
+    }
+    const resetSearch = async () => {
+      searchName.value = ''
+      searchBrand.value = ''
+      await loadProducts()
+    }
     
     // 获取排行榜
     const loadRanking = async () => {
@@ -246,6 +299,14 @@ export default {
       } catch (error) {
         console.error('获取排行榜失败:', error)
         ElMessage.error('获取排行榜失败')
+      }
+    }
+    const loadTransactions = async () => {
+      try {
+        const response = await virtualWalletAPI.getUserTransactions(0, 10)
+        transactions.value = (response.data && response.data.content) || response.data || response
+      } catch (error) {
+        console.error('获取交易记录失败:', error)
       }
     }
     
@@ -293,6 +354,11 @@ export default {
       
       try {
         showPurchaseDialog.value = false
+        const balance = (walletInfo.value && walletInfo.value.balance) || 0
+        if (balance < selectedProduct.value.price) {
+          ElMessage.warning('环保币不足，请先获取环保币')
+          return
+        }
         const response = await virtualWalletAPI.purchaseProduct(selectedProduct.value.id)
         const result = response.data || response
         
@@ -305,6 +371,7 @@ export default {
           await loadTotalPoints()
           await loadTotalCarbonReduction()
           await loadRanking()
+          await loadTransactions()
         } else {
           ElMessage.error('购买失败')
         }
@@ -317,12 +384,17 @@ export default {
     // 初始化数据
     onMounted(async () => {
       await loadWalletInfo()
-      await loadProducts()
+      const rec = route.query?.recommend
+      if (rec) {
+        searchName.value = String(rec)
+        await searchProducts()
+      } else {
+        await loadProducts()
+      }
       await loadRanking()
       await loadTotalPoints()
       await loadTotalCarbonReduction()
-      
-      // 添加环保币更新事件监听器
+      await loadTransactions()
       window.addEventListener('ecoCoinUpdate', handleEcoCoinUpdate)
     })
     
@@ -334,6 +406,7 @@ export default {
     return {
       walletInfo,
       products,
+      transactions,
       rankingList,
       totalPoints,
       totalCarbonReduction,
@@ -343,11 +416,16 @@ export default {
       selectedProduct,
       purchasedProduct,
       defaultProductImage,
+      searchName,
+      searchBrand,
       goBack,
       showProductDetail,
       purchaseProduct,
       confirmPurchase,
-      formatCarbonReduction
+      onlyWalletView,
+      formatCarbonReduction,
+      searchProducts,
+      resetSearch
     }
   }
 }
@@ -433,6 +511,10 @@ export default {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 20px;
+}
+
+.products-search {
+  margin-bottom: 15px;
 }
 
 .product-card {

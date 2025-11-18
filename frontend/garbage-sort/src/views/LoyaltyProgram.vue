@@ -24,7 +24,7 @@
               <el-col :span="8">
                 <div class="points-item">
                   <div class="points-value">{{ pointsData.availablePoints }}</div>
-                  <div class="points-label">可用积分</div>
+                  <div class="points-label">可用环保币</div>
                 </div>
               </el-col>
               <el-col :span="8">

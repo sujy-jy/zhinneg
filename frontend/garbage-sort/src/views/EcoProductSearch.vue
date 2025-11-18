@@ -107,6 +107,10 @@
                 <div class="user-footprint" v-if="result.userTotalCarbonFootprint">
                   <p><strong>您的累计碳减排:</strong> {{ result.userTotalCarbonFootprint.toFixed(2) }}kg CO₂</p>
                 </div>
+                <div class="actions">
+                  <el-button type="primary" size="small" @click="goToMall(result.product.productName)">去绿色商城购买</el-button>
+                  <el-button size="small" @click="goToMall()">打开绿色商城</el-button>
+                </div>
               </div>
             </el-card>
           </el-col>
@@ -195,6 +199,13 @@ export default {
     const goBack = () => {
       router.go(-1)
     }
+    const goToMall = (name) => {
+      if (name) {
+        router.push({ path: '/virtual-wallet', query: { recommend: name } })
+      } else {
+        router.push('/virtual-wallet')
+      }
+    }
     
     // 获取垃圾分类标签类型
     const getCategoryType = (category) => {
@@ -214,7 +225,8 @@ export default {
       searchPerformed,
       searchProducts,
       goBack,
-      getCategoryType
+      getCategoryType,
+      goToMall
     }
   }
 }
@@ -281,6 +293,10 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.actions {
+  margin-top: 10px;
 }
 
 .carbon-info,

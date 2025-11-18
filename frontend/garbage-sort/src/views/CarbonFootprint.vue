@@ -75,53 +75,59 @@
             
             <!-- 碳排目标进度条 -->
             <div class="carbon-goal" v-if="carbonData.monthlyGoal">
-              <h4>本月减碳目标</h4>
-              <el-progress 
-                :percentage="animatedPercent" 
-                :status="goalStatus"
-                :stroke-width="20"
-                striped
-                striped-flow
-                :color="goalColor"
-              />
-              <div class="goal-percent-text">{{ goalPercent }}%</div>
-              <div class="goal-details">
-                <span>已达成: {{ formatNumber(carbonData.monthCarbonReduction) }}kg</span>
-                <span>目标: {{ formatNumber(carbonData.monthlyGoal.target) }}kg</span>
-                <span v-if="carbonData.monthlyGoal.remaining > 0">
-                  还需减碳: {{ formatNumber(carbonData.monthlyGoal.remaining) }}kg
-                </span>
-              </div>
-              <div class="goal-suggestions" v-if="carbonData.monthlyGoal.suggestions && carbonData.monthlyGoal.suggestions.length > 0">
-                <p><strong>建议行动:</strong></p>
-                <ul>
-                  <li v-for="(suggestion, index) in carbonData.monthlyGoal.suggestions" :key="index">
-                    {{ suggestion }}
-                  </li>
-                </ul>
-              </div>
-            </div>
-            <div class="scenario-comparison" v-if="carbonData.weekCarbonReduction > 0">
-              <h4>场景化碳排对比</h4>
-              <el-alert type="info" show-icon :closable="false">
-                <template #default>
-                  <p>本周您通过垃圾分类减少碳排 {{ formatNumber(carbonData.weekCarbonReduction) }}kg，相当于：</p>
-                  <div class="comparison-items">
-                    <div class="comparison-item">
-                      少开 {{ Math.round(carbonData.weekCarbonReduction / 0.2) }} 公里汽车
-                      <span class="comparison-note">(约 0.2kg 碳排/公里)</span>
-                    </div>
-                    <div class="comparison-item">
-                      使用 {{ Math.round(carbonData.weekCarbonReduction / 0.05) }} 次可降解袋
-                      <span class="comparison-note">(比传统袋减碳 0.05kg/次)</span>
-                    </div>
-                    <div class="comparison-item">
-                      节约 {{ Math.round(carbonData.weekCarbonReduction / 0.15) }} 度电
-                      <span class="comparison-note">(约 0.15kg 碳排/度)</span>
-                    </div>
+              <el-row :gutter="20">
+                <el-col :span="14">
+                  <h4>本月减碳目标</h4>
+                  <el-progress 
+                    :percentage="animatedPercent" 
+                    :status="goalStatus"
+                    :stroke-width="20"
+                    striped
+                    striped-flow
+                    :color="goalColor"
+                  />
+                  <div class="goal-percent-text">{{ goalPercent }}%</div>
+                  <div class="goal-details">
+                    <span>已达成: {{ formatNumber(carbonData.monthCarbonReduction) }}kg</span>
+                    <span>目标: {{ formatNumber(carbonData.monthlyGoal.target) }}kg</span>
+                    <span v-if="carbonData.monthlyGoal.remaining > 0">
+                      还需减碳: {{ formatNumber(carbonData.monthlyGoal.remaining) }}kg
+                    </span>
                   </div>
-                </template>
-              </el-alert>
+                  <div class="goal-suggestions" v-if="carbonData.monthlyGoal.suggestions && carbonData.monthlyGoal.suggestions.length > 0">
+                    <p><strong>建议行动:</strong></p>
+                    <ul>
+                      <li v-for="(suggestion, index) in carbonData.monthlyGoal.suggestions" :key="index">
+                        {{ suggestion }}
+                      </li>
+                    </ul>
+                  </div>
+                </el-col>
+                <el-col :span="10" v-if="carbonData.weekCarbonReduction > 0">
+                  <div class="scenario-section">
+                    <h4>场景化对比</h4>
+                    <el-alert type="info" show-icon :closable="false">
+                      <template #default>
+                        <p>本周减少碳排 {{ formatNumber(carbonData.weekCarbonReduction) }}kg，相当于：</p>
+                        <div class="comparison-items">
+                          <div class="comparison-item">
+                            少开 {{ Math.round(carbonData.weekCarbonReduction / 0.2) }} 公里汽车
+                            <span class="comparison-note">(约 0.2kg/公里)</span>
+                          </div>
+                          <div class="comparison-item">
+                            使用 {{ Math.round(carbonData.weekCarbonReduction / 0.05) }} 次可降解袋
+                            <span class="comparison-note">(减碳 0.05kg/次)</span>
+                          </div>
+                          <div class="comparison-item">
+                            节约 {{ Math.round(carbonData.weekCarbonReduction / 0.15) }} 度电
+                            <span class="comparison-note">(约 0.15kg/度)</span>
+                          </div>
+                        </div>
+                      </template>
+                    </el-alert>
+                  </div>
+                </el-col>
+              </el-row>
             </div>
             
             <div class="comparison" v-if="carbonData.comparison">
@@ -298,7 +304,7 @@ import { useRouter } from 'vue-router'
 import * as echarts from 'echarts'
 import { ElMessage } from 'element-plus'
 import { Coin, DataAnalysis, User, Edit, Histogram, Document, Lightning } from '@element-plus/icons-vue'
-import { carbonAPI, userAPI } from '@/api/garbage'
+import { carbonAPI, userAPI, virtualWalletAPI } from '@/api/garbage'
 
 export default {
   name: 'CarbonFootprint',
@@ -636,14 +642,27 @@ export default {
     }
     
     // 分享碳足迹
-    const shareCarbonFootprint = () => {
-      ElMessage.success('分享成功！获得100环保积分奖励')
-      // 这里应该调用API增加积分
+    const shareCarbonFootprint = async () => {
+      try {
+        const userId = localStorage.getItem('userId') || 'anonymous'
+        const today = new Date().toISOString().split('T')[0]
+        const shareKey = `carbonShareDate:${userId}`
+        const lastShare = localStorage.getItem(shareKey)
+        if (lastShare === today) {
+          ElMessage.warning('今天已分享过碳足迹，请明天再来')
+          return
+        }
+        await virtualWalletAPI.addBalance(20)
+        localStorage.setItem(shareKey, today)
+        ElMessage.success('分享成功！已发放20环保币')
+      } catch (error) {
+        ElMessage.error('发放环保币失败：' + (error.response?.data?.errorMsg || error.message))
+      }
     }
     
     // 跳转到积分页面
     const goToLoyaltyProgram = () => {
-      router.push('/loyalty')
+      router.push({ path: '/virtual-wallet', query: { view: 'wallet' } })
     }
     
     // 监听数据变化，重新绘制图表
@@ -847,6 +866,11 @@ export default {
   margin-top: 10px;
   font-size: 14px;
   color: #606266;
+}
+
+.scenario-section h4 {
+  margin: 0 0 10px 0;
+  color: #409eff;
 }
 
 .goal-suggestions ul {

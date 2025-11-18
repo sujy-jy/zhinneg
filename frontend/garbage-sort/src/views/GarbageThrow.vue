@@ -4,19 +4,7 @@
     
     <el-card class="game-card">
       <div class="game-container">
-        <div class="instructions">
-          <h3>游戏说明</h3>
-          <p>按下空格键投掷垃圾，或将垃圾拖拽到正确的垃圾桶中</p>
-          <p class="drag-hint" v-if="currentGarbage">
-            <el-tooltip content="将垃圾图标拖拽到下方对应分类的垃圾桶中" placement="top">
-              <el-tag type="success" effect="dark" size="small">
-                <el-icon><InfoFilled /></el-icon>
-                操作提示
-              </el-tag>
-            </el-tooltip>
-            你可以将 {{ currentGarbage.name }} 拖拽到下方对应的垃圾桶中
-          </p>
-        </div>
+        
         
         <div class="game-info" v-if="currentGarbage">
           <el-alert 
@@ -37,14 +25,14 @@
             </el-col>
             <el-col :span="8">
               <div class="score-item">
-                <div class="score-label">正确率</div>
+                <div class="score-label">准确率</div>
                 <div class="score-value">{{ accuracy }}%</div>
               </div>
             </el-col>
             <el-col :span="8">
               <div class="score-item">
-                <div class="score-label">投掷次数</div>
-                <div class="score-value">{{ throwCount }}</div>
+                <div class="score-label">连击</div>
+                <div class="score-value">{{ streakCount }}</div>
               </div>
             </el-col>
           </el-row>
@@ -82,16 +70,6 @@
         
         <div class="controls">
           <el-button 
-            type="primary" 
-            @click="throwGarbage" 
-            :disabled="isThrowing"
-            size="large"
-            round
-          >
-            <el-icon><MagicStick /></el-icon>
-            投掷垃圾 (空格键)
-          </el-button>
-          <el-button 
             type="success" 
             @click="generateGarbage"
             size="large"
@@ -100,10 +78,16 @@
             <el-icon><Refresh /></el-icon>
             换一个垃圾
           </el-button>
-          <p v-if="isThrowing" class="throwing-text">
-            <el-icon class="is-loading"><Loading /></el-icon>
-            投掷中...
-          </p>
+          <el-popover placement="top" width="320" trigger="click">
+            <template #reference>
+              <el-button text type="info" size="small">游戏说明</el-button>
+            </template>
+            <ul class="guide-list">
+              <li>数字键 1/2/3/4 投掷到 可回收/有害/厨余/其他</li>
+              <li>点击“换一个垃圾”更换当前垃圾</li>
+              <li>正确 +10 分，同时 +10 环保币</li>
+            </ul>
+          </el-popover>
         </div>
       </div>
     </el-card>
@@ -162,15 +146,12 @@
 
 <script>
 import { throwAPI, recordAPI, virtualWalletAPI } from '@/api/garbage'
-import { InfoFilled, MagicStick, Refresh, Loading, Lightning } from '@element-plus/icons-vue'
+import { Refresh, Lightning } from '@element-plus/icons-vue'
 
 export default {
   name: 'GarbageThrow',
   components: {
-    InfoFilled,
-    MagicStick,
     Refresh,
-    Loading,
     Lightning
   },
   data() {
@@ -198,8 +179,10 @@ export default {
       score: 0,
       correctCount: 0,
       throwCount: 0,
+      streakCount: 0,
       lastThrowResult: null,
-      highlightedBin: null
+      highlightedBin: null,
+      showGameGuide: false
     }
   },
   computed: {
@@ -274,11 +257,34 @@ export default {
       }
       return emojiMap[garbageName] || '🗑️'
     },
+      showEcoToast(amount) {
+        const container = this.$el.querySelector('.eco-toast-container') || document.body
+        const toast = document.createElement('div')
+        toast.className = 'eco-toast'
+        toast.innerHTML = `+${amount} 环保币`
+        container.appendChild(toast)
+        setTimeout(() => {
+          if (toast.parentNode) toast.parentNode.removeChild(toast)
+        }, 3000)
+      },
     
     handleKeyDown(event) {
       if (event.code === 'Space' && !this.isThrowing) {
         event.preventDefault()
         this.throwGarbage()
+      } else if (!this.isThrowing && this.currentGarbage) {
+        // 数字键快速投掷到对应垃圾桶
+        const keyMap = {
+          'Digit1': 'recyclable',
+          'Digit2': 'hazardous',
+          'Digit3': 'kitchen',
+          'Digit4': 'other'
+        }
+        const target = keyMap[event.code]
+        if (target) {
+          event.preventDefault()
+          this.onBinDrop(target)
+        }
       }
     },
     
@@ -322,9 +328,11 @@ export default {
           if (isCorrect) {
             this.correctCount++
             this.score += 10
+            this.streakCount++
             try {
               await virtualWalletAPI.addBalance(10)
               this.$message.success('正确投掷奖励：+10环保币已入账')
+              this.showEcoToast(10)
             } catch (e) {
               this.$message.warning('环保币发放失败，请稍后重试')
             }
@@ -333,6 +341,7 @@ export default {
               message: `正确！${this.currentGarbage.name} 属于${this.getBinName(this.currentGarbage.category)}，获得10分！`
             }
           } else {
+            this.streakCount = 0
             this.lastThrowResult = {
               isCorrect: false,
               message: `错误！${this.currentGarbage.name} 应该属于${this.getBinName(this.currentGarbage.category)}，但被识别为${result.category}`
@@ -379,10 +388,12 @@ export default {
         if (isCorrect) {
           this.correctCount++
           this.score += 10
+          this.streakCount++
           ;(async () => {
             try {
               await virtualWalletAPI.addBalance(10)
               this.$message.success('正确投掷奖励：+10环保币已入账')
+              this.showEcoToast(10)
             } catch (e) {
               this.$message.warning('环保币发放失败，请稍后重试')
             }
@@ -393,6 +404,7 @@ export default {
             message: `正确投放！${this.currentGarbage.name} 属于${this.getBinName(this.currentGarbage.category)}，获得10分！`
           }
         } else {
+          this.streakCount = 0
           this.$message.error(`投放错误！${this.currentGarbage.name} 应该属于${this.getBinName(this.currentGarbage.category)}，而不是${this.getBinName(binCategory)}`)
           this.lastThrowResult = {
             isCorrect: false,
@@ -487,24 +499,51 @@ export default {
   text-align: center;
 }
 
-.instructions {
-  margin-bottom: 20px;
-}
-
-.instructions h3 {
-  color: #303133;
-  margin-bottom: 10px;
-}
-
-.drag-hint {
-  color: #409eff;
-  font-weight: bold;
-  margin-top: 10px;
-  display: flex;
+.hud {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
+  gap: 10px;
+  padding: 10px 15px;
+  border-bottom: 1px solid #ebeef5;
 }
+
+.hud-label {
+  font-size: 12px;
+  color: #606266;
+  margin-right: 6px;
+}
+
+.hud-value {
+  font-weight: 700;
+  color: #303133;
+}
+
+.hud-center {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+}
+
+.hud-metric { display: flex; gap: 6px; align-items: baseline; }
+
+.eco-toast-container {
+  position: relative;
+}
+
+.eco-toast {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: linear-gradient(135deg, #67C23A, #95de64);
+  color: #fff;
+  padding: 6px 10px;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(103, 194, 58, 0.3);
+  font-weight: 700;
+}
+
+/* 游戏说明相关样式移除 */
 
 .game-info {
   margin-bottom: 20px;
