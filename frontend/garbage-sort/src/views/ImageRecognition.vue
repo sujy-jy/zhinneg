@@ -165,20 +165,26 @@
                         </p>
                       </div>
                     </div>
-                    
-                    
-                    
-                    <!-- 复杂垃圾处理步骤 -->
-                    <div class="complex-steps" v-if="result.complexProcessingSteps && result.complexProcessingSteps.length > 0">
-                      <h4><el-icon><List /></el-icon> 处理步骤</h4>
-                      <el-steps :space="150" direction="vertical" :active="result.complexProcessingSteps.length">
-                        <el-step 
-                          v-for="(step, stepIndex) in result.complexProcessingSteps" 
-                          :key="stepIndex"
-                          :title="step"
-                        />
-                      </el-steps>
+
+                    <!-- 处理步骤（时间线样式） -->
+                    <div class="steps-card" v-if="result.complexProcessingSteps && result.complexProcessingSteps.length">
+                      <div class="steps-header">
+                        <h4><el-icon><InfoFilled /></el-icon> 处理步骤</h4>
+                        <el-button size="small" @click="copyItemSteps(result)">复制</el-button>
+                      </div>
+                      <el-timeline>
+                        <el-timeline-item v-for="(s, i) in result.complexProcessingSteps" :key="i" :timestamp="`步骤 ${i+1}`">
+                          <div class="steps-item">
+                            <div class="steps-badge">{{ i + 1 }}</div>
+                            <div class="steps-text">{{ s }}</div>
+                          </div>
+                        </el-timeline-item>
+                      </el-timeline>
                     </div>
+                    
+                    
+                    
+                    
                     
                     <!-- 特殊处理规范 -->
                     <div class="special-handling" v-if="result.specialHandling && result.specialHandling !== ''">
@@ -659,6 +665,17 @@ export default {
       router.push('/throw')
     }
     
+    const copyItemSteps = async (item) => {
+      try {
+        const arr = Array.isArray(item?.complexProcessingSteps) ? item.complexProcessingSteps : []
+        if (!arr.length) return
+        const text = arr.map((s, i) => `${i + 1}. ${s}`).join('\n')
+        await navigator.clipboard.writeText(text)
+        ElMessage.success('已复制处理步骤')
+      } catch (e) {
+        ElMessage.error('复制失败')
+      }
+    }
     
     return {
       imageFile,
@@ -686,6 +703,7 @@ export default {
       exampleImages,
       showExampleImages,
       selectExampleImage,
+      copyItemSteps,
       goToGarbageGame
     }
   }
@@ -1353,3 +1371,8 @@ export default {
   }
 }
 </style>
+.steps-card { margin-top: 20px; }
+.steps-header { display:flex; align-items:center; justify-content: space-between; }
+.steps-item { display:flex; align-items:flex-start; gap:10px; padding:8px 0; }
+.steps-badge { width:24px; height:24px; border-radius:50%; background:#409EFF; color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; box-shadow: 0 2px 6px rgba(64,158,255,.3); }
+.steps-text { flex:1; color:#606266; }
