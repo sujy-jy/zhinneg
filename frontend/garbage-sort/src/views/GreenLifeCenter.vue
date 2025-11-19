@@ -12,18 +12,7 @@
 
     <div class="content">
       <el-row :gutter="20">
-        <!-- 绿色消费建议 -->
-        <el-col :span="12">
-          <el-card class="feature-card" @click="goToEcoProductSearch">
-            <div class="card-content">
-              <div class="icon">
-                <el-icon :size="40" color="#67C23A"><ShoppingBag /></el-icon>
-              </div>
-              <h3>绿色消费建议</h3>
-              <p>环保商品推荐与替代方案</p>
-            </div>
-          </el-card>
-        </el-col>
+        
 
         <!-- 碳足迹场景延伸 -->
         <el-col :span="12">
@@ -127,9 +116,7 @@ export default {
       router.go(-1)
     }
     
-    const goToEcoProductSearch = () => {
-      router.push('/eco-product-search')
-    }
+    
     
     const goToCarbonFootprint = () => {
       router.push('/carbon')
@@ -148,7 +135,7 @@ export default {
       treeCount,
       points,
       goBack,
-      goToEcoProductSearch,
+      
       goToCarbonFootprint,
       goToImageRecognition,
       goToLoyaltyProgram
