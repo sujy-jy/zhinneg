@@ -90,4 +90,14 @@ public class ScienceController {
     public void like(@PathVariable Long id) {
         scienceService.like(id);
     }
+
+    @GetMapping("/policy/latest")
+    public List<ScienceInfo> latestPolicy(@RequestParam(required = false) String region) {
+        return scienceService.latestPolicy(region);
+    }
+
+    @GetMapping("/standards")
+    public List<java.util.Map<String, String>> regionStandards(@RequestParam(required = false) String region) {
+        return scienceService.regionStandards(region);
+    }
 }

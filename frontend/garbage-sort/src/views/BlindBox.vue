@@ -1,42 +1,6 @@
 <template>
-  <div class="blind-box" :class="themeClass">
+  <div class="blind-box">
     <el-page-header @back="goBack" content="垃圾盲盒" />
-    <div class="ambient">
-      <span class="blob b1"></span>
-      <span class="blob b2"></span>
-      <span class="blob b3"></span>
-      <span class="blob b4"></span>
-    </div>
-    <div class="icon-tiling"></div>
-    <div class="float-trash-layer">
-      <span class="trash t1"></span>
-      <span class="trash t2"></span>
-      <span class="trash t3"></span>
-      <span class="trash t4"></span>
-      <span class="trash t5"></span>
-    </div>
-    <div class="interactive-trash-layer">
-      <span
-        v-for="item in trashItems"
-        :key="item.id"
-        :class="['trash-item', item.type, { flyout: item.flyout }]"
-        :style="{ left: item.left + '%', top: item.top + '%' }"
-        @contextmenu.prevent="openTrashMenu($event, item)"
-      ></span>
-    </div>
-    <div
-      class="trash-menu"
-      v-if="trashMenu.visible"
-      :style="{ left: trashMenu.x + 'px', top: trashMenu.y + 'px' }"
-    >
-      <div class="trash-menu-title">选择分类投放</div>
-      <div class="trash-menu-actions">
-        <el-button size="small" type="primary" @click="classifyTrash('可回收垃圾')">可回收</el-button>
-        <el-button size="small" type="success" @click="classifyTrash('厨余垃圾')">厨余</el-button>
-        <el-button size="small" type="warning" @click="classifyTrash('有害垃圾')">有害</el-button>
-        <el-button size="small" type="info" @click="classifyTrash('其他垃圾')">其他</el-button>
-      </div>
-    </div>
     
     <!-- 游戏设置界面 -->
     <el-card class="setup-card" v-if="!gameStarted">
@@ -136,20 +100,22 @@
   
   <!-- 游戏界面 -->
   <el-card class="game-card" v-if="gameStarted">
-    <div class="bg-decor">
-      <span class="decor leaf"></span>
-      <span class="decor recycle"></span>
-      <span class="decor drop"></span>
-    </div>
-    <template #header>
-      <div class="card-header">
-        <span>垃圾盲盒</span>
-        <div class="game-info">
-            <span>得分: {{ score }}</span>
-            <span>进度: {{ answeredQuestions }}/{{ totalQuestions }}</span>
-            <el-button @click="pauseGame" v-if="!paused && showQuestion" size="small">暂停</el-button>
-            <el-button @click="resumeGame" v-if="paused && showQuestion" size="small" type="primary">继续</el-button>
-            <el-button type="danger" @click="endGame" size="small">结束游戏</el-button>
+      <template #header>
+        <div class="card-header">
+          <span>垃圾盲盒</span>
+          <div class="game-info info-bar">
+            <div class="chips">
+              <el-tag size="small" type="info">难度: {{ difficultyLabel }}</el-tag>
+              <el-tag size="small" type="success">得分: {{ score }}</el-tag>
+              <el-tag size="small" type="warning">连击: {{ streakCount }} (最高 {{ maxStreak }})</el-tag>
+              <el-tag size="small" type="primary">进度: {{ answeredQuestions }}/{{ totalQuestions }}</el-tag>
+              <el-tag size="small" type="success">环保币: {{ userEcoCoins }}</el-tag>
+            </div>
+            <div class="controls">
+              <el-button @click="pauseGame" v-if="!paused && showQuestion" size="small">暂停</el-button>
+              <el-button @click="resumeGame" v-if="paused && showQuestion" size="small" type="primary">继续</el-button>
+              <el-button type="danger" @click="endGame" size="small">结束游戏</el-button>
+            </div>
           </div>
         </div>
       </template>
@@ -177,6 +143,9 @@
         <div class="question">
           <h2>虚拟垃圾盲盒</h2>
           <div class="question-text">{{ currentQuestion.question }}</div>
+          <div class="streak-banner" v-if="streakCount >= 2">
+            <el-alert :title="`连续答对 ${streakCount} 次，继续保持！`" type="success" show-icon />
+          </div>
         </div>
         
         <div class="options">
@@ -236,6 +205,15 @@
               </ul>
             </el-popover>
           </div>
+          <el-collapse class="helper-collapse">
+            <el-collapse-item title="快捷键与提示">
+              <ul class="guide-list">
+                <li>1/2/3/4：快速选择四类垃圾</li>
+                <li>N：进入下一题；Esc：结束游戏</li>
+                <li>注意易混淆：保鲜膜属其他、电池属有害</li>
+              </ul>
+            </el-collapse-item>
+          </el-collapse>
           <el-alert title="答题后可按 N 快速进入下一题" type="info" show-icon closable class="next-tip" />
         </div>
       </div>
@@ -243,7 +221,7 @@
       <!-- 答案反馈 -->
       <div class="feedback-container" v-if="showFeedback">
         <div class="feedback-result">
-          <el-icon :size="60" :color="isCorrect ? '#67C23A' : '#F56C6C'">
+          <el-icon :size="60" :color="isCorrect ? '#67C23A' : '#F56C6C'" class="feedback-icon">
             <Check v-if="isCorrect" />
             <Close v-else />
           </el-icon>
@@ -393,19 +371,6 @@
       </div>
     </el-card>
     <el-backtop />
-    <el-tooltip content="分类知识锦囊，点击查看" placement="left">
-      <el-button class="fab-knowledge" circle type="success" @click="knowledgeDialog = true">
-        <el-icon><QuestionFilled /></el-icon>
-      </el-button>
-    </el-tooltip>
-    <el-tooltip content="垃圾分类冷知识，点击查看" placement="right">
-      <el-button class="fab-egg" circle type="primary" @click="showRandomFact">
-        <el-icon><QuestionFilled /></el-icon>
-      </el-button>
-    </el-tooltip>
-    <div class="progress-fab">
-      <el-progress :percentage="practicePercent" :stroke-width="6" status="success" show-text />
-    </div>
   </div>
 </template>
 
@@ -464,6 +429,8 @@ export default {
     const showCoinRewardDialog = ref(false)
     const correctByCategory = ref({ '可回收垃圾': 0, '厨余垃圾': 0, '有害垃圾': 0, '其他垃圾': 0 })
     const categoryWeights = { '可回收垃圾': 1, '厨余垃圾': 1, '有害垃圾': 2, '其他垃圾': 1 }
+    const streakCount = ref(0)
+    const maxStreak = ref(0)
     
     // 倒计时
     const countdown = ref(10)
@@ -498,6 +465,9 @@ export default {
     const timerTipType = computed(() => {
       const map = { '快速反应': 'primary', '稳扎稳打': 'success', '从容不迫': 'info' }
       return map[timerTip.value] || 'info'
+    })
+    const difficultyLabel = computed(() => {
+      return selectedDifficulty.value === 1 ? '初级' : selectedDifficulty.value === 2 ? '中级' : '高级'
     })
     const practiceCount = ref(0)
     const dailyTarget = ref(5)
@@ -722,10 +692,14 @@ export default {
           
           if (isCorrect.value) {
             score.value++
+            streakCount.value++
+            if (streakCount.value > maxStreak.value) maxStreak.value = streakCount.value
             const cat = currentQuestion.value.category
             if (cat && correctByCategory.value[cat] !== undefined) {
               correctByCategory.value[cat]++
             }
+          } else {
+            streakCount.value = 0
           }
           
           showFeedback.value = true
@@ -742,6 +716,7 @@ export default {
       clearInterval(countdownInterval.value)
       showQuestion.value = false
       isCorrect.value = false
+      streakCount.value = 0
       answeredQuestions.value++
       showFeedback.value = true
     }
@@ -867,9 +842,9 @@ export default {
       }
     }
     
-    // 返回上一页
+    // 返回主页面（科普知识）
     const goBack = () => {
-      router.go(-1)
+      router.push('/home')
     }
     
     // 组件卸载时清理定时器
@@ -886,8 +861,7 @@ export default {
       window.addEventListener('keydown', handleKeyDown)
       const c = Number(localStorage.getItem('blindBoxPracticeCount') || '0')
       practiceCount.value = isNaN(c) ? 0 : c
-      for (let i = 0; i < 6; i++) spawnTrash()
-      trashInterval.value = setInterval(spawnTrash, 7000)
+      // 已移除浮动垃圾与瓶子动画
     })
     
     return {
@@ -959,38 +933,16 @@ export default {
 
 <style scoped>
 .blind-box {
-  padding: 20px;
-  max-width: 800px;
-  margin: 0 auto;
+  padding: 0;
+  width: 100%;
+  margin: 0;
   position: relative;
-  border-radius: 16px;
   min-height: 100vh;
 }
 
-.blind-box::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background:
-    radial-gradient(1200px 600px at 20% -10%, rgba(103, 194, 58, 0.08), transparent 60%),
-    radial-gradient(1000px 500px at 100% 10%, rgba(64, 158, 255, 0.08), transparent 60%),
-    radial-gradient(800px 400px at 50% 120%, rgba(255, 211, 145, 0.08), transparent 60%),
-    repeating-linear-gradient(45deg, rgba(0,0,0,0.03) 0 2px, rgba(0,0,0,0.0) 2px 6px);
-  pointer-events: none;
-  z-index: -1;
-}
+/* 移除背景遮罩 */
 
-.theme-easy {
-  background: linear-gradient(180deg, #E6F7E9 0%, #E4F3F9 100%);
-}
-
-.theme-medium {
-  background: linear-gradient(180deg, #DEF7FB 0%, #E6F0FF 100%);
-}
-
-.theme-hard {
-  background: linear-gradient(180deg, #E3F2FD 0%, #DFF6FE 100%);
-}
+/* 移除主题背景样式 */
 
 .ambient {
   position: fixed;
@@ -1076,6 +1028,15 @@ export default {
   gap: 20px;
   align-items: center;
 }
+
+.info-bar { justify-content: space-between; width: 100%; }
+.info-bar .chips { display:flex; gap:8px; flex-wrap:wrap; }
+.info-bar .controls { display:flex; gap:8px; }
+
+.streak-banner { margin: 8px 0; }
+.feedback-icon { animation: popIn .25s ease-out; }
+@keyframes popIn { from { transform: scale(.9); opacity:.2; } to { transform: scale(1); opacity:1; } }
+.helper-collapse { margin-top: 6px; text-align:left; }
 
 .game-card {
   position: relative;
@@ -1367,23 +1328,11 @@ export default {
 }
 </style>
 <style scoped>
-.icon-tiling {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
-  opacity: 0.08;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23606d7f' stroke-width='1'%3E%3Crect x='10' y='10' width='24' height='28' rx='4'/%3E%3Cpath d='M10 14h24M16 10v-6h12v6'/%3E%3Cpath d='M70 18l10 10-10 10-10-10 10-10'/%3E%3Ccircle cx='95' cy='95' r='14'/%3E%3Cpath d='M89 95h12M95 89v12'/%3E%3C/g%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 120px 120px;
-}
+/* 移除平铺图标背景 */
+.icon-tiling { display: none; }
 
-.float-trash-layer {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-}
+/* 移除浮动垃圾层 */
+.float-trash-layer { display: none; }
 
 .interactive-trash-layer {
   position: fixed;

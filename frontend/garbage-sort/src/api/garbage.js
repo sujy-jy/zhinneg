@@ -104,6 +104,24 @@ export const scienceAPI = {
   like(id) {
     return request.post(`/science/like/${id}`)
   }
+  ,
+  // 最新政策（地区化）
+  latestPolicy(region) {
+    return request.get('/science/policy/latest', { params: { region } })
+  },
+  // 地区分类标准
+  regionStandards(region) {
+    return request.get('/science/standards', { params: { region } })
+  }
+}
+
+export const cityDisposalAPI = {
+  listCityDisposals(city) {
+    return request.get('/science/city-disposal/list', { params: { city } })
+  },
+  getCityDisposal(city, garbageType) {
+    return request.get('/science/city-disposal', { params: { city, garbageType } })
+  }
 }
 
 // 垃圾投掷相关API
