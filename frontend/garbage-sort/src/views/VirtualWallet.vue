@@ -174,7 +174,7 @@ import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Coin, Trophy, ShoppingBag, SuccessFilled, Document } from '@element-plus/icons-vue'
-import { virtualWalletAPI, ecoProductAPI } from '@/api/garbage'
+import { virtualWalletAPI } from '@/api/garbage'
 
 export default {
   name: 'VirtualWallet',
@@ -191,6 +191,7 @@ export default {
     // 数据响应式变量
     const walletInfo = ref({})
     const products = ref([])
+    const allProducts = ref([])
     const transactions = ref([])
     const rankingList = ref([])
     const totalPoints = ref(0)
@@ -266,7 +267,9 @@ export default {
     const loadProducts = async () => {
       try {
         const response = await virtualWalletAPI.getAllProducts()
-        products.value = response.data || response
+        const list = response.data || response
+        products.value = list || []
+        allProducts.value = list || []
       } catch (error) {
         console.error('获取商品列表失败:', error)
         ElMessage.error('获取商品列表失败')
@@ -274,12 +277,17 @@ export default {
     }
     const searchProducts = async () => {
       try {
-        if (!searchName.value && !searchBrand.value) {
-          await loadProducts()
-          return
+        const name = (searchName.value || '').toLowerCase()
+        const brand = (searchBrand.value || '').toLowerCase()
+        if (!name && !brand) {
+          products.value = allProducts.value
+        } else {
+          products.value = (allProducts.value || []).filter(p => {
+            const n = String(p.name || '').toLowerCase()
+            const b = String(p.brand || '').toLowerCase()
+            return (!name || n.includes(name)) && (!brand || b.includes(brand))
+          })
         }
-        const response = await ecoProductAPI.searchEcoProducts(searchName.value || '', searchBrand.value || undefined)
-        products.value = response.data || response
       } catch (error) {
         console.error('搜索商品失败:', error)
         ElMessage.error('搜索商品失败')

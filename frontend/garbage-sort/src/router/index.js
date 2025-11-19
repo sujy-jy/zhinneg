@@ -11,8 +11,6 @@ import Science from '@/views/Science.vue'
 import Regional from '@/views/Regional.vue'
 import Community from '@/views/Community.vue'
 import LoyaltyProgram from '@/views/LoyaltyProgram.vue'
-import EcoProductSearch from '@/views/EcoProductSearch.vue'
-import GreenAlternatives from '@/views/GreenAlternatives.vue'
 import Settings from '@/views/Settings.vue'
 import VirtualWallet from '@/views/VirtualWallet.vue'
 import RecyclingReceipt from '@/views/RecyclingReceipt.vue'
@@ -82,16 +80,6 @@ const routes = [
     path: '/loyalty',
     name: 'LoyaltyProgram',
     component: LoyaltyProgram
-  },
-  {
-    path: '/eco-product-search',
-    name: 'EcoProductSearch',
-    component: EcoProductSearch
-  },
-  {
-    path: '/green-alternatives',
-    name: 'GreenAlternatives',
-    component: GreenAlternatives
   },
   {
     path: '/settings',

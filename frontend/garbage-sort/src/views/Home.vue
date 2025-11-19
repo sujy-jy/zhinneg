@@ -232,17 +232,7 @@
                 </el-card>
               </el-col>
               
-              <el-col :xs="24" :sm="12" :md="6">
-                <el-card class="feature-card knowledge-card category-alternative" @click="goToGreenAlternatives">
-                  <div class="card-content">
-                    <div class="icon">
-                      <el-icon :size="40" color="#67C23A"><Refresh /></el-icon>
-                    </div>
-                    <h3>绿色替代</h3>
-                    <p>环保替代方案推荐</p>
-                  </div>
-                </el-card>
-              </el-col>
+              
             </el-row>
           </div>
           
@@ -274,17 +264,7 @@
                 </el-card>
               </el-col>
               
-              <el-col :xs="24" :sm="12" :md="4">
-                <el-card class="feature-card knowledge-card category-shop" @click="goToEcoProductSearch">
-                  <div class="card-content">
-                    <div class="icon">
-                      <el-icon :size="40" color="#409EFF"><Search /></el-icon>
-                    </div>
-                    <h3>环保商品</h3>
-                    <p>搜索环保替代品</p>
-                  </div>
-                </el-card>
-              </el-col>
+              
             </el-row>
           </div>
           
@@ -707,17 +687,7 @@ export default {
       showFeedback('积分权益已打开', false)
     }
     
-    const goToEcoProductSearch = () => {
-      router.push('/eco-product-search')
-      // 模拟操作反馈
-      showFeedback('环保商品搜索已打开', true, 0.3, 8)
-    }
     
-    const goToGreenAlternatives = () => {
-      router.push('/green-alternatives')
-      // 模拟操作反馈
-      showFeedback('绿色替代方案已打开', true, 0.15, 4)
-    }
     
     const goToVirtualWallet = () => {
       router.push('/virtual-wallet')
@@ -996,8 +966,6 @@ export default {
       goToRegional,
       goToCommunity,
       goToLoyaltyProgram,
-      goToEcoProductSearch,
-      goToGreenAlternatives,
       goToVirtualWallet,
       goToSettings,
       logout,

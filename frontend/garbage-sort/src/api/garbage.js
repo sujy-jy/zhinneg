@@ -263,34 +263,7 @@ export const communityAPI = {
 }
 
 // 环保商品相关API
-export const ecoProductAPI = {
-  // 搜索环保商品
-  searchEcoProducts(productName, brand, userId = 'anonymous') {
-    const params = { productName, userId };
-    if (brand) {
-      params.brand = brand;
-    }
-    return request.get('/eco-products/search', { params });
-  },
-  
-  // 添加环保商品（管理员功能）
-  addEcoProduct(productData) {
-    return request.post('/eco-products', productData);
-  }
-}
-
-// 绿色替代品相关API
-export const greenAlternativeAPI = {
-  // 获取绿色替代品
-  getGreenAlternatives(garbageName) {
-    return request.get('/green-alternatives', { params: { garbageName } });
-  },
-  
-  // 添加绿色替代品（管理员功能）
-  addGreenAlternative(alternativeData) {
-    return request.post('/green-alternatives/add', alternativeData);
-  }
-}
+ 
 
 // 回收相关API
 export const recyclingAPI = {
