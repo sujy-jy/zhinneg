@@ -133,7 +133,7 @@ export default {
               setTimeout(() => {
                 const role = localStorage.getItem('role')
                 if (role === 'COMMUNITY_ADMIN') {
-                  this.$router.push('/community')
+                  this.$router.push('/admin-home')
                 } else {
                   this.$router.push('/home')
                 }

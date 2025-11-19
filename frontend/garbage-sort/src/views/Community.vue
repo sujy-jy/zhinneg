@@ -1,10 +1,7 @@
 <template>
   <div class="community">
-    <el-page-header @back="goBack" content="社区环保统计" />
-    <div class="top-actions">
-      <el-button type="danger" @click="logout" plain>
-        退出登录
-      </el-button>
+    <div class="header-row">
+      <div class="title">社区环保统计</div>
     </div>
     
     <el-card class="community-info-card" v-if="communityInfo">
@@ -13,12 +10,7 @@
       </template>
       <div class="community-content">
         <el-row :gutter="20">
-          <el-col :span="6">
-            <div class="stat-item">
-              <div class="stat-label">分类准确率</div>
-              <div class="stat-value">{{ communityInfo.currentMonthStats?.classificationAccuracy || 0 }}%</div>
-            </div>
-          </el-col>
+          
           <el-col :span="6">
             <div class="stat-item">
               <div class="stat-label">垃圾减量</div>
@@ -58,11 +50,6 @@
       <div class="stats-history-content">
         <el-table :data="communityInfo.communityStats" style="width: 100%">
           <el-table-column prop="month" label="月份" />
-          <el-table-column prop="classificationAccuracy" label="分类准确率">
-            <template #default="scope">
-              {{ scope.row.classificationAccuracy }}%
-            </template>
-          </el-table-column>
           <el-table-column prop="wasteReduction" label="垃圾减量(kg)" />
           <el-table-column prop="carbonReduction" label="碳减排量(kg)" />
           <el-table-column prop="participationRate" label="参与率">
@@ -70,9 +57,42 @@
               {{ scope.row.participationRate }}%
             </template>
           </el-table-column>
-          <el-table-column prop="ranking" label="排名" />
         </el-table>
       </div>
+    </el-card>
+    <el-card class="extra-info-card">
+      <template #header>
+        <h3>社区环保动态</h3>
+      </template>
+      <el-row :gutter="20">
+        <el-col :span="8">
+          <div class="extra-block">
+            <h4>最新动态</h4>
+            <ul>
+              <li>本周新增 2 条居民环保打卡</li>
+              <li>社区新增投放点维护完成</li>
+            </ul>
+          </div>
+        </el-col>
+        <el-col :span="8">
+          <div class="extra-block">
+            <h4>优秀居民</h4>
+            <ul>
+              <li>用户A：本月减碳 3.5kg</li>
+              <li>用户B：参与 12 次分类</li>
+            </ul>
+          </div>
+        </el-col>
+        <el-col :span="8">
+          <div class="extra-block">
+            <h4>环保提示</h4>
+            <ul>
+              <li>分类前请清洗可回收物，提升回收质量</li>
+              <li>减少一次性用品使用，倡导重复利用</li>
+            </ul>
+          </div>
+        </el-col>
+      </el-row>
     </el-card>
   </div>
 </template>
@@ -199,31 +219,16 @@ export default {
     };
     
     // 返回上一页
-    const goBack = () => {
-      router.go(-1);
-    };
     
     
     
-    const logout = async () => {
-      try {
-        // 调用后端登出，忽略返回即可
-        // await userAPI.logout(); // 如需要后端会话清理可取消注释
-      } catch (e) {}
-      localStorage.removeItem('isLoggedIn');
-      localStorage.removeItem('username');
-      localStorage.removeItem('userId');
-      localStorage.removeItem('role');
-      localStorage.removeItem('communityId');
-      router.push('/login');
-    };
+    
+    
     
     return {
       communityInfo,
       chartContainer,
-      goBack,
       
-      logout
     };
   }
 };
@@ -242,6 +247,10 @@ export default {
   border-radius: 12px;
   box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
 }
+.extra-info-card { margin-top: 20px; border-radius: 12px; }
+.extra-block { background: #fff; border-radius: 8px; padding: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+.header-row { display: flex; justify-content: space-between; align-items: center; }
+.title { font-size: 20px; font-weight: 600; }
 
 .community-info-card :deep(.el-card__header),
 .stats-history-card :deep(.el-card__header) {

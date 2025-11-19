@@ -229,3 +229,63 @@ CREATE TABLE IF NOT EXISTS recycling_receipts (
     INDEX idx_user_id (user_id),
     INDEX idx_status (status)
 );
+CREATE TABLE IF NOT EXISTS upcycle_project (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    title VARCHAR(200) NOT NULL,
+    category VARCHAR(64) NOT NULL,
+    difficulty TINYINT NOT NULL DEFAULT 2,
+    estimated_carbon_save DOUBLE DEFAULT 0,
+    required_tools VARCHAR(255),
+    tags VARCHAR(255),
+    cover_image_url VARCHAR(255),
+    status VARCHAR(32) NOT NULL DEFAULT 'DRAFT',
+    like_count INT NOT NULL DEFAULT 0,
+    collect_count INT NOT NULL DEFAULT 0,
+    completed_count INT NOT NULL DEFAULT 0,
+    created_at DATETIME DEFAULT NOW(),
+    updated_at DATETIME DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS upcycle_step (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    project_id BIGINT NOT NULL,
+    step_order INT NOT NULL,
+    description TEXT NOT NULL,
+    image_url VARCHAR(255),
+    FOREIGN KEY (project_id) REFERENCES upcycle_project(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS upcycle_submission (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    project_id BIGINT NOT NULL,
+    user_id BIGINT NOT NULL,
+    before_image_url VARCHAR(255),
+    after_image_url VARCHAR(255),
+    measured_carbon_save DOUBLE,
+    note TEXT,
+    completed_at DATETIME DEFAULT NOW(),
+    FOREIGN KEY (project_id) REFERENCES upcycle_project(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS upcycle_like (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    project_id BIGINT NOT NULL,
+    user_id BIGINT NOT NULL,
+    created_at DATETIME DEFAULT NOW(),
+    UNIQUE KEY uq_like (project_id, user_id),
+    FOREIGN KEY (project_id) REFERENCES upcycle_project(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS upcycle_comment (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    project_id BIGINT NOT NULL,
+    user_id BIGINT NOT NULL,
+    content TEXT NOT NULL,
+    created_at DATETIME DEFAULT NOW(),
+    FOREIGN KEY (project_id) REFERENCES upcycle_project(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS upcycle_collection (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    project_id BIGINT NOT NULL,
+    user_id BIGINT NOT NULL,
+    created_at DATETIME DEFAULT NOW(),
+    UNIQUE KEY uq_collection (project_id, user_id),
+    FOREIGN KEY (project_id) REFERENCES upcycle_project(id) ON DELETE CASCADE
+);

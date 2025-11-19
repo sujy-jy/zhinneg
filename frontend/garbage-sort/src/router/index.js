@@ -15,6 +15,11 @@ import Settings from '@/views/Settings.vue'
 import VirtualWallet from '@/views/VirtualWallet.vue'
 import RecyclingReceipt from '@/views/RecyclingReceipt.vue'
 import GreenLifeCenter from '@/views/GreenLifeCenter.vue'
+import UpcycleLab from '@/views/UpcycleLab.vue'
+import AdminHome from '@/views/AdminHome.vue'
+import UpcycleAdmin from '@/views/UpcycleAdmin.vue'
+import UpcycleEditor from '@/views/UpcycleEditor.vue'
+import UpcycleComments from '@/views/UpcycleComments.vue'
 
 const routes = [
   {
@@ -101,6 +106,36 @@ const routes = [
     name: 'GreenLifeCenter',
     component: GreenLifeCenter
   }
+  ,
+  {
+    path: '/upcycle',
+    name: 'UpcycleLab',
+    component: UpcycleLab
+  }
+  ,
+  {
+    path: '/admin-home',
+    name: 'AdminHome',
+    component: AdminHome
+  }
+  ,
+  {
+    path: '/admin/upcycle',
+    name: 'UpcycleAdmin',
+    component: UpcycleAdmin
+  }
+  ,
+  {
+    path: '/upcycle/editor',
+    name: 'UpcycleEditor',
+    component: UpcycleEditor
+  }
+  ,
+  {
+    path: '/upcycle/comments',
+    name: 'UpcycleComments',
+    component: UpcycleComments
+  }
 ]
 
 const router = createRouter({
@@ -129,7 +164,7 @@ router.beforeEach((to, from, next) => {
   } else if ((to.path === '/login' || to.path === '/register') && isLoggedIn && username) {
     // 已登录用户访问登录页，重定向到主页
     if (role === 'COMMUNITY_ADMIN') {
-      next('/community')
+      next('/admin-home')
     } else {
       next('/home')
     }

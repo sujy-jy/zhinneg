@@ -362,3 +362,56 @@ export const aiChatAPI = {
     return request.post('/ai/chat', { question, userId }, { timeout: 30000 });
   }
 }
+export const upcycleAPI = {
+  list(params = {}) {
+    return request.get('/upcycle/projects', { params });
+  },
+  detail(id) {
+    return request.get(`/upcycle/projects/${id}`);
+  },
+  like(id) {
+    return request.post(`/upcycle/projects/${id}/like`);
+  },
+  unlike(id) {
+    return request.delete(`/upcycle/projects/${id}/like`);
+  },
+  submitCompletion(data) {
+    return request.post('/upcycle/submissions', null, { params: data });
+  },
+  adminPending(params = {}) {
+    return request.get('/upcycle/admin/pending', { params });
+  },
+  approve(id) {
+    return request.post(`/upcycle/projects/${id}/approve`);
+  },
+  reject(id) {
+    return request.post(`/upcycle/projects/${id}/reject`);
+  },
+  adminSubmissions(params = {}) {
+    return request.get('/upcycle/admin/submissions', { params });
+  },
+  commentsAll(params = {}) {
+    return request.get('/upcycle/comments', { params });
+  },
+  createProject(payload) {
+    return request.post('/upcycle/projects', payload);
+  },
+  updateProject(id, payload) {
+    return request.put(`/upcycle/projects/${id}`, payload);
+  },
+  submitProject(id) {
+    return request.post(`/upcycle/projects/${id}/submit`);
+  },
+  getComments(id) {
+    return request.get(`/upcycle/projects/${id}/comments`);
+  },
+  addComment(id, content) {
+    return request.post(`/upcycle/projects/${id}/comments`, null, { params: { content } });
+  },
+  collect(id) {
+    return request.post(`/upcycle/projects/${id}/collect`);
+  },
+  uncollect(id) {
+    return request.delete(`/upcycle/projects/${id}/collect`);
+  }
+}

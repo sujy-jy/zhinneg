@@ -52,36 +52,18 @@
             </div>
           </el-card>
         </el-col>
+        <el-col :span="12">
+          <el-card class="feature-card" @click="goToUpcycle">
+            <div class="card-content">
+              <div class="icon">
+                <el-icon :size="40" color="#67C23A"><ShoppingBag /></el-icon>
+              </div>
+              <h3>再生工坊</h3>
+              <p>把垃圾变好物，打卡赢生态币</p>
+            </div>
+          </el-card>
+        </el-col>
       </el-row>
-
-      <!-- 环保数据概览 -->
-      <el-card class="data-overview">
-        <template #header>
-          <div class="card-header">
-            <span>我的环保数据概览</span>
-          </div>
-        </template>
-        <el-row :gutter="20">
-          <el-col :span="8">
-            <div class="data-item">
-              <div class="data-value">{{ carbonReduction }}kg</div>
-              <div class="data-label">累计减碳量</div>
-            </div>
-          </el-col>
-          <el-col :span="8">
-            <div class="data-item">
-              <div class="data-value">{{ treeCount }}</div>
-              <div class="data-label">虚拟公益树</div>
-            </div>
-          </el-col>
-          <el-col :span="8">
-            <div class="data-item">
-              <div class="data-value">{{ points }}</div>
-              <div class="data-label">环保积分</div>
-            </div>
-          </el-col>
-        </el-row>
-      </el-card>
     </div>
   </div>
 </template>
@@ -107,10 +89,9 @@ export default {
   setup() {
     const router = useRouter()
     
-    // 模拟数据
-    const carbonReduction = ref(12.5)
-    const treeCount = ref(25)
-    const points = ref(1280)
+    const carbonReduction = ref(0)
+    const treeCount = ref(0)
+    const points = ref(0)
 
     const goBack = () => {
       router.go(-1)
@@ -129,16 +110,18 @@ export default {
     const goToLoyaltyProgram = () => {
       router.push('/loyalty')
     }
+    const goToUpcycle = () => {
+      router.push('/upcycle')
+    }
+
 
     return {
-      carbonReduction,
-      treeCount,
-      points,
       goBack,
       
       goToCarbonFootprint,
       goToImageRecognition,
-      goToLoyaltyProgram
+      goToLoyaltyProgram,
+      goToUpcycle
     }
   }
 }
@@ -211,31 +194,5 @@ export default {
   font-size: 14px;
 }
 
-.data-overview {
-  margin-top: 20px;
-  border-radius: 12px;
-}
-
-.card-header {
-  font-size: 18px;
-  font-weight: bold;
-  color: #303133;
-}
-
-.data-item {
-  text-align: center;
-  padding: 15px 0;
-}
-
-.data-value {
-  font-size: 24px;
-  font-weight: bold;
-  color: #67C23A;
-  margin-bottom: 5px;
-}
-
-.data-label {
-  font-size: 14px;
-  color: #909399;
-}
+/* 移除个人数据概览，保留功能入口布局 */
 </style>

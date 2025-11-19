@@ -42,11 +42,6 @@ INSERT INTO science_info (title, content, category, region, created_at) VALUES
 ('有害垃圾的危害', '有害垃圾如果处理不当，会污染土壤、水源和空气，对人体健康造成危害。因此必须进行专门的无害化处理。', '危害', '全国', NOW()),
 ('厨余垃圾的资源化利用', '厨余垃圾可以通过厌氧发酵产生沼气，用于发电或供热；发酵后的残渣可以制成有机肥料，用于农业生产。', '资源化利用', '全国', NOW());
 
--- 插入环保商品示例数据
-INSERT INTO eco_products (product_name, brand, category, description, ingredients, packaging_info, production_carbon_emission, transport_carbon_emission, total_carbon_emission, disposal_instructions, recycling_info, hazardous_materials, created_at) VALUES
-('某品牌洗发水', '某品牌', '个人护理用品', '天然植物精华洗发水，温和清洁不伤发', '水、月桂醇聚醚硫酸酯钠、椰油酰胺丙基甜菜碱、氯化钠', '瓶身：PET塑料（可回收） 瓶盖：PP塑料（可回收）', 0.2, 0.1, 0.3, '包装为PET塑料，属于可回收垃圾，建议清洁后投放至可回收垃圾桶', 'PET塑料瓶可回收制成新的塑料制品', '无有害物质', NOW()),
-('环保牙膏', '绿色品牌', '个人护理用品', '竹炭去渍牙膏，天然薄荷清香', '碳酸钙、山梨醇、水、甘油、月桂醇硫酸酯钠', '包装：铝塑复合管（较难回收）', 0.15, 0.05, 0.2, '铝塑复合管较难分离回收，建议投放至其他垃圾桶', '目前铝塑复合材料回收技术尚不成熟，建议关注新型环保包装', '无有害物质', NOW());
-
 -- 插入绿色替代品示例数据
 INSERT INTO green_alternatives (original_product, original_category, alternative_product, alternative_category, brand, description, original_carbon_emission, alternative_carbon_emission, carbon_saving, original_degradation_time, alternative_degradation_time, disposal_instructions, purchase_link, created_at) VALUES
 ('塑料袋', '其他垃圾', '可降解环保袋', '其他垃圾', '环保品牌', '由可降解材料制成的环保购物袋', 0.1, 0.05, 0.05, '超200年', '3个月', '属于其他垃圾，但可自然降解，对环境友好', 'https://example.com/biodegradable-bag', NOW()),
@@ -81,6 +76,16 @@ INSERT INTO green_products (name, description, price, carbon_reduction, points_r
 ('环保笔记本', '由再生纸和天然装订材料制成的笔记本', 60, 0.25, 3, '/images/eco_notebook.jpg', NOW()),
 ('竹制办公用品套装', '包含竹制笔筒、尺子、文件夹等的办公用品套装', 280, 0.5, 3, '/images/bamboo_office_supply_set.jpg', NOW()),
 ('太阳能庭院灯', '利用太阳能充电的LED庭院灯', 350, 0.9, 3, '/images/solar_garden_lamp.jpg', NOW());
+INSERT INTO upcycle_project (user_id, title, category, difficulty, estimated_carbon_save, required_tools, tags, cover_image_url, status, like_count) VALUES
+(1, '废纸卷笔筒', 'paper', 1, 0.35, '剪刀/胶水', '居家,办公,美化', '/images/upcycle/paper_pencil_holder.jpg', 'APPROVED', 12),
+(1, '塑料瓶自滴灌花盆', 'plastic', 2, 0.80, '剪刀/锥子/棉线', '园艺,省水,阳台', '/images/upcycle/auto_irrigation_planter.jpg', 'APPROVED', 20);
+INSERT INTO upcycle_step (project_id, step_order, description, image_url) VALUES
+(1, 1, '将废纸卷裁剪为等高段', NULL),
+(1, 2, '按圆形粘合固定，形成筒身', NULL),
+(1, 3, '装饰表面并晾干', NULL),
+(2, 1, '塑料瓶一分为二，上半部分为储水器', NULL),
+(2, 2, '棉线穿孔形成毛细引水', NULL),
+(2, 3, '填充土壤与花苗，完成种植', NULL);
 
 -- 插入虚拟交易记录示例数据（可选）
 -- INSERT INTO virtual_transactions (user_id, product_id, product_name, amount, points_earned, carbon_reduction, transaction_time, status) VALUES

@@ -18,16 +18,28 @@
     <div class="paper-texture" id="knowledge-paper-texture"></div>
     
     <!-- 顶部栏：logo + 搜索/语音快捷入口 -->
-    <div class="top-bar">
-      <div class="logo">
-        <h1>智能垃圾分类助手</h1>
+      <div class="top-bar">
+        <div class="logo">
+          <h1>智能垃圾分类助手</h1>
+        </div>
+        <div class="quick-actions">
+          <el-tooltip content="图像识别" placement="bottom">
+            <el-button type="primary" @click="goToImageRecognition" circle>
+              <el-icon :size="20"><Picture /></el-icon>
+            </el-button>
+          </el-tooltip>
+          <el-tooltip content="绿色生活中心" placement="bottom">
+            <el-button type="success" @click="goToGreenLifeCenter" circle>
+              <el-icon :size="20"><DataAnalysis /></el-icon>
+            </el-button>
+          </el-tooltip>
+          <el-tooltip content="再生工坊" placement="bottom">
+            <el-button type="success" @click="goToUpcycle" circle>
+              <el-icon :size="20"><ShoppingBag /></el-icon>
+            </el-button>
+          </el-tooltip>
+        </div>
       </div>
-      <div class="quick-actions">
-        <el-button type="primary" @click="goToImageRecognition" circle>
-          <el-icon :size="20"><Picture /></el-icon>
-        </el-button>
-      </div>
-    </div>
 
     <div class="content">
       <!-- 核心工具区（高频功能前置） -->
@@ -70,6 +82,18 @@
               <el-icon :size="24" color="#909399"><DataAnalysis /></el-icon>
             </div>
             <span>碳足迹</span>
+          </div>
+          <div class="quick-access-item" @click="goToGreenLifeCenter">
+            <div class="icon">
+              <el-icon :size="24" color="#67C23A"><DataAnalysis /></el-icon>
+            </div>
+            <span>绿色生活中心</span>
+          </div>
+          <div class="quick-access-item" @click="goToUpcycle">
+            <div class="icon">
+              <el-icon :size="24" color="#67C23A"><ShoppingBag /></el-icon>
+            </div>
+            <span>再生工坊</span>
           </div>
           <div class="quick-access-item" @click="goToCommunity" v-if="isCommunityAdmin">
             <div class="icon">
@@ -272,7 +296,28 @@
           <div class="knowledge-category">
             <h3 class="category-title">其他功能</h3>
             <el-row :gutter="20">
-              
+              <el-col :xs="24" :sm="12" :md="4">
+                <el-card class="feature-card knowledge-card" @click="goToGreenLifeCenter">
+                  <div class="card-content">
+                    <div class="icon">
+                      <el-icon :size="40" color="#67C23A"><DataAnalysis /></el-icon>
+                    </div>
+                    <h3>绿色生活中心</h3>
+                    <p>数据驱动绿色生活</p>
+                  </div>
+                </el-card>
+              </el-col>
+              <el-col :xs="24" :sm="12" :md="4">
+                <el-card class="feature-card knowledge-card" @click="goToUpcycle">
+                  <div class="card-content">
+                    <div class="icon">
+                      <el-icon :size="40" color="#67C23A"><ShoppingBag /></el-icon>
+                    </div>
+                    <h3>再生工坊</h3>
+                    <p>把垃圾变好物</p>
+                  </div>
+                </el-card>
+              </el-col>
             </el-row>
           </div>
         </div>
@@ -686,6 +731,8 @@ export default {
       // 模拟操作反馈
       showFeedback('积分权益已打开', false)
     }
+    const goToGreenLifeCenter = () => { router.push('/green-life-center'); showFeedback('绿色生活中心已打开', false) }
+    const goToUpcycle = () => { router.push('/upcycle'); showFeedback('再生工坊已打开', false) }
     
     
     
@@ -966,6 +1013,8 @@ export default {
       goToRegional,
       goToCommunity,
       goToLoyaltyProgram,
+      goToGreenLifeCenter,
+      goToUpcycle,
       goToVirtualWallet,
       goToSettings,
       logout,
