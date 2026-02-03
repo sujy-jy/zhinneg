@@ -1,0 +1,4 @@
+[42204] 22 Jan 21:57:35.583 # oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+[42204] 22 Jan 21:57:35.592 # Redis version=5.0.14.1, bits=64, commit=ec77f72d, modified=0, pid=42204, just started
+[42204] 22 Jan 21:57:35.598 # Configuration loaded
+[42204] 22 Jan 21:57:35.604 # Could not create server TCP listening socket 127.0.0.1:6379: bind: 操作成功完成。

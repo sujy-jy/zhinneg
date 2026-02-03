@@ -4,8 +4,6 @@ import com.atguigu.zhinenglajifenleizhushousheji.entity.GarbageInfo;
 import com.atguigu.zhinenglajifenleizhushousheji.entity.RecyclingReceipt;
 import com.atguigu.zhinenglajifenleizhushousheji.repository.GarbageInfoRepository;
 import com.atguigu.zhinenglajifenleizhushousheji.repository.RecyclingReceiptRepository;
-import com.atguigu.zhinenglajifenleizhushousheji.repository.VirtualTransactionRepository;
-import com.atguigu.zhinenglajifenleizhushousheji.repository.VirtualWalletRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,12 +23,6 @@ public class RecyclingService {
     
     @Autowired
     private RecyclingReceiptRepository recyclingReceiptRepository;
-    
-    @Autowired
-    private VirtualWalletRepository virtualWalletRepository;
-    
-    @Autowired
-    private VirtualTransactionRepository virtualTransactionRepository;
     
     /**
      * 根据垃圾名称获取回收信息

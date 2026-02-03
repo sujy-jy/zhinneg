@@ -69,7 +69,7 @@
           </el-card>
           
           <!-- 添加垃圾分类知识小贴士模块 -->
-          <el-card class="tips-section" v-if="!showResult">
+          <el-card class="tips-section" v-if="!showResult && !recognizing">
             <div slot="header">
               <h3><el-icon><Lightning /></el-icon>垃圾分类知识小贴士</h3>
             </div>
@@ -83,6 +83,24 @@
             </div>
           </el-card>
           
+          <!-- Loading Skeleton -->
+          <el-card class="result-section" v-if="recognizing">
+            <el-skeleton animated :rows="5">
+              <template #template>
+                <div style="padding: 20px">
+                  <el-skeleton-item variant="h1" style="width: 50%; margin-bottom: 20px" />
+                  <div style="display: flex; gap: 10px; margin-bottom: 20px">
+                    <el-skeleton-item variant="button" style="width: 80px" />
+                    <el-skeleton-item variant="button" style="width: 80px" />
+                  </div>
+                  <el-skeleton-item variant="p" style="width: 100%" />
+                  <el-skeleton-item variant="p" style="width: 80%" />
+                  <el-skeleton-item variant="p" style="width: 60%" />
+                </div>
+              </template>
+            </el-skeleton>
+          </el-card>
+
           <div class="result-section" v-if="showResult && recognitionResults && recognitionResults.length > 0">
             <el-card class="result-card">
               <template #header>
@@ -123,9 +141,21 @@
                         <p>{{ result.processingMethod }}</p>
                       </div>
                       
-                    <div class="carbon-reduction" v-if="result.carbonReductionCoefficient">
-                      <h4>碳减排</h4>
-                      <p>碳减排系数约 {{ result.carbonReductionCoefficient.toFixed(2) }} kg CO₂ / 单位</p>
+                    <div class="carbon-reduction-card" v-if="result.carbonReductionCoefficient">
+                      <div class="card-icon">
+                        <el-icon><DataAnalysis /></el-icon>
+                      </div>
+                      <div class="card-content">
+                        <h4>碳减排贡献</h4>
+                        <p>回收此物品可减少约 <span class="highlight">{{ result.carbonReductionCoefficient.toFixed(2) }}</span> kg CO₂</p>
+                        <el-progress 
+                          :percentage="Math.min((result.carbonReductionCoefficient / 0.5) * 100, 100)" 
+                          status="success" 
+                          :show-text="false" 
+                          :stroke-width="10"
+                        />
+                        <p class="small-text">相当于节约了 {{ (result.carbonReductionCoefficient * 2).toFixed(2) }} 度电</p>
+                      </div>
                     </div>
                     </div>
                     
@@ -1370,9 +1400,62 @@ export default {
     grid-template-columns: repeat(2, 1fr);
   }
 }
-</style>
+ 
+.carbon-reduction-card {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(135deg, #f1f8e9 0%, #dcedc8 100%);
+  border-radius: 12px;
+  padding: 15px;
+  margin-top: 20px;
+  border: 1px solid #c5e1a5;
+}
+
+.carbon-reduction-card .card-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 15px;
+  color: #4caf50;
+  font-size: 24px;
+  box-shadow: 0 4px 10px rgba(76, 175, 80, 0.2);
+}
+
+.carbon-reduction-card .card-content {
+  flex: 1;
+}
+
+.carbon-reduction-card h4 {
+  margin: 0 0 5px 0;
+  color: #33691e;
+  font-size: 16px;
+}
+
+.carbon-reduction-card p {
+  margin: 5px 0;
+  font-size: 14px;
+  color: #558b2f;
+}
+
+.carbon-reduction-card .highlight {
+  font-weight: bold;
+  font-size: 18px;
+  color: #2e7d32;
+}
+
+.carbon-reduction-card .small-text {
+  font-size: 12px;
+  color: #689f38;
+  margin-top: 5px;
+}
+
 .steps-card { margin-top: 20px; }
 .steps-header { display:flex; align-items:center; justify-content: space-between; }
 .steps-item { display:flex; align-items:flex-start; gap:10px; padding:8px 0; }
 .steps-badge { width:24px; height:24px; border-radius:50%; background:#409EFF; color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; box-shadow: 0 2px 6px rgba(64,158,255,.3); }
 .steps-text { flex:1; color:#606266; }
+</style>

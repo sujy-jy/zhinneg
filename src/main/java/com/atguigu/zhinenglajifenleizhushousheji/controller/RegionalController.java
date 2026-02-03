@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/regional")
@@ -49,30 +51,117 @@ public class RegionalController {
      * 管理员获取本社区待处理预约
      */
     @GetMapping("/appointments/pending")
-    public java.util.List<com.atguigu.zhinenglajifenleizhushousheji.vo.AppointmentVO> getPendingAppointmentsForAdmin(HttpSession session) {
-        Long adminUserId = (Long) session.getAttribute("userId");
-        return regionalService.getPendingAppointmentsForCommunityAdmin(adminUserId);
+    public Map<String, Object> getPendingAppointmentsForAdmin(HttpSession session) {
+        Map<String, Object> result = new HashMap<>();
+        try {
+            Long adminUserId = (Long) session.getAttribute("userId");
+            String role = (String) session.getAttribute("role");
+            if (adminUserId == null) {
+                throw new IllegalStateException("用户未登录");
+            }
+            if (role == null || !"COMMUNITY_ADMIN".equals(role)) {
+                throw new IllegalStateException("无权限");
+            }
+            result.put("success", true);
+            result.put("data", regionalService.getPendingAppointmentsForCommunityAdmin(adminUserId));
+            return result;
+        } catch (Exception e) {
+            log.error("获取管理员待处理预约失败", e);
+            result.put("success", false);
+            result.put("errorMsg", e.getMessage());
+            result.put("message", e.getMessage());
+            return result;
+        }
     }
     
     /** 审批通过 */
     @PostMapping("/appointments/{id}/approve")
-    public boolean approveAppointment(@PathVariable Long id, HttpSession session) {
-        Long adminUserId = (Long) session.getAttribute("userId");
-        return regionalService.approveAppointment(adminUserId, id);
+    public Map<String, Object> approveAppointment(@PathVariable Long id, HttpSession session) {
+        Map<String, Object> result = new HashMap<>();
+        try {
+            Long adminUserId = (Long) session.getAttribute("userId");
+            String role = (String) session.getAttribute("role");
+            if (adminUserId == null) {
+                throw new IllegalStateException("用户未登录");
+            }
+            if (role == null || !"COMMUNITY_ADMIN".equals(role)) {
+                throw new IllegalStateException("无权限");
+            }
+            boolean success = regionalService.approveAppointment(adminUserId, id);
+            result.put("success", success);
+            result.put("data", success);
+            if (!success) {
+                result.put("errorMsg", "审批通过失败");
+                result.put("message", "审批通过失败");
+            }
+            return result;
+        } catch (Exception e) {
+            log.error("审批通过失败", e);
+            result.put("success", false);
+            result.put("errorMsg", e.getMessage());
+            result.put("message", e.getMessage());
+            return result;
+        }
     }
     
     /** 审批拒绝 */
     @PostMapping("/appointments/{id}/reject")
-    public boolean rejectAppointment(@PathVariable Long id, HttpSession session) {
-        Long adminUserId = (Long) session.getAttribute("userId");
-        return regionalService.rejectAppointment(adminUserId, id);
+    public Map<String, Object> rejectAppointment(@PathVariable Long id, HttpSession session) {
+        Map<String, Object> result = new HashMap<>();
+        try {
+            Long adminUserId = (Long) session.getAttribute("userId");
+            String role = (String) session.getAttribute("role");
+            if (adminUserId == null) {
+                throw new IllegalStateException("用户未登录");
+            }
+            if (role == null || !"COMMUNITY_ADMIN".equals(role)) {
+                throw new IllegalStateException("无权限");
+            }
+            boolean success = regionalService.rejectAppointment(adminUserId, id);
+            result.put("success", success);
+            result.put("data", success);
+            if (!success) {
+                result.put("errorMsg", "审批拒绝失败");
+                result.put("message", "审批拒绝失败");
+            }
+            return result;
+        } catch (Exception e) {
+            log.error("审批拒绝失败", e);
+            result.put("success", false);
+            result.put("errorMsg", e.getMessage());
+            result.put("message", e.getMessage());
+            return result;
+        }
     }
     
     /** 完成投放（生成记录用于统计） */
     @PostMapping("/appointments/{id}/complete")
-    public boolean completeAppointment(@PathVariable Long id, HttpSession session) {
-        Long adminUserId = (Long) session.getAttribute("userId");
-        return regionalService.completeAppointment(adminUserId, id);
+    public Map<String, Object> completeAppointment(@PathVariable Long id, HttpSession session) {
+        Map<String, Object> result = new HashMap<>();
+        try {
+            Long adminUserId = (Long) session.getAttribute("userId");
+            String role = (String) session.getAttribute("role");
+            if (adminUserId == null) {
+                throw new IllegalStateException("用户未登录");
+            }
+            if (role == null || !"COMMUNITY_ADMIN".equals(role)) {
+                throw new IllegalStateException("无权限");
+            }
+            boolean success = regionalService.completeAppointment(adminUserId, id);
+            result.put("success", success);
+            result.put("data", success);
+            if (!success) {
+                result.put("errorMsg", "完成投放失败");
+                result.put("message", "完成投放失败");
+            }
+            return result;
+        } catch (Exception e) {
+            log.error("完成投放失败", e);
+            result.put("success", false);
+            result.put("errorMsg", e.getMessage());
+            result.put("message", e.getMessage());
+            return result;
+        }
     }
     
     /**
@@ -85,19 +174,30 @@ public class RegionalController {
      * @return 是否成功
      */
     @PostMapping("/appointment")
-    public boolean createAppointment(@RequestParam String userId,
+    public Map<String, Object> createAppointment(@RequestParam String userId,
                                    @RequestParam Long disposalPointId,
                                    @RequestParam String appointmentTimeStr,
                                    @RequestParam String garbageType) {
+        Map<String, Object> result = new HashMap<>();
         try {
             log.info("用户 {} 在投放点 {} 创建预约，时间: {}，垃圾类型: {}", 
                     userId, disposalPointId, appointmentTimeStr, garbageType);
             
             LocalDateTime appointmentTime = LocalDateTime.parse(appointmentTimeStr, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-            return regionalService.createAppointment(userId, disposalPointId, appointmentTime, garbageType);
+            boolean success = regionalService.createAppointment(userId, disposalPointId, appointmentTime, garbageType);
+            result.put("success", success);
+            result.put("data", success);
+            if (!success) {
+                result.put("errorMsg", "预约失败");
+                result.put("message", "预约失败");
+            }
+            return result;
         } catch (Exception e) {
             log.error("创建预约失败", e);
-            return false;
+            result.put("success", false);
+            result.put("errorMsg", "创建预约失败: " + e.getMessage());
+            result.put("message", "创建预约失败: " + e.getMessage());
+            return result;
         }
     }
     
@@ -108,13 +208,24 @@ public class RegionalController {
      * @return 是否成功
      */
     @DeleteMapping("/appointment/{appointmentId}")
-    public boolean cancelAppointment(@PathVariable Long appointmentId) {
+    public Map<String, Object> cancelAppointment(@PathVariable Long appointmentId) {
+        Map<String, Object> result = new HashMap<>();
         try {
             log.info("取消预约，预约ID: {}", appointmentId);
-            return regionalService.cancelAppointment(appointmentId);
+            boolean success = regionalService.cancelAppointment(appointmentId);
+            result.put("success", success);
+            result.put("data", success);
+            if (!success) {
+                result.put("errorMsg", "取消预约失败");
+                result.put("message", "取消预约失败");
+            }
+            return result;
         } catch (Exception e) {
             log.error("取消预约失败", e);
-            return false;
+            result.put("success", false);
+            result.put("errorMsg", "取消预约失败: " + e.getMessage());
+            result.put("message", "取消预约失败: " + e.getMessage());
+            return result;
         }
     }
 }

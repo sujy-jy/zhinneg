@@ -2,7 +2,6 @@ package com.atguigu.zhinenglajifenleizhushousheji.service;
 
 import com.atguigu.zhinenglajifenleizhushousheji.entity.GreenProduct;
 import com.atguigu.zhinenglajifenleizhushousheji.entity.VirtualTransaction;
-import com.atguigu.zhinenglajifenleizhushousheji.entity.VirtualWallet;
 import com.atguigu.zhinenglajifenleizhushousheji.repository.VirtualTransactionRepository;
 import com.atguigu.zhinenglajifenleizhushousheji.vo.GreenConsumptionRankingVO;
 import org.slf4j.Logger;

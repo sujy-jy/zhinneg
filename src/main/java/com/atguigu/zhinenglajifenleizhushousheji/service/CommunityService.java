@@ -2,7 +2,6 @@ package com.atguigu.zhinenglajifenleizhushousheji.service;
 
 import com.atguigu.zhinenglajifenleizhushousheji.entity.Community;
 import com.atguigu.zhinenglajifenleizhushousheji.entity.CommunityStats;
-import com.atguigu.zhinenglajifenleizhushousheji.entity.GarbageRecord;
 import com.atguigu.zhinenglajifenleizhushousheji.repository.CommunityRepository;
 import com.atguigu.zhinenglajifenleizhushousheji.repository.CommunityStatsRepository;
 import com.atguigu.zhinenglajifenleizhushousheji.repository.GarbageRecordRepository;

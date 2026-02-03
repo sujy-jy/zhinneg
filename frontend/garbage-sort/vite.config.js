@@ -6,10 +6,10 @@ import { resolve } from 'path'
 export default defineConfig({
   plugins: [vue()],
   server: {
-    port: 3000,
+    port: 5176,
     proxy: {
       '/api': {
-        target: 'http://localhost:8080',
+        target: 'http://localhost:6500',
         changeOrigin: true
       }
     }

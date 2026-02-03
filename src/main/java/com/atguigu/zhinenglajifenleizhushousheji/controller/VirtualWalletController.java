@@ -21,8 +21,6 @@ import java.util.List;
 @CrossOrigin
 public class VirtualWalletController {
     
-    private static final Logger log = LoggerFactory.getLogger(VirtualWalletController.class);
-    
     @Autowired
     private VirtualWalletService virtualWalletService;
     

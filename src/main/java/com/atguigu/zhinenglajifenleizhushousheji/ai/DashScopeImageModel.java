@@ -11,7 +11,6 @@ import com.alibaba.dashscope.exception.UploadFileException;
 import com.alibaba.dashscope.exception.NoApiKeyException;
 import com.atguigu.zhinenglajifenleizhushousheji.exception.BusinessException;
 import com.atguigu.zhinenglajifenleizhushousheji.vo.GarbageRecognitionVO;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;

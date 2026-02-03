@@ -26,7 +26,7 @@ public class SystemService {
     public String cleanCache() {
         try {
             // 清理所有缓存
-            redisTemplate.getConnectionFactory().getConnection().flushAll();
+            redisTemplate.getConnectionFactory().getConnection().serverCommands().flushAll();
             return "缓存清理成功";
         } catch (Exception e) {
             log.warn("缓存清理失败，Redis可能未启动: {}", e.getMessage());

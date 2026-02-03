@@ -207,8 +207,6 @@ public class CarbonFootprintService {
             }
         }
         
-        double average = total / userCarbonData.size();
-        
         // 计算有多少用户低于当前用户
         long usersBelow = userCarbonData.stream()
                 .mapToDouble(data -> (Double) data[1])

@@ -20,8 +20,15 @@ import AdminHome from '@/views/AdminHome.vue'
 import UpcycleAdmin from '@/views/UpcycleAdmin.vue'
 import UpcycleEditor from '@/views/UpcycleEditor.vue'
 import UpcycleComments from '@/views/UpcycleComments.vue'
+import AppointmentAdmin from '@/views/AppointmentAdmin.vue'
+import GovDashboard from '@/views/GovDashboard.vue'
 
 const routes = [
+  {
+    path: '/gov-dashboard',
+    name: 'GovDashboard',
+    component: GovDashboard
+  },
   {
     path: '/',
     redirect: '/login'
@@ -126,6 +133,12 @@ const routes = [
   }
   ,
   {
+    path: '/admin/appointments',
+    name: 'AppointmentAdmin',
+    component: AppointmentAdmin
+  }
+  ,
+  {
     path: '/upcycle/editor',
     name: 'UpcycleEditor',
     component: UpcycleEditor
@@ -169,6 +182,10 @@ router.beforeEach((to, from, next) => {
       next('/home')
     }
   } else if (to.path === '/community' && role !== 'COMMUNITY_ADMIN') {
+    next('/home')
+  } else if (to.path === '/gov-dashboard' && role !== 'COMMUNITY_ADMIN') {
+    next('/home')
+  } else if (to.path.startsWith('/admin') && role !== 'COMMUNITY_ADMIN') {
     next('/home')
   } else {
     // 其他情况正常跳转

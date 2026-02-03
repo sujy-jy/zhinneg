@@ -3,7 +3,7 @@ import axios from 'axios'
 // 创建axios实例
 const request = axios.create({
   baseURL: '/api',
-  timeout: 10000,
+  timeout: 60000, // 增加超时时间到 60 秒
   withCredentials: true // 添加这一行以携带cookie
 })
 
@@ -241,6 +241,22 @@ export const regionalAPI = {
   // 取消预约
   cancelAppointment(appointmentId) {
     return request.delete(`/regional/appointment/${appointmentId}`);
+  },
+
+  getPendingAppointmentsForAdmin() {
+    return request.get('/regional/appointments/pending');
+  },
+
+  approveAppointment(id) {
+    return request.post(`/regional/appointments/${id}/approve`);
+  },
+
+  rejectAppointment(id) {
+    return request.post(`/regional/appointments/${id}/reject`);
+  },
+
+  completeAppointment(id) {
+    return request.post(`/regional/appointments/${id}/complete`);
   }
 }
 

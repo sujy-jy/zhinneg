@@ -37,6 +37,7 @@ spring:
       enabled: true
 
 server:
+  port: 6500
   tomcat:
     accept-count: 1000
     max-connections: 8192
@@ -54,7 +55,7 @@ spring.main.allow-bean-definition-overriding: true
 
 aliyun:
   dashscope:
-    api-key: sk-cb472393840940b08148f46b7cca68d6
+    api-key: ${DASHSCOPE_API_KEY:${ALIYUN_BAILIAN_API_KEY:}}
     image:
       model: dashscope-qwen-vl-plus
       confidence-threshold: 0.8

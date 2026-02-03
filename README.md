@@ -16,7 +16,11 @@
 ### 前端技术栈
 - Vue 3 + Vite 5.0
 - Element Plus（PC端）
-- Vant 4（移动端）
+- 移动端适配：响应式布局（CSS Media Queries）
+
+## 部署指南
+
+详细的部署步骤（包括 Windows 原生部署、Linux 部署和 Gitee Go 自动化配置）请参考 [DEPLOY.md](./DEPLOY.md)。
 
 ## 功能模块
 
@@ -242,7 +246,7 @@ spring:
 
 aliyun:
   dashscope:
-    api-key: your-api-key-here
+    api-key: ${DASHSCOPE_API_KEY}
 
 logging:
   level:

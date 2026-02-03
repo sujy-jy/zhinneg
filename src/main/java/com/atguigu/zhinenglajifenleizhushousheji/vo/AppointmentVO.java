@@ -4,6 +4,10 @@ import java.time.LocalDateTime;
 
 public class AppointmentVO {
     private Long id;
+    private String userId;
+    private String username;
+    private Long communityId;
+    private String communityName;
     private Long disposalPointId;
     private String disposalPointName;
     private LocalDateTime appointmentTime;
@@ -24,6 +28,22 @@ public class AppointmentVO {
         this.status = status;
         this.createdAt = createdAt;
     }
+
+    public AppointmentVO(Long id, String userId, String username, Long communityId, String communityName,
+                         Long disposalPointId, String disposalPointName, LocalDateTime appointmentTime,
+                         String garbageType, String status, LocalDateTime createdAt) {
+        this.id = id;
+        this.userId = userId;
+        this.username = username;
+        this.communityId = communityId;
+        this.communityName = communityName;
+        this.disposalPointId = disposalPointId;
+        this.disposalPointName = disposalPointName;
+        this.appointmentTime = appointmentTime;
+        this.garbageType = garbageType;
+        this.status = status;
+        this.createdAt = createdAt;
+    }
     
     // Getters and Setters
     public Long getId() {
@@ -32,6 +52,38 @@ public class AppointmentVO {
     
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public String getUserId() {
+        return userId;
+    }
+
+    public void setUserId(String userId) {
+        this.userId = userId;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public Long getCommunityId() {
+        return communityId;
+    }
+
+    public void setCommunityId(Long communityId) {
+        this.communityId = communityId;
+    }
+
+    public String getCommunityName() {
+        return communityName;
+    }
+
+    public void setCommunityName(String communityName) {
+        this.communityName = communityName;
     }
     
     public Long getDisposalPointId() {

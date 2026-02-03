@@ -163,19 +163,19 @@ export default {
       
       try {
         const userId = localStorage.getItem('userId') || 'anonymous';
-        const result = await regionalAPI.createAppointment(
+        const response = await regionalAPI.createAppointment(
           userId,
           appointmentForm.disposalPointId,
           appointmentForm.appointmentTime,
           appointmentForm.garbageType
         );
-        
-        if (result) {
+        const result = response.data || response;
+        if (result && result.success) {
           ElMessage.success('预约成功');
           appointmentDialogVisible.value = false;
           loadRegionalInfo(); // 重新加载数据
         } else {
-          ElMessage.error('预约失败');
+          ElMessage.error((result && (result.errorMsg || result.message)) || '预约失败');
         }
       } catch (error) {
         console.error('预约失败:', error);
@@ -186,12 +186,13 @@ export default {
     // 取消预约
     const cancelAppointment = async (appointmentId) => {
       try {
-        const result = await regionalAPI.cancelAppointment(appointmentId);
-        if (result) {
+        const response = await regionalAPI.cancelAppointment(appointmentId);
+        const result = response.data || response;
+        if (result && result.success) {
           ElMessage.success('取消预约成功');
           loadRegionalInfo(); // 重新加载数据
         } else {
-          ElMessage.error('取消预约失败');
+          ElMessage.error((result && (result.errorMsg || result.message)) || '取消预约失败');
         }
       } catch (error) {
         console.error('取消预约失败:', error);

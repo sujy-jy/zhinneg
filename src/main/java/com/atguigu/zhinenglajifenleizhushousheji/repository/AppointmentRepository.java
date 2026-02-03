@@ -16,6 +16,8 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     List<Appointment> findByUserIdAndStatus(String userId, String status);
     
     List<Appointment> findByStatus(String status);
+
+    List<Appointment> findByStatusIn(List<String> statuses);
     
     List<Appointment> findByDisposalPointIdAndAppointmentTimeBetween(
         Long disposalPointId, 

@@ -10,10 +10,10 @@ import com.atguigu.zhinenglajifenleizhushousheji.vo.BlindBoxVO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -57,7 +57,7 @@ public class BlindBoxService {
             result.setSuccess(true);
             
             // 获取随机题目
-            List<BlindBoxQuestion> questions = blindBoxQuestionRepository.findRandomByDifficulty(difficulty, 10);
+            List<BlindBoxQuestion> questions = blindBoxQuestionRepository.findRandomByDifficulty(difficulty, PageRequest.of(0, 10));
             
             if (questions.isEmpty()) {
                 result.setSuccess(false);

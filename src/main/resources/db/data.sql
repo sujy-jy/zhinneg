@@ -1,3 +1,4 @@
+-- Active: 1764751486850@@localhost@3306@garbage_db
 -- 插入垃圾信息数据
 
 -- 插入垃圾盲盒题目数据
@@ -76,9 +77,11 @@ INSERT INTO green_products (name, description, price, carbon_reduction, points_r
 ('环保笔记本', '由再生纸和天然装订材料制成的笔记本', 60, 0.25, 3, '/images/eco_notebook.jpg', NOW()),
 ('竹制办公用品套装', '包含竹制笔筒、尺子、文件夹等的办公用品套装', 280, 0.5, 3, '/images/bamboo_office_supply_set.jpg', NOW()),
 ('太阳能庭院灯', '利用太阳能充电的LED庭院灯', 350, 0.9, 3, '/images/solar_garden_lamp.jpg', NOW());
+
 INSERT INTO upcycle_project (user_id, title, category, difficulty, estimated_carbon_save, required_tools, tags, cover_image_url, status, like_count) VALUES
 (1, '废纸卷笔筒', 'paper', 1, 0.35, '剪刀/胶水', '居家,办公,美化', '/images/upcycle/paper_pencil_holder.jpg', 'APPROVED', 12),
 (1, '塑料瓶自滴灌花盆', 'plastic', 2, 0.80, '剪刀/锥子/棉线', '园艺,省水,阳台', '/images/upcycle/auto_irrigation_planter.jpg', 'APPROVED', 20);
+
 INSERT INTO upcycle_step (project_id, step_order, description, image_url) VALUES
 (1, 1, '将废纸卷裁剪为等高段', NULL),
 (1, 2, '按圆形粘合固定，形成筒身', NULL),
@@ -87,6 +90,123 @@ INSERT INTO upcycle_step (project_id, step_order, description, image_url) VALUES
 (2, 2, '棉线穿孔形成毛细引水', NULL),
 (2, 3, '填充土壤与花苗，完成种植', NULL);
 
--- 插入虚拟交易记录示例数据（可选）
--- INSERT INTO virtual_transactions (user_id, product_id, product_name, amount, points_earned, carbon_reduction, transaction_time, status) VALUES
--- (1, 1, '可降解垃圾袋', 200, 600, 0.5, NOW(), 'SUCCESS');
+-- 插入常见垃圾详细信息（用于图像识别关联）
+INSERT INTO garbage_info (name, category, description, processing_method, carbon_reduction_coefficient, unit, recycling_value, environmental_tip, degradation_time)
+VALUES ('塑料瓶', '可回收垃圾', 'PET材质塑料瓶', '压扁后投放', 0.04, '个', 0.1, '回收1个塑料瓶可节省生产新瓶70%的能源', 450)
+ON DUPLICATE KEY UPDATE
+category = VALUES(category),
+description = VALUES(description),
+processing_method = VALUES(processing_method),
+carbon_reduction_coefficient = VALUES(carbon_reduction_coefficient),
+unit = VALUES(unit),
+recycling_value = VALUES(recycling_value),
+environmental_tip = VALUES(environmental_tip),
+degradation_time = VALUES(degradation_time);
+
+INSERT INTO garbage_info (name, category, description, processing_method, carbon_reduction_coefficient, unit, recycling_value, environmental_tip, degradation_time)
+VALUES ('易拉罐', '可回收垃圾', '铝制易拉罐', '压扁后投放', 0.08, '个', 0.15, '回收1个铝罐节省的能量可供电视机运行3小时', 200)
+ON DUPLICATE KEY UPDATE
+category = VALUES(category),
+description = VALUES(description),
+processing_method = VALUES(processing_method),
+carbon_reduction_coefficient = VALUES(carbon_reduction_coefficient),
+unit = VALUES(unit),
+recycling_value = VALUES(recycling_value),
+environmental_tip = VALUES(environmental_tip),
+degradation_time = VALUES(degradation_time);
+
+INSERT INTO garbage_info (name, category, description, processing_method, carbon_reduction_coefficient, unit, recycling_value, environmental_tip, degradation_time)
+VALUES ('废纸箱', '可回收垃圾', '瓦楞纸板箱', '拆开压扁捆扎', 0.2, 'kg', 0.8, '每回收1吨废纸可少砍17棵大树', 1)
+ON DUPLICATE KEY UPDATE
+category = VALUES(category),
+description = VALUES(description),
+processing_method = VALUES(processing_method),
+carbon_reduction_coefficient = VALUES(carbon_reduction_coefficient),
+unit = VALUES(unit),
+recycling_value = VALUES(recycling_value),
+environmental_tip = VALUES(environmental_tip),
+degradation_time = VALUES(degradation_time);
+
+INSERT INTO garbage_info (name, category, description, processing_method, carbon_reduction_coefficient, unit, recycling_value, environmental_tip, degradation_time)
+VALUES ('旧报纸', '可回收垃圾', '废旧报纸', '保持干燥平整', 0.15, 'kg', 0.6, '再生纸生产过程比原生纸减少35%的水污染', 1)
+ON DUPLICATE KEY UPDATE
+category = VALUES(category),
+description = VALUES(description),
+processing_method = VALUES(processing_method),
+carbon_reduction_coefficient = VALUES(carbon_reduction_coefficient),
+unit = VALUES(unit),
+recycling_value = VALUES(recycling_value),
+environmental_tip = VALUES(environmental_tip),
+degradation_time = VALUES(degradation_time);
+
+INSERT INTO garbage_info (name, category, description, processing_method, carbon_reduction_coefficient, unit, recycling_value, environmental_tip, degradation_time)
+VALUES ('苹果皮', '厨余垃圾', '水果果皮', '沥干水分投放', 0.01, 'kg', 0.0, '可堆肥降解，转化为有机肥料', 1)
+ON DUPLICATE KEY UPDATE
+category = VALUES(category),
+description = VALUES(description),
+processing_method = VALUES(processing_method),
+carbon_reduction_coefficient = VALUES(carbon_reduction_coefficient),
+unit = VALUES(unit),
+recycling_value = VALUES(recycling_value),
+environmental_tip = VALUES(environmental_tip),
+degradation_time = VALUES(degradation_time);
+
+INSERT INTO garbage_info (name, category, description, processing_method, carbon_reduction_coefficient, unit, recycling_value, environmental_tip, degradation_time)
+VALUES ('剩菜剩饭', '厨余垃圾', '餐后剩余食物', '沥干水分投放', 0.02, 'kg', 0.0, '易腐烂，产生沼气可用于发电', 1)
+ON DUPLICATE KEY UPDATE
+category = VALUES(category),
+description = VALUES(description),
+processing_method = VALUES(processing_method),
+carbon_reduction_coefficient = VALUES(carbon_reduction_coefficient),
+unit = VALUES(unit),
+recycling_value = VALUES(recycling_value),
+environmental_tip = VALUES(environmental_tip),
+degradation_time = VALUES(degradation_time);
+
+INSERT INTO garbage_info (name, category, description, processing_method, carbon_reduction_coefficient, unit, recycling_value, environmental_tip, degradation_time)
+VALUES ('废电池', '有害垃圾', '含汞/镉电池', '保持完好投放', 0.0, '个', 0.0, '一节一号电池烂在地理能使1平方米土壤永久失去利用价值', 100)
+ON DUPLICATE KEY UPDATE
+category = VALUES(category),
+description = VALUES(description),
+processing_method = VALUES(processing_method),
+carbon_reduction_coefficient = VALUES(carbon_reduction_coefficient),
+unit = VALUES(unit),
+recycling_value = VALUES(recycling_value),
+environmental_tip = VALUES(environmental_tip),
+degradation_time = VALUES(degradation_time);
+
+INSERT INTO garbage_info (name, category, description, processing_method, carbon_reduction_coefficient, unit, recycling_value, environmental_tip, degradation_time)
+VALUES ('过期药品', '有害垃圾', '过期或废弃药品', '连同包装投放', 0.0, '盒', 0.0, '随意丢弃会污染水体和土壤', 50)
+ON DUPLICATE KEY UPDATE
+category = VALUES(category),
+description = VALUES(description),
+processing_method = VALUES(processing_method),
+carbon_reduction_coefficient = VALUES(carbon_reduction_coefficient),
+unit = VALUES(unit),
+recycling_value = VALUES(recycling_value),
+environmental_tip = VALUES(environmental_tip),
+degradation_time = VALUES(degradation_time);
+
+INSERT INTO garbage_info (name, category, description, processing_method, carbon_reduction_coefficient, unit, recycling_value, environmental_tip, degradation_time)
+VALUES ('烟蒂', '其他垃圾', '吸烟后的烟头', '熄灭后投放', 0.0, '个', 0.0, '烟头滤嘴由醋酸纤维制成，难以降解', 10)
+ON DUPLICATE KEY UPDATE
+category = VALUES(category),
+description = VALUES(description),
+processing_method = VALUES(processing_method),
+carbon_reduction_coefficient = VALUES(carbon_reduction_coefficient),
+unit = VALUES(unit),
+recycling_value = VALUES(recycling_value),
+environmental_tip = VALUES(environmental_tip),
+degradation_time = VALUES(degradation_time);
+
+INSERT INTO garbage_info (name, category, description, processing_method, carbon_reduction_coefficient, unit, recycling_value, environmental_tip, degradation_time)
+VALUES ('一次性餐具', '其他垃圾', '受污染的一次性餐具', '清理残留物后投放', 0.0, '套', 0.0, '减少使用一次性餐具是最好的环保行为', 100)
+ON DUPLICATE KEY UPDATE
+category = VALUES(category),
+description = VALUES(description),
+processing_method = VALUES(processing_method),
+carbon_reduction_coefficient = VALUES(carbon_reduction_coefficient),
+unit = VALUES(unit),
+recycling_value = VALUES(recycling_value),
+environmental_tip = VALUES(environmental_tip),
+degradation_time = VALUES(degradation_time);

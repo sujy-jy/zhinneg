@@ -75,11 +75,15 @@ public class RegionalService {
                 AppointmentVO vo = new AppointmentVO();
                 vo.setId(appointment.getId());
                 vo.setDisposalPointId(appointment.getDisposalPointId());
-                // 这里可以进一步查询投放点名称
+                try {
+                    disposalPointRepository.findById(appointment.getDisposalPointId())
+                        .ifPresent(point -> vo.setDisposalPointName(point.getPointName()));
+                } catch (Exception ignore) {}
                 vo.setAppointmentTime(appointment.getAppointmentTime());
                 vo.setGarbageType(appointment.getGarbageType());
                 vo.setStatus(appointment.getStatus());
                 vo.setCreatedAt(appointment.getCreatedAt());
+                vo.setUserId(appointment.getUserId());
                 return vo;
             }).collect(Collectors.toList());
             regionalVO.setAppointments(appointmentVOs);
@@ -151,7 +155,7 @@ public class RegionalService {
             com.atguigu.zhinenglajifenleizhushousheji.entity.User admin = userRepository.findById(adminUserId).orElse(null);
             if (admin == null) return java.util.Collections.emptyList();
             Long communityId = admin.getCommunityId();
-            java.util.List<Appointment> pending = appointmentRepository.findByStatus("PENDING");
+            java.util.List<Appointment> pending = appointmentRepository.findByStatusIn(java.util.List.of("PENDING", "CONFIRMED"));
             java.util.List<com.atguigu.zhinenglajifenleizhushousheji.vo.AppointmentVO> list = new java.util.ArrayList<>();
             for (Appointment ap : pending) {
                 // 通过用户社区过滤
@@ -163,6 +167,21 @@ public class RegionalService {
                             com.atguigu.zhinenglajifenleizhushousheji.vo.AppointmentVO vo = new com.atguigu.zhinenglajifenleizhushousheji.vo.AppointmentVO();
                             vo.setId(ap.getId());
                             vo.setDisposalPointId(ap.getDisposalPointId());
+                            vo.setUserId(ap.getUserId());
+                            vo.setUsername(u.getUsername());
+                            vo.setCommunityId(u.getCommunityId());
+                            try {
+                                if (u.getCommunityId() != null) {
+                                    com.atguigu.zhinenglajifenleizhushousheji.entity.Community community = communityRepository.findById(u.getCommunityId()).orElse(null);
+                                    if (community != null) {
+                                        vo.setCommunityName(community.getCommunityName());
+                                    }
+                                }
+                            } catch (Exception ignore) {}
+                            try {
+                                disposalPointRepository.findById(ap.getDisposalPointId())
+                                    .ifPresent(point -> vo.setDisposalPointName(point.getPointName()));
+                            } catch (Exception ignore) {}
                             vo.setAppointmentTime(ap.getAppointmentTime());
                             vo.setGarbageType(ap.getGarbageType());
                             vo.setStatus(ap.getStatus());

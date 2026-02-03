@@ -8,7 +8,7 @@
       </div>
     </div>
     <el-row :gutter="20">
-      <el-col :span="12">
+      <el-col :span="8">
         <el-card class="feature-card" @click="goToCommunity">
           <div class="card-content">
             <div class="icon">
@@ -19,7 +19,7 @@
           </div>
         </el-card>
       </el-col>
-      <el-col :span="12">
+      <el-col :span="8">
         <el-card class="feature-card" @click="goToUpcycleAdmin">
           <div class="card-content">
             <div class="icon">
@@ -30,21 +30,45 @@
           </div>
         </el-card>
       </el-col>
+      <el-col :span="8">
+        <el-card class="feature-card" @click="goToAppointmentAdmin">
+          <div class="card-content">
+            <div class="icon">
+              <el-icon :size="48" color="#F56C6C"><Calendar /></el-icon>
+            </div>
+            <h3>预约管理</h3>
+            <p>审核与完成居民投放预约</p>
+          </div>
+        </el-card>
+      </el-col>
+      <el-col :span="8">
+        <el-card class="feature-card" @click="goToGovDashboard">
+          <div class="card-content">
+            <div class="icon">
+              <el-icon :size="48" color="#38BDF8"><DataAnalysis /></el-icon>
+            </div>
+            <h3>城市数据驾驶舱</h3>
+            <p>查看各区回收趋势与分类统计</p>
+          </div>
+        </el-card>
+      </el-col>
     </el-row>
   </div>
 </template>
 
 <script>
 import { useRouter } from 'vue-router'
-import { DataAnalysis, Tickets } from '@element-plus/icons-vue'
+import { DataAnalysis, Tickets, Calendar } from '@element-plus/icons-vue'
 import { userAPI } from '@/api/garbage'
 export default {
   name: 'AdminHome',
-  components: { DataAnalysis, Tickets },
+  components: { DataAnalysis, Tickets, Calendar },
   setup() {
     const router = useRouter()
     const goToCommunity = () => router.push('/community')
     const goToUpcycleAdmin = () => router.push('/admin/upcycle')
+    const goToAppointmentAdmin = () => router.push('/admin/appointments')
+    const goToGovDashboard = () => router.push('/gov-dashboard')
     const logout = async () => {
       try { await userAPI.logout() } catch(e) {}
       localStorage.removeItem('isLoggedIn')
@@ -54,7 +78,7 @@ export default {
       localStorage.removeItem('communityId')
       router.push('/login')
     }
-    return { goToCommunity, goToUpcycleAdmin, logout }
+    return { goToCommunity, goToUpcycleAdmin, goToAppointmentAdmin, goToGovDashboard, logout }
   }
 }
 </script>

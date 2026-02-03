@@ -72,6 +72,7 @@ public class UpcycleController {
         p.setRequiredTools((String) body.get("requiredTools"));
         p.setTags((String) body.get("tags"));
         p.setCoverImageUrl((String) body.get("coverImageUrl"));
+        @SuppressWarnings("unchecked")
         List<Map<String, Object>> steps = (List<Map<String, Object>>) body.get("steps");
         List<UpcycleStep> stepEntities = steps == null ? null : steps.stream().map(m -> {
             UpcycleStep s = new UpcycleStep();

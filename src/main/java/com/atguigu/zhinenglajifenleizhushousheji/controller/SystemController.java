@@ -12,8 +12,6 @@ import org.springframework.web.bind.annotation.*;
 @CrossOrigin // 移除origins参数，使用全局CORS配置
 public class SystemController {
     
-    private static final Logger log = LoggerFactory.getLogger(SystemController.class);
-
     @Autowired
     private SystemService systemService;
 

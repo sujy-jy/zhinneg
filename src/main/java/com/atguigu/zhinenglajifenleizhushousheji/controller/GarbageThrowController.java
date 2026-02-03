@@ -19,9 +19,6 @@ public class GarbageThrowController {
     private static final Logger log = LoggerFactory.getLogger(GarbageThrowController.class);
     
     @Autowired
-    private GarbageRecognitionService garbageRecognitionService;
-    
-    @Autowired
     private com.atguigu.zhinenglajifenleizhushousheji.repository.GarbageRecordRepository garbageRecordRepository;
     
     @Autowired

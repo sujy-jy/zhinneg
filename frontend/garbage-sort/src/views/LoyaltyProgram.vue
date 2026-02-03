@@ -39,7 +39,7 @@
               <el-button type="primary" @click="showPointsDialog = true">积分兑换</el-button>
               <el-button type="success" @click="showInviteDialog = true">邀请好友</el-button>
               <el-button type="warning" @click="shareCarbonFootprint">分享碳足迹</el-button>
-              <el-button type="info" @click="goToChallenges">参与挑战</el-button>
+              <el-button type="info" @click="showChallengeDialog = true">参与挑战</el-button>
             </div>
           </div>
         </el-card>
@@ -229,6 +229,19 @@
         </span>
       </template>
     </el-dialog>
+
+    <!-- 挑战选择对话框 -->
+    <el-dialog title="选择挑战" v-model="showChallengeDialog" width="360px">
+      <div style="display:flex; gap:12px; justify-content:center;">
+        <el-button type="primary" @click="jumpToThrow">垃圾投掷</el-button>
+        <el-button type="success" @click="jumpToBlindBox">垃圾盲盒</el-button>
+      </div>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="showChallengeDialog = false">取 消</el-button>
+        </span>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -252,6 +265,7 @@ export default {
     const router = useRouter()
     const showPointsDialog = ref(false)
     const showInviteDialog = ref(false)
+    const showChallengeDialog = ref(false)
     const activeRewardTab = ref('physical')
     const inviteLink = ref('https://garbage-sort.example.com/register?ref=' + (localStorage.getItem('userId') || 'anonymous'))
     
@@ -475,9 +489,8 @@ export default {
     }
     
     // 跳转到挑战页面
-    const goToChallenges = () => {
-      router.push('/challenges')
-    }
+    const jumpToThrow = () => { showChallengeDialog.value = false; router.push('/throw') }
+    const jumpToBlindBox = () => { showChallengeDialog.value = false; router.push('/blindbox') }
     
     // 计算所有权益
     const allRewards = computed(() => {
@@ -502,6 +515,7 @@ export default {
     return {
       showPointsDialog,
       showInviteDialog,
+      showChallengeDialog,
       activeRewardTab,
       inviteLink,
       pointsData,
@@ -516,7 +530,8 @@ export default {
       shareCarbonFootprint,
       copyInviteLink,
       goBack,
-      goToChallenges
+      jumpToThrow,
+      jumpToBlindBox
     }
   }
 }

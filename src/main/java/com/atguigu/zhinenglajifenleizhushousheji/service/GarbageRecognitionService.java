@@ -1,6 +1,5 @@
 package com.atguigu.zhinenglajifenleizhushousheji.service;
 
-import com.atguigu.zhinenglajifenleizhushousheji.ai.AiModel;
 import com.atguigu.zhinenglajifenleizhushousheji.ai.DashScopeImageModel;
 import com.atguigu.zhinenglajifenleizhushousheji.entity.GarbageInfo;
 import com.atguigu.zhinenglajifenleizhushousheji.entity.GarbageRecord;
