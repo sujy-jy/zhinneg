@@ -23,9 +23,10 @@ public class UserService {
      * 
      * @param username 用户名
      * @param password 密码
+     * @param communityId 社区ID
      * @return 注册的用户
      */
-    public User registerUser(String username, String password) {
+    public User registerUser(String username, String password, Long communityId) {
         // 检查用户名是否已存在
         if (userRepository.existsByUsername(username)) {
             throw new RuntimeException("用户名已存在");
@@ -34,6 +35,8 @@ public class UserService {
         // 创建新用户
         User user = new User(username, password);
         user.setRole("RESIDENT");
+        user.setCommunityId(communityId);
+        user.setStatus(1); // 默认激活，可视需求改为0
         return userRepository.save(user);
     }
     

@@ -28,6 +28,12 @@ public class RecordService {
      * @return 保存后的记录
      */
     public GarbageRecord saveRecord(GarbageRecord record) {
+        if (record.getMethod() == null) {
+            record.setMethod("throw");
+        }
+        if (record.getStatus() == null) {
+            record.setStatus(0); // Default to Pending
+        }
         record.setCreateTime(LocalDateTime.now());
         return garbageRecordRepository.save(record);
     }

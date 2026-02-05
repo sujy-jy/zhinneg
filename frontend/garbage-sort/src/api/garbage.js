@@ -193,34 +193,29 @@ export const garbageAPI = {
 
 // 用户相关API
 export const userAPI = {
-  // 用户注册
+  // 注册
   register(userData) {
     return request.post('/user/register', userData)
   },
   
-  // 用户登录
+  // 登录
   login(userData) {
     return request.post('/user/login', userData)
   },
   
-  // 用户登出
+  // 登出
   logout() {
     return request.post('/user/logout')
   },
   
   // 检查登录状态
-  status() {
+  checkStatus() {
     return request.get('/user/status')
   },
   
-  // 创建家庭账户
-  createFamily(familyData) {
-    return request.post('/user/family/create', familyData)
-  },
-  
-  // 加入家庭账户
-  joinFamily(familyData) {
-    return request.post('/user/family/join', familyData)
+  // 更新用户信息
+  updateProfile(userId, profile) {
+    return request.put(`/user/${userId}`, profile)
   }
 }
 
@@ -262,23 +257,139 @@ export const regionalAPI = {
 
 // 社区相关API
 export const communityAPI = {
-  // 获取社区信息
-  getCommunityInfo(communityName) {
-    return request.get('/community/info', { params: { communityName } });
+  // 获取所有社区列表
+  getAllCommunities() {
+    return request.get('/community/list')
   },
   
-  // 获取当前管理员所属社区信息
+  // 获取社区信息
+  getCommunityInfo(communityName) {
+    return request.get('/community/info', { params: { communityName } })
+  },
+  
+  // 获取我的社区
   getMyCommunity() {
-    return request.get('/community/my');
+    return request.get('/community/my')
   },
   
   // 获取社区排名
   getCommunityRanking(month) {
-    return request.get('/community/ranking', { params: { month } });
+    return request.get('/community/ranking', { params: { month } })
   }
 }
 
-// 环保商品相关API
+// 社区管理员API
+export const communityAdminAPI = {
+  // 获取待审核记录
+  getPendingRecords(communityId, page = 0, size = 10) {
+    return request.get('/community/admin/records', { 
+      params: { communityId, page, size } 
+    })
+  },
+  
+  // 审核记录
+  auditRecord(recordId, approved, reason = '', correctedCategory = '', correctedName = '') {
+    return request.post('/community/admin/audit', {
+      recordId, approved, reason, correctedCategory, correctedName
+    })
+  },
+  
+  // --- 积分商品管理 ---
+  createProduct(product) {
+    return request.post('/community/admin/product', product)
+  },
+  updateProduct(id, product) {
+    return request.put(`/community/admin/product/${id}`, product)
+  },
+  deleteProduct(id) {
+    return request.delete(`/community/admin/product/${id}`)
+  },
+  getProducts(page = 0, size = 10) {
+    return request.get('/community/admin/products', { params: { page, size } })
+  },
+
+  // --- 设备管理 ---
+  createDevice(device) {
+    return request.post('/community/admin/device', device)
+  },
+  updateDevice(id, device) {
+    return request.put(`/community/admin/device/${id}`, device)
+  },
+  deleteDevice(id) {
+    return request.delete(`/community/admin/device/${id}`)
+  },
+  getDevices(communityId) {
+    return request.get('/community/admin/devices', { params: { communityId } })
+  },
+  
+  // 发布公告
+  createAnnouncement(communityId, title, content, isTop = false) {
+    return request.post('/community/admin/announcement', {
+      communityId, title, content, isTop
+    })
+  },
+  
+  // 获取公告列表
+  getAnnouncements(communityId, page = 0, size = 10) {
+    return request.get('/community/admin/announcements', {
+      params: { communityId, page, size }
+    })
+  },
+  
+  // 发布活动
+  createActivity(activity) {
+    return request.post('/community/admin/activity', activity)
+  },
+  
+  // 获取活动列表
+  getActivities(communityId, page = 0, size = 10) {
+    return request.get('/community/admin/activities', {
+      params: { communityId, page, size }
+    })
+  }
+}
+
+// 超级管理员API
+export const superAdminAPI = {
+  // 获取社区列表
+  getCommunities(page = 0, size = 10) {
+    return request.get('/super/admin/communities', {
+      params: { page, size }
+    })
+  },
+  
+  // 创建/更新社区
+  saveCommunity(community) {
+    return request.post('/super/admin/community', community)
+  },
+  
+  // 获取全局统计
+  getGlobalStats() {
+    return request.get('/super/admin/stats')
+  },
+  
+  // 分配社区管理员
+  assignCommunityAdmin(communityId, username, password, phone) {
+    return request.post('/super/admin/assign-admin', { communityId, username, password, phone })
+  },
+  
+  // 获取垃圾分类标准
+  getGarbageStandards(page = 0, size = 10) {
+    return request.get('/super/admin/standards', { params: { page, size } })
+  },
+  
+  // 保存垃圾分类标准
+  saveGarbageStandard(info) {
+    return request.post('/super/admin/standard', info)
+  },
+  
+  // 删除垃圾分类标准
+  deleteGarbageStandard(id) {
+    return request.delete(`/super/admin/standard/${id}`)
+  }
+}
+
+// 导出request供其他文件使用环保商品相关API
  
 
 // 回收相关API

@@ -26,7 +26,7 @@ public class UserController {
     @PostMapping("/register")
     public UserVO register(@RequestBody UserVO userVO) {
         try {
-            User user = userService.registerUser(userVO.getUsername(), userVO.getPassword());
+            User user = userService.registerUser(userVO.getUsername(), userVO.getPassword(), userVO.getCommunityId());
             userVO.setSuccess(true);
             userVO.setUserId(user.getId());
             userVO.setRole(user.getRole());

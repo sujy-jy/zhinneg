@@ -25,6 +25,9 @@ public class DisposalPoint {
     @Column(name = "region_id")
     private Long regionId; // 关联区域ID
     
+    @Column(name = "community_id")
+    private Long communityId; // 关联社区ID
+    
     @Column(name = "operating_hours")
     private String operatingHours; // 营运时间，JSON格式存储不同类型垃圾的时间
     
@@ -81,6 +84,14 @@ public class DisposalPoint {
     
     public void setRegionId(Long regionId) {
         this.regionId = regionId;
+    }
+    
+    public Long getCommunityId() {
+        return communityId;
+    }
+    
+    public void setCommunityId(Long communityId) {
+        this.communityId = communityId;
     }
     
     public String getOperatingHours() {

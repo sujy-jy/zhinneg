@@ -6,6 +6,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import com.atguigu.zhinenglajifenleizhushousheji.entity.Community;
+import java.util.List;
 import jakarta.servlet.http.HttpSession;
 
 @RestController
@@ -17,6 +19,14 @@ public class CommunityController {
     
     @Autowired
     private CommunityService communityService;
+
+    /**
+     * 获取所有社区列表（用于注册选择）
+     */
+    @GetMapping("/list")
+    public List<Community> getAllCommunities() {
+        return communityService.getAllCommunities();
+    }
     
     /**
      * 获取社区信息和统计数据

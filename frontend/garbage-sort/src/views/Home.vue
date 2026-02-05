@@ -42,6 +42,20 @@
       </div>
 
     <div class="content">
+      <!-- 社区公告栏 -->
+      <div class="section announcement-section" v-if="latestAnnouncements.length > 0">
+        <h2 class="section-title">社区公告</h2>
+        <el-carousel height="40px" direction="vertical" indicator-position="none" :interval="4000">
+          <el-carousel-item v-for="item in latestAnnouncements" :key="item.id">
+            <div class="announcement-item" @click="showAnnouncementDetail(item)">
+              <el-tag size="small" type="danger" v-if="item.isTop">置顶</el-tag>
+              <span class="announcement-title">{{ item.title }}</span>
+              <span class="announcement-time">{{ formatDateTime(item.publishTime) }}</span>
+            </div>
+          </el-carousel-item>
+        </el-carousel>
+      </div>
+
       <!-- 核心工具区（高频功能前置） -->
       <div class="section core-tools-section" id="core-tools-section">
         <h2 class="section-title">核心识别工具</h2>
@@ -121,6 +135,18 @@
           </el-col>
           
           <el-col :xs="24" :sm="12" :md="6">
+            <el-card class="feature-card interactive-card" @click="goToBlindBox">
+              <div class="card-content">
+                <div class="icon">
+                  <el-icon :size="40" color="#E6A23C"><Present /></el-icon>
+                </div>
+                <h3>智能盲盒</h3>
+                <p>每日答题赢积分</p>
+              </div>
+            </el-card>
+          </el-col>
+
+          <el-col :xs="24" :sm="12" :md="6">
             <el-card class="feature-card interactive-card carbon-card" @click="goToCarbonFootprint">
               <div class="card-content">
                 <div class="icon">
@@ -142,44 +168,17 @@
             </el-card>
           </el-col>
           
-          <el-col :xs="24" :sm="12" :md="6" v-if="isCommunityAdmin">
-            <el-card class="feature-card interactive-card community-card" @click="goToCommunity">
+          <el-col :xs="24" :sm="12" :md="6">
+            <el-card class="feature-card interactive-card" @click="goToActivities">
               <div class="card-content">
                 <div class="icon">
-                  <el-icon :size="40" color="#409EFF"><User /></el-icon>
+                  <el-icon :size="40" color="#409EFF"><Flag /></el-icon>
                 </div>
-                <h3>社区</h3>
-                <p>社区环保排行榜</p>
-                <div class="badge-info">
-                  <el-badge :value="3" class="badge-item" type="success">
-                    <el-button size="small">排名</el-button>
-                  </el-badge>
-                </div>
-                <div class="community-stats">
-                  <p>本周新增 2 条动态</p>
-                </div>
-                <div class="community-topic">
-                  <p class="topic-preview">社区热门：'秋天落叶是什么垃圾？'</p>
-                </div>
-              </div>
-            </el-card>
-          </el-col>
-          
-          <el-col :xs="24" :sm="12" :md="6">
-            <el-card class="feature-card interactive-card records-card" @click="goToRecords">
-              <div class="card-content empty-state" v-if="recordsEmpty">
-                <div class="empty-illustration">
-                  <el-icon :size="60" color="#C0C4CC" class="records-icon"><Document /></el-icon>
-                </div>
-                <p class="empty-text">你的环保足迹还没开始<br>现在去识别第一件垃圾吧！</p>
-                <el-button type="primary" @click.stop="goToImageRecognition">立即识别</el-button>
-              </div>
-              <div v-else>
-                <div class="icon">
-                  <el-icon :size="40" color="#67C23A" class="records-icon" :class="{ 'pulse-animation': isRecordsIconPulsing }"><List /></el-icon>
-                </div>
-                <h3>识别记录</h3>
-                <p>查看历史识别记录</p>
+                <h3>社区活动</h3>
+                <p>参与活动共建家园</p>
+                <p class="reward-text" v-if="latestActivity" style="font-size: 12px; color: #E6A23C">
+                  最新: {{ latestActivity.title }}
+                </p>
               </div>
             </el-card>
           </el-col>
@@ -514,67 +513,79 @@
 import { ref, onMounted, onUnmounted, nextTick, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { 
-  Picture, 
-  Document, 
-  Position, 
-  DataAnalysis, 
-  Tickets, 
-  Help, 
-  MagicStick,
-  Location,
-  User,
-  Coin,
-  Search,
-  Refresh,
-  ShoppingBag,
-  Setting,
-  SwitchButton,
-  Check,
-  Camera,
-  Close,
-  List,
-  ChatDotRound,
-  Avatar,
-  More,
-  Loading,
-  ArrowRight
+  Picture, Document, Position, DataAnalysis, Tickets, Help, MagicStick,
+  Location, User, Coin, Search, Refresh, ShoppingBag, Setting,
+  SwitchButton, Check, Camera, Close, List, ChatDotRound, Avatar,
+  More, Loading, ArrowRight, Flag, Present, Basketball
 } from '@element-plus/icons-vue'
 
 // 导入AI聊天API
-import { aiChatAPI } from '@/api/garbage'
+import { aiChatAPI, communityAdminAPI } from '@/api/garbage'
 
 export default {
   name: 'Home',
   components: {
-    Picture,
-    Document,
-    Position,
-    DataAnalysis,
-    Tickets,
-    Help,
-    MagicStick,
-    Location,
-    User,
-    Coin,
-    Search,
-    Refresh,
-    ShoppingBag,
-    Setting,
-    SwitchButton,
-    Check,
-    Camera,
-    Close,
-    List,
-    ChatDotRound,
-    Avatar,
-    More,
-    Loading,
-    ArrowRight
+    Picture, Document, Position, DataAnalysis, Tickets, Help, MagicStick,
+    Location, User, Coin, Search, Refresh, ShoppingBag, Setting,
+    SwitchButton, Check, Camera, Close, List, ChatDotRound, Avatar,
+    More, Loading, ArrowRight, Flag, Present, Basketball
   },
   setup() {
     const router = useRouter()
     const activeTab = ref('image')
     const isCommunityAdmin = ref(localStorage.getItem('role') === 'COMMUNITY_ADMIN')
+    
+    // 公告和活动
+    const latestAnnouncements = ref([])
+    const latestActivity = ref(null)
+    const announcementDialogVisible = ref(false)
+    const currentAnnouncement = ref({})
+    
+    // 加载公告
+    const loadAnnouncements = async () => {
+      try {
+        const communityId = localStorage.getItem('communityId')
+        if (communityId) {
+          const res = await communityAdminAPI.getAnnouncements(communityId, 0, 5)
+          latestAnnouncements.value = res.data.content || []
+        }
+      } catch (error) {
+        console.error('加载公告失败', error)
+      }
+    }
+    
+    // 加载最新活动
+    const loadLatestActivity = async () => {
+      try {
+        const communityId = localStorage.getItem('communityId')
+        if (communityId) {
+          const res = await communityAdminAPI.getActivities(communityId, 0, 1)
+          if (res.data.content && res.data.content.length > 0) {
+            latestActivity.value = res.data.content[0]
+          }
+        }
+      } catch (error) {
+        console.error('加载活动失败', error)
+      }
+    }
+    
+    // 显示公告详情
+    const showAnnouncementDetail = (item) => {
+      currentAnnouncement.value = item
+      announcementDialogVisible.value = true
+    }
+    
+    const goToActivities = () => router.push('/community')
+    
+    // 移除这里重复定义的 goToBlindBox
+    // const goToBlindBox = () => router.push('/blindbox')
+    
+    onMounted(() => {
+      loadAnnouncements()
+      loadLatestActivity()
+      // ... 其他初始化逻辑
+    })
+    
     const activeKnowledgePanels = ref(['science']) // 默认展开科普与问答面板
     const feedbackDialog = ref({
       visible: false,
@@ -944,6 +955,12 @@ export default {
       })
     })
     
+    // 辅助方法
+    const formatDateTime = (dt) => {
+      if (!dt) return ''
+      return new Date(dt).toLocaleString()
+    }
+    
     // 初始化动态背景效果
     const initDynamicBackground = () => {
       // 创建星光粒子效果
@@ -1031,13 +1048,53 @@ export default {
       exportAIChat,
       openFeedbackDialog,
       selectQuickQuestion,
-      sendAIQuestion
+      sendAIQuestion,
+      
+      // 新增
+      latestAnnouncements,
+      latestActivity,
+      announcementDialogVisible,
+      currentAnnouncement,
+      showAnnouncementDetail,
+      goToActivities,
+      formatDateTime
     }
   }
 }
 </script>
 
 <style scoped>
+/* 公告栏样式 */
+.announcement-section {
+  margin-bottom: 20px;
+}
+
+.announcement-item {
+  display: flex;
+  align-items: center;
+  padding: 0 15px;
+  height: 100%;
+  cursor: pointer;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.announcement-title {
+  margin-left: 10px;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #303133;
+}
+
+.announcement-time {
+  color: #909399;
+  font-size: 12px;
+  margin-left: 10px;
+}
+
 .home {
   padding: 20px;
   background: 

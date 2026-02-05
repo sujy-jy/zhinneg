@@ -14,6 +14,14 @@ import java.util.List;
 @Repository
 public interface GarbageRecordRepository extends JpaRepository<GarbageRecord, Long> {
     List<GarbageRecord> findByUserIdOrderByCreateTimeDesc(String userId);
+
+    /**
+     * 查询社区待审核记录
+     */
+    Page<GarbageRecord> findByCommunityIdAndStatus(Long communityId, Integer status, Pageable pageable);
+
+    @Query("SELECT SUM(g.carbonReduction) FROM GarbageRecord g WHERE g.userId = :userId")
+    Double sumCarbonReductionByUserId(@Param("userId") String userId);
     
     // 分页查询用户记录
     Page<GarbageRecord> findByUserIdOrderByCreateTimeDesc(String userId, Pageable pageable);

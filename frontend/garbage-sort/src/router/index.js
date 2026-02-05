@@ -22,8 +22,14 @@ import UpcycleEditor from '@/views/UpcycleEditor.vue'
 import UpcycleComments from '@/views/UpcycleComments.vue'
 import AppointmentAdmin from '@/views/AppointmentAdmin.vue'
 import GovDashboard from '@/views/GovDashboard.vue'
+import SuperAdminHome from '@/views/SuperAdminHome.vue'
 
 const routes = [
+  {
+    path: '/super-admin',
+    name: 'SuperAdminHome',
+    component: SuperAdminHome
+  },
   {
     path: '/gov-dashboard',
     name: 'GovDashboard',

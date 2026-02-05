@@ -134,6 +134,8 @@ export default {
                 const role = localStorage.getItem('role')
                 if (role === 'COMMUNITY_ADMIN') {
                   this.$router.push('/admin-home')
+                } else if (role === 'SUPER_ADMIN') {
+                  this.$router.push('/super-admin')
                 } else {
                   this.$router.push('/home')
                 }

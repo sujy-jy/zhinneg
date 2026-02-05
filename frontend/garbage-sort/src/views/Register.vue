@@ -40,6 +40,24 @@
               class="eco-input"
             ></el-input>
           </el-form-item>
+          <el-form-item label="所属社区" prop="communityId">
+            <el-select 
+              v-model="registerForm.communityId" 
+              placeholder="请选择所属社区"
+              class="eco-input"
+              style="width: 100%"
+            >
+              <el-option
+                v-for="item in communities"
+                :key="item.id"
+                :label="item.communityName"
+                :value="item.id"
+              >
+                <span style="float: left">{{ item.communityName }}</span>
+                <span style="float: right; color: #8492a6; font-size: 13px">{{ item.address }}</span>
+              </el-option>
+            </el-select>
+          </el-form-item>
           <el-form-item>
             <el-button 
               type="primary" 
@@ -69,7 +87,7 @@
 </template>
 
 <script>
-import { userAPI } from '@/api/garbage'
+import { userAPI, communityAPI } from '@/api/garbage'
 
 export default {
   name: 'Register',
@@ -87,8 +105,10 @@ export default {
       registerForm: {
         username: '',
         password: '',
-        confirmPassword: ''
+        confirmPassword: '',
+        communityId: null
       },
+      communities: [],
       registerRules: {
         username: [
           { required: true, message: '请输入用户名', trigger: 'blur' }
@@ -100,6 +120,9 @@ export default {
         confirmPassword: [
           { required: true, message: '请再次输入密码', trigger: 'blur' },
           { validator: validateConfirmPassword, trigger: 'blur' }
+        ],
+        communityId: [
+          { required: true, message: '请选择所属社区', trigger: 'change' }
         ]
       },
       loading: false,
@@ -109,7 +132,16 @@ export default {
     }
   },
   methods: {
-    handleRegister() {
+    async loadCommunities() {
+      try {
+        const response = await communityAPI.getAllCommunities()
+        this.communities = response.data || []
+      } catch (error) {
+        console.error('加载社区列表失败:', error)
+        this.$message.error('无法加载社区列表，请稍后重试')
+      }
+    },
+    async handleRegister() {
       this.$refs.registerForm.validate(async (valid) => {
         if (valid) {
           this.loading = true
@@ -144,6 +176,7 @@ export default {
     }
   },
   mounted() {
+    this.loadCommunities()
     // 定时触发垃圾投放动画
     setInterval(() => {
       this.isDropping = true

@@ -12,6 +12,8 @@ import java.util.List;
 public interface DisposalPointRepository extends JpaRepository<DisposalPoint, Long> {
     List<DisposalPoint> findByRegionId(Long regionId);
     
+    List<DisposalPoint> findByCommunityId(Long communityId);
+    
     @Query("SELECT dp FROM DisposalPoint dp WHERE dp.latitude BETWEEN :minLat AND :maxLat AND dp.longitude BETWEEN :minLng AND :maxLng")
     List<DisposalPoint> findNearbyDisposalPoints(@Param("minLat") Double minLat, 
                                                @Param("maxLat") Double maxLat,

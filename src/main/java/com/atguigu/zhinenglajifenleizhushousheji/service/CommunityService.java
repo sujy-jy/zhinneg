@@ -29,6 +29,13 @@ public class CommunityService {
     
     @Autowired
     private GarbageRecordRepository garbageRecordRepository;
+
+    /**
+     * 获取所有社区
+     */
+    public List<Community> getAllCommunities() {
+        return communityRepository.findAll();
+    }
     
     /**
      * 获取社区信息和统计数据

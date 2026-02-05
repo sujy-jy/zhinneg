@@ -41,7 +41,53 @@
       </div>
     </el-card>
     
-    
+    <!-- 社区动态与活动 -->
+    <el-row :gutter="20" class="updates-row">
+      <el-col :span="12">
+        <el-card class="update-card">
+          <template #header>
+            <div class="card-header">
+              <span><el-icon><Bell /></el-icon> 社区公告</span>
+            </div>
+          </template>
+          <div class="list-content" v-loading="loadingAnnouncements">
+            <div v-if="announcements.length > 0">
+              <div v-for="item in announcements" :key="item.id" class="list-item" @click="showAnnouncement(item)">
+                <div class="item-title">
+                  <el-tag size="small" type="danger" v-if="item.isTop" effect="dark">置顶</el-tag>
+                  <span class="text">{{ item.title }}</span>
+                </div>
+                <span class="item-time">{{ formatDateTime(item.publishTime).split(' ')[0] }}</span>
+              </div>
+            </div>
+            <el-empty v-else description="暂无公告" :image-size="60"></el-empty>
+          </div>
+        </el-card>
+      </el-col>
+      <el-col :span="12">
+        <el-card class="update-card">
+          <template #header>
+            <div class="card-header">
+              <span><el-icon><Flag /></el-icon> 近期活动</span>
+            </div>
+          </template>
+          <div class="list-content" v-loading="loadingActivities">
+            <div v-if="activities.length > 0">
+              <div v-for="item in activities" :key="item.id" class="list-item" @click="showActivity(item)">
+                <div class="item-title">
+                  <el-tag size="small" :type="getActivityStatusType(item)" effect="plain">
+                    {{ getActivityStatusText(item) }}
+                  </el-tag>
+                  <span class="text">{{ item.title }}</span>
+                </div>
+                <span class="item-time">{{ formatDateTime(item.startTime).split(' ')[0] }}</span>
+              </div>
+            </div>
+            <el-empty v-else description="暂无活动" :image-size="60"></el-empty>
+          </div>
+        </el-card>
+      </el-col>
+    </el-row>
     
     <el-card class="stats-history-card">
       <template #header>
@@ -94,18 +140,37 @@
         </el-col>
       </el-row>
     </el-card>
+
+    <!-- 详情弹窗 -->
+    <el-dialog v-model="detailDialog.visible" :title="detailDialog.title" width="500px">
+      <div class="detail-content">
+        <div class="detail-meta">
+          <span class="time">{{ detailDialog.time }}</span>
+          <el-tag v-if="detailDialog.type === 'activity'" size="small" :type="detailDialog.statusType">
+            {{ detailDialog.statusText }}
+          </el-tag>
+        </div>
+        <div class="detail-body" v-html="detailDialog.content"></div>
+        <div v-if="detailDialog.type === 'activity'" class="activity-info">
+          <p><el-icon><Location /></el-icon> 地点：{{ detailDialog.location }}</p>
+          <p><el-icon><Clock /></el-icon> 时间：{{ detailDialog.timeRange }}</p>
+        </div>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import { ref, onMounted, nextTick } from 'vue';
-import { communityAPI } from '@/api/garbage';
+import { communityAPI, communityAdminAPI } from '@/api/garbage';
 import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import * as echarts from 'echarts';
+import { Bell, Flag, Location, Clock } from '@element-plus/icons-vue';
 
 export default {
   name: 'Community',
+  components: { Bell, Flag, Location, Clock },
   setup() {
     const router = useRouter();
     const chartContainer = ref(null);
@@ -120,8 +185,23 @@ export default {
       currentMonthStats: null
     });
     
+    const announcements = ref([]);
+    const activities = ref([]);
+    const loadingAnnouncements = ref(false);
+    const loadingActivities = ref(false);
     
-    
+    const detailDialog = ref({
+      visible: false,
+      title: '',
+      content: '',
+      time: '',
+      type: 'announcement',
+      location: '',
+      timeRange: '',
+      statusType: '',
+      statusText: ''
+    });
+
     // 页面加载时获取社区信息
     onMounted(() => {
       loadCommunityInfo();
@@ -133,19 +213,89 @@ export default {
         const response = await communityAPI.getMyCommunity();
         if (response.data && response.data.success) {
           communityInfo.value = response.data;
+          // 加载完社区信息后，如果有社区ID，加载公告和活动
+          if (communityInfo.value.id) {
+            loadAnnouncements(communityInfo.value.id);
+            loadActivities(communityInfo.value.id);
+          }
           await nextTick();
           drawChart();
         } else {
-          ElMessage.error((response.data && response.data.errorMsg) || '获取社区信息失败');
+          // 如果没有社区信息（可能是未登录或未加入社区），提示用户
+          // ElMessage.warning('您尚未加入任何社区');
         }
       } catch (error) {
         console.error('获取社区信息失败:', error);
-        ElMessage.error('获取社区信息失败');
+        // ElMessage.error('获取社区信息失败');
       }
     };
     
+    const loadAnnouncements = async (communityId) => {
+      loadingAnnouncements.value = true;
+      try {
+        const res = await communityAdminAPI.getAnnouncements(communityId, 0, 5);
+        announcements.value = res.data.content || [];
+      } catch (error) {
+        console.error('加载公告失败', error);
+      } finally {
+        loadingAnnouncements.value = false;
+      }
+    };
+
+    const loadActivities = async (communityId) => {
+      loadingActivities.value = true;
+      try {
+        const res = await communityAdminAPI.getActivities(communityId, 0, 5);
+        activities.value = res.data.content || [];
+      } catch (error) {
+        console.error('加载活动失败', error);
+      } finally {
+        loadingActivities.value = false;
+      }
+    };
     
-    
+    const formatDateTime = (dt) => {
+      if (!dt) return '';
+      return new Date(dt).toLocaleString();
+    };
+
+    const getActivityStatus = (activity) => {
+      const now = new Date();
+      const start = new Date(activity.startTime);
+      const end = new Date(activity.endTime);
+      if (now < start) return { text: '未开始', type: 'info' };
+      if (now > end) return { text: '已结束', type: 'danger' };
+      return { text: '进行中', type: 'success' };
+    };
+
+    const getActivityStatusText = (item) => getActivityStatus(item).text;
+    const getActivityStatusType = (item) => getActivityStatus(item).type;
+
+    const showAnnouncement = (item) => {
+      detailDialog.value = {
+        visible: true,
+        title: item.title,
+        content: item.content,
+        time: formatDateTime(item.publishTime),
+        type: 'announcement'
+      };
+    };
+
+    const showActivity = (item) => {
+      const status = getActivityStatus(item);
+      detailDialog.value = {
+        visible: true,
+        title: item.title,
+        content: item.description,
+        time: formatDateTime(item.startTime), // 发布时间或开始时间
+        type: 'activity',
+        location: item.location,
+        timeRange: `${formatDateTime(item.startTime)} - ${formatDateTime(item.endTime)}`,
+        statusType: status.type,
+        statusText: status.text
+      };
+    };
+
     // 绘制图表
     const drawChart = () => {
       if (!chartContainer.value || !communityInfo.value.communityStats) return;
@@ -228,7 +378,16 @@ export default {
     return {
       communityInfo,
       chartContainer,
-      
+      announcements,
+      activities,
+      loadingAnnouncements,
+      loadingActivities,
+      detailDialog,
+      formatDateTime,
+      getActivityStatusText,
+      getActivityStatusType,
+      showAnnouncement,
+      showActivity
     };
   }
 };
@@ -311,5 +470,24 @@ export default {
   height: 400px;
 }
 
- 
+.updates-row { margin-top: 20px; }
+.update-card { height: 100%; border-radius: 12px; }
+.card-header { display: flex; align-items: center; font-size: 16px; font-weight: bold; }
+.card-header .el-icon { margin-right: 8px; font-size: 18px; color: #409EFF; }
+.list-content { min-height: 200px; }
+.list-item { 
+  display: flex; justify-content: space-between; align-items: center; 
+  padding: 10px 0; border-bottom: 1px solid #f0f2f5; cursor: pointer;
+  transition: background 0.3s;
+}
+.list-item:hover { background-color: #f9fafc; padding-left: 5px; padding-right: 5px; }
+.list-item:last-child { border-bottom: none; }
+.item-title { display: flex; align-items: center; gap: 8px; flex: 1; overflow: hidden; }
+.item-title .text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item-time { color: #909399; font-size: 12px; margin-left: 10px; }
+.detail-meta { margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px dashed #ebeef5; display: flex; justify-content: space-between; align-items: center; color: #909399; font-size: 13px; }
+.detail-body { line-height: 1.6; font-size: 15px; color: #303133; min-height: 100px; }
+.activity-info { margin-top: 20px; background: #f4f4f5; padding: 10px; border-radius: 4px; font-size: 13px; color: #606266; }
+.activity-info p { margin: 5px 0; display: flex; align-items: center; gap: 5px; }
+
 </style>

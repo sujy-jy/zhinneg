@@ -27,7 +27,13 @@ public class User {
     
     @Column(name = "community_id")
     private Long communityId;
-    
+
+    @Column(name = "status")
+    private Integer status; // 0-待审核, 1-激活, 2-禁用
+
+    @Column(name = "phone_number")
+    private String phoneNumber;
+
     // Constructors
     public User() {}
     
@@ -92,5 +98,21 @@ public class User {
     
     public void setCommunityId(Long communityId) {
         this.communityId = communityId;
+    }
+
+    public Integer getStatus() {
+        return status;
+    }
+
+    public void setStatus(Integer status) {
+        this.status = status;
+    }
+
+    public String getPhoneNumber() {
+        return phoneNumber;
+    }
+
+    public void setPhoneNumber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
     }
 }
