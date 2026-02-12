@@ -235,4 +235,15 @@ public class CommunityService {
         }
         return computed;
     }
+
+    /**
+     * 根据ID获取社区
+     *
+     * @param id 社区ID
+     * @return 社区
+     */
+    public Community getCommunityById(Long id) {
+        Optional<Community> opt = communityRepository.findById(id);
+        return opt.orElse(null);
+    }
 }

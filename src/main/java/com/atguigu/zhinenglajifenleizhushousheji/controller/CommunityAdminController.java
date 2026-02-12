@@ -134,4 +134,78 @@ public class CommunityAdminController {
     public List<DisposalPoint> getDevices(@RequestParam Long communityId) {
         return communityAdminService.getDisposalPointsByCommunity(communityId);
     }
+
+    // --- 成员管理 ---
+
+    /**
+     * 获取社区成员列表
+     */
+    @GetMapping("/members")
+    public ResponseEntity<?> getCommunityMembers(
+            @RequestParam Long communityId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        try {
+            return ResponseEntity.ok(communityAdminService.getCommunityMembers(communityId, page, size));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));
+        }
+    }
+
+    /**
+     * 获取待审核成员列表
+     */
+    @GetMapping("/members/pending")
+    public ResponseEntity<?> getPendingMembers(@RequestParam Long communityId) {
+        try {
+            return ResponseEntity.ok(communityAdminService.getPendingMembers(communityId));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));
+        }
+    }
+
+    /**
+     * 审核成员申请
+     */
+    @PostMapping("/members/audit")
+    public ResponseEntity<?> auditMember(@RequestBody Map<String, Object> body) {
+        try {
+            Long memberId = Long.valueOf(body.get("memberId").toString());
+            boolean approved = (boolean) body.get("approved");
+            String remark = (String) body.get("remark");
+
+            communityAdminService.auditMember(memberId, approved, remark);
+            return ResponseEntity.ok(Map.of("success", true));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));
+        }
+    }
+
+    /**
+     * 移除社区成员
+     */
+    @DeleteMapping("/members/{userId}")
+    public ResponseEntity<?> removeMember(
+            @PathVariable Long userId,
+            @RequestParam Long communityId) {
+        try {
+            communityAdminService.removeMember(communityId, userId);
+            return ResponseEntity.ok(Map.of("success", true));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));
+        }
+    }
+
+    /**
+     * 获取待审核成员数量
+     */
+    @GetMapping("/members/pending-count")
+    public ResponseEntity<?> getPendingMemberCount(@RequestParam Long communityId) {
+        try {
+            Long count = communityAdminService.getPendingMemberCount(communityId);
+            return ResponseEntity.ok(Map.of("success", true, "count", count));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));
+        }
+    }
 }

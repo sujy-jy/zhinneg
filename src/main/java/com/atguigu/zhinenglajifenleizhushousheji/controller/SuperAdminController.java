@@ -23,10 +23,9 @@ public class SuperAdminController {
     // 检查是否为超级管理员
     private void checkSuperAdmin(HttpSession session) {
         String role = (String) session.getAttribute("role");
-        // 这里简化判断，实际生产环境应更严谨
-        // if (!"SUPER_ADMIN".equals(role)) {
-        //    throw new RuntimeException("无权访问");
-        // }
+        if (!"SUPER_ADMIN".equals(role)) {
+            throw new RuntimeException("无权访问");
+        }
     }
 
     // 获取社区列表
@@ -92,5 +91,67 @@ public class SuperAdminController {
     public Map<String, Object> getGlobalStats(HttpSession session) {
         checkSuperAdmin(session);
         return superAdminService.getGlobalStats();
+    }
+
+    // 获取AI模型配置
+    @GetMapping("/ai-config")
+    public Map<String, Object> getAiConfig(HttpSession session) {
+        checkSuperAdmin(session);
+        return superAdminService.getAiConfig();
+    }
+
+    // 更新AI模型配置
+    @PostMapping("/ai-config")
+    public ResponseEntity<?> updateAiConfig(@RequestBody Map<String, Object> config, HttpSession session) {
+        checkSuperAdmin(session);
+        try {
+            Double threshold = config.get("threshold") != null ? Double.valueOf(config.get("threshold").toString()) : null;
+            Integer maxResults = config.get("maxResults") != null ? Integer.valueOf(config.get("maxResults").toString()) : null;
+            Boolean autoModelSelection = config.get("autoModelSelection") != null ? (Boolean) config.get("autoModelSelection") : null;
+            
+            superAdminService.updateAiConfig(threshold, maxResults, autoModelSelection);
+            return ResponseEntity.ok(Map.of("success", true));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));
+        }
+    }
+
+    // 获取热力图数据
+    @GetMapping("/heatmap-data")
+    public Map<String, Object> getHeatmapData(HttpSession session) {
+        checkSuperAdmin(session);
+        return superAdminService.getHeatmapData();
+    }
+
+    // ==================== 社区成员统计 ====================
+
+    /**
+     * 获取指定社区的成员列表
+     */
+    @GetMapping("/community/{communityId}/members")
+    public ResponseEntity<?> getCommunityMembers(
+            @PathVariable Long communityId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            HttpSession session) {
+        checkSuperAdmin(session);
+        try {
+            return ResponseEntity.ok(superAdminService.getCommunityMembers(communityId, page, size));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));
+        }
+    }
+
+    /**
+     * 获取所有社区的成员统计
+     */
+    @GetMapping("/community/member-stats")
+    public ResponseEntity<?> getCommunityMemberStats(HttpSession session) {
+        checkSuperAdmin(session);
+        try {
+            return ResponseEntity.ok(superAdminService.getAllCommunityMemberStats());
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));
+        }
     }
 }

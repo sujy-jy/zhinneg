@@ -2,11 +2,14 @@ package com.atguigu.zhinenglajifenleizhushousheji.service;
 
 import com.atguigu.zhinenglajifenleizhushousheji.entity.Activity;
 import com.atguigu.zhinenglajifenleizhushousheji.entity.Announcement;
+import com.atguigu.zhinenglajifenleizhushousheji.entity.CommunityMember;
 import com.atguigu.zhinenglajifenleizhushousheji.entity.DisposalPoint;
 import com.atguigu.zhinenglajifenleizhushousheji.entity.GarbageRecord;
 import com.atguigu.zhinenglajifenleizhushousheji.entity.GreenProduct;
+import com.atguigu.zhinenglajifenleizhushousheji.entity.User;
 import com.atguigu.zhinenglajifenleizhushousheji.repository.ActivityRepository;
 import com.atguigu.zhinenglajifenleizhushousheji.repository.AnnouncementRepository;
+import com.atguigu.zhinenglajifenleizhushousheji.repository.CommunityMemberRepository;
 import com.atguigu.zhinenglajifenleizhushousheji.repository.DisposalPointRepository;
 import com.atguigu.zhinenglajifenleizhushousheji.repository.GarbageRecordRepository;
 import com.atguigu.zhinenglajifenleizhushousheji.repository.GreenProductRepository;
@@ -20,7 +23,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class CommunityAdminService {
@@ -45,6 +52,184 @@ public class CommunityAdminService {
 
     @Autowired
     private GreenProductRepository greenProductRepository;
+
+    @Autowired
+    private CommunityMemberRepository communityMemberRepository;
+
+    // ==================== 成员管理 ====================
+
+    /**
+     * 获取社区成员列表（带用户信息）
+     *
+     * @param communityId 社区ID
+     * @param page        页码
+     * @param size        每页大小
+     * @return 成员列表（包含用户信息）
+     */
+    public Page<Map<String, Object>> getCommunityMembers(Long communityId, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("applyTime").descending());
+        Page<CommunityMember> memberPage = communityMemberRepository.findByCommunityId(communityId, pageable);
+
+        return memberPage.map(member -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("id", member.getId());
+            map.put("userId", member.getUserId());
+            map.put("communityId", member.getCommunityId());
+            map.put("status", member.getStatus());
+            map.put("statusText", member.getStatusText());
+            map.put("applyTime", member.getApplyTime());
+            map.put("auditTime", member.getAuditTime());
+            map.put("auditRemark", member.getAuditRemark());
+
+            // 查询用户信息
+            userRepository.findById(member.getUserId()).ifPresent(user -> {
+                map.put("username", user.getUsername());
+                map.put("phoneNumber", user.getPhoneNumber());
+            });
+
+            return map;
+        });
+    }
+
+    /**
+     * 获取待审核成员列表
+     *
+     * @param communityId 社区ID
+     * @return 待审核成员列表
+     */
+    public List<Map<String, Object>> getPendingMembers(Long communityId) {
+        List<CommunityMember> members = communityMemberRepository
+                .findByCommunityIdAndStatusOrderByApplyTimeAsc(communityId, CommunityMember.STATUS_PENDING);
+
+        return members.stream().map(member -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("id", member.getId());
+            map.put("userId", member.getUserId());
+            map.put("communityId", member.getCommunityId());
+            map.put("status", member.getStatus());
+            map.put("statusText", member.getStatusText());
+            map.put("applyTime", member.getApplyTime());
+
+            // 查询用户信息
+            userRepository.findById(member.getUserId()).ifPresent(user -> {
+                map.put("username", user.getUsername());
+                map.put("phoneNumber", user.getPhoneNumber());
+            });
+
+            return map;
+        }).collect(Collectors.toList());
+    }
+
+    /**
+     * 审核成员申请
+     *
+     * @param memberId 成员记录ID
+     * @param approved 是否通过
+     * @param remark   审核备注
+     */
+    @Transactional
+    public void auditMember(Long memberId, boolean approved, String remark) {
+        CommunityMember member = communityMemberRepository.findById(memberId)
+                .orElseThrow(() -> new RuntimeException("成员记录不存在"));
+
+        if (member.getStatus() != CommunityMember.STATUS_PENDING) {
+            throw new RuntimeException("该申请已审核");
+        }
+
+        member.setAuditTime(LocalDateTime.now());
+        member.setAuditRemark(remark);
+
+        if (approved) {
+            member.setStatus(CommunityMember.STATUS_APPROVED);
+            // 更新用户的 communityId
+            User user = userRepository.findById(member.getUserId())
+                    .orElseThrow(() -> new RuntimeException("用户不存在"));
+            user.setCommunityId(member.getCommunityId());
+            userRepository.save(user);
+        } else {
+            member.setStatus(CommunityMember.STATUS_REJECTED);
+        }
+
+        communityMemberRepository.save(member);
+    }
+
+    /**
+     * 移除社区成员
+     *
+     * @param communityId 社区ID
+     * @param userId      用户ID
+     */
+    @Transactional
+    public void removeMember(Long communityId, Long userId) {
+        // 删除成员记录
+        communityMemberRepository.deleteByUserIdAndCommunityId(userId, communityId);
+
+        // 更新用户的 communityId 为 null
+        User user = userRepository.findById(userId).orElse(null);
+        if (user != null && communityId.equals(user.getCommunityId())) {
+            user.setCommunityId(null);
+            userRepository.save(user);
+        }
+    }
+
+    /**
+     * 统计待审核成员数量
+     *
+     * @param communityId 社区ID
+     * @return 待审核数量
+     */
+    public Long getPendingMemberCount(Long communityId) {
+        return communityMemberRepository.countByCommunityIdAndStatus(communityId, CommunityMember.STATUS_PENDING);
+    }
+
+    /**
+     * 用户申请加入社区
+     *
+     * @param userId      用户ID
+     * @param communityId 社区ID
+     */
+    @Transactional
+    public void applyJoinCommunity(Long userId, Long communityId) {
+        // 检查是否已申请
+        if (communityMemberRepository.existsByUserIdAndCommunityId(userId, communityId)) {
+            throw new RuntimeException("您已申请加入该社区，请勿重复申请");
+        }
+
+        // 检查用户是否已加入其他社区
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("用户不存在"));
+        if (user.getCommunityId() != null) {
+            throw new RuntimeException("您已加入其他社区，请先退出当前社区");
+        }
+
+        // 创建申请记录
+        CommunityMember member = new CommunityMember(userId, communityId);
+        communityMemberRepository.save(member);
+    }
+
+    /**
+     * 根据用户ID和社区ID查询成员记录
+     *
+     * @param userId      用户ID
+     * @param communityId 社区ID
+     * @return 成员记录
+     */
+    public Optional<CommunityMember> findMemberByUserAndCommunity(Long userId, Long communityId) {
+        return communityMemberRepository.findByUserIdAndCommunityId(userId, communityId);
+    }
+
+    /**
+     * 查询用户的待审核申请
+     *
+     * @param userId 用户ID
+     * @return 待审核成员记录
+     */
+    public Optional<CommunityMember> findPendingMemberByUserId(Long userId) {
+        List<CommunityMember> members = communityMemberRepository.findByUserIdAndStatus(userId, CommunityMember.STATUS_PENDING);
+        return members.isEmpty() ? Optional.empty() : Optional.of(members.get(0));
+    }
+
+    // ==================== 投放记录审核 ====================
 
     /**
      * 获取待审核的投放记录

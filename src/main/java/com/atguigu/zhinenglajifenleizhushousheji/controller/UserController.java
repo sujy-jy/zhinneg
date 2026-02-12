@@ -1,21 +1,29 @@
 package com.atguigu.zhinenglajifenleizhushousheji.controller;
 
+import com.atguigu.zhinenglajifenleizhushousheji.entity.CommunityMember;
 import com.atguigu.zhinenglajifenleizhushousheji.entity.User;
 import com.atguigu.zhinenglajifenleizhushousheji.entity.Family;
+import com.atguigu.zhinenglajifenleizhushousheji.service.CommunityAdminService;
 import com.atguigu.zhinenglajifenleizhushousheji.service.UserService;
 import com.atguigu.zhinenglajifenleizhushousheji.vo.UserVO;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.servlet.http.HttpSession;
+import java.util.Map;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/user")
 @CrossOrigin
 public class UserController {
-    
+
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private CommunityAdminService communityAdminService;
     
     /**
      * 用户注册
@@ -146,7 +154,7 @@ public class UserController {
     
     /**
      * 加入家庭账户
-     * 
+     *
      * @param userVO 包含家庭ID的用户信息
      * @param session HTTP会话
      * @return 加入结果
@@ -158,9 +166,9 @@ public class UserController {
             if (userId == null) {
                 throw new RuntimeException("用户未登录");
             }
-            
+
             User user = userService.addUserToFamily(userId, userVO.getFamilyId());
-            
+
             userVO.setSuccess(true);
             userVO.setFamilyId(user.getFamilyId());
             userVO.setErrorMsg(null);
@@ -170,6 +178,123 @@ public class UserController {
             result.setSuccess(false);
             result.setErrorMsg(e.getMessage());
             return result;
+        }
+    }
+
+    // ==================== 社区成员管理 ====================
+
+    /**
+     * 用户申请加入社区
+     *
+     * @param body 包含communityId
+     * @param session HTTP会话
+     * @return 申请结果
+     */
+    @PostMapping("/apply-community")
+    public ResponseEntity<?> applyJoinCommunity(@RequestBody Map<String, Object> body, HttpSession session) {
+        Long userId = (Long) session.getAttribute("userId");
+        if (userId == null) {
+            return ResponseEntity.status(401).body(Map.of("success", false, "message", "请先登录"));
+        }
+
+        Long communityId = Long.valueOf(body.get("communityId").toString());
+
+        try {
+            communityAdminService.applyJoinCommunity(userId, communityId);
+            return ResponseEntity.ok(Map.of("success", true, "message", "申请已提交，请等待审核"));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));
+        }
+    }
+
+    /**
+     * 查询用户社区状态
+     *
+     * @param session HTTP会话
+     * @return 社区状态信息
+     */
+    @GetMapping("/community-status")
+    public ResponseEntity<?> getCommunityStatus(HttpSession session) {
+        Long userId = (Long) session.getAttribute("userId");
+        if (userId == null) {
+            return ResponseEntity.status(401).body(Map.of("success", false, "message", "请先登录"));
+        }
+
+        try {
+            User user = userService.getUserById(userId);
+            if (user == null) {
+                return ResponseEntity.badRequest().body(Map.of("success", false, "message", "用户不存在"));
+            }
+
+            // 如果用户已有社区ID，查询成员状态
+            if (user.getCommunityId() != null) {
+                Optional<CommunityMember> memberOpt = communityAdminService.findMemberByUserAndCommunity(userId, user.getCommunityId());
+                if (memberOpt.isPresent()) {
+                    CommunityMember member = memberOpt.get();
+                    return ResponseEntity.ok(Map.of(
+                        "success", true,
+                        "hasCommunity", true,
+                        "communityId", user.getCommunityId(),
+                        "status", member.getStatus(),
+                        "statusText", member.getStatusText(),
+                        "auditRemark", member.getAuditRemark()
+                    ));
+                }
+            }
+
+            // 查询是否有待审核的申请
+            Optional<CommunityMember> pendingMember = communityAdminService.findPendingMemberByUserId(userId);
+            if (pendingMember.isPresent()) {
+                CommunityMember member = pendingMember.get();
+                return ResponseEntity.ok(Map.of(
+                    "success", true,
+                    "hasCommunity", false,
+                    "pendingCommunityId", member.getCommunityId(),
+                    "status", member.getStatus(),
+                    "statusText", member.getStatusText()
+                ));
+            }
+
+            // 没有社区关联
+            return ResponseEntity.ok(Map.of(
+                "success", true,
+                "hasCommunity", false,
+                "status", null,
+                "statusText", "未加入社区"
+            ));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));
+        }
+    }
+
+    /**
+     * 用户退出社区
+     *
+     * @param session HTTP会话
+     * @return 退出结果
+     */
+    @PostMapping("/leave-community")
+    public ResponseEntity<?> leaveCommunity(HttpSession session) {
+        Long userId = (Long) session.getAttribute("userId");
+        if (userId == null) {
+            return ResponseEntity.status(401).body(Map.of("success", false, "message", "请先登录"));
+        }
+
+        try {
+            User user = userService.getUserById(userId);
+            if (user == null || user.getCommunityId() == null) {
+                return ResponseEntity.badRequest().body(Map.of("success", false, "message", "您未加入任何社区"));
+            }
+
+            Long communityId = user.getCommunityId();
+            communityAdminService.removeMember(communityId, userId);
+
+            // 更新session
+            session.setAttribute("communityId", null);
+
+            return ResponseEntity.ok(Map.of("success", true, "message", "已退出社区"));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));
         }
     }
 }

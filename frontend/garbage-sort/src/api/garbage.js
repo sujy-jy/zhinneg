@@ -216,6 +216,21 @@ export const userAPI = {
   // 更新用户信息
   updateProfile(userId, profile) {
     return request.put(`/user/${userId}`, profile)
+  },
+
+  // 申请加入社区
+  applyJoinCommunity(communityId) {
+    return request.post('/user/apply-community', { communityId })
+  },
+
+  // 查询用户社区状态
+  getCommunityStatus() {
+    return request.get('/user/community-status')
+  },
+
+  // 退出社区
+  leaveCommunity() {
+    return request.post('/user/leave-community')
   }
 }
 
@@ -346,6 +361,47 @@ export const communityAdminAPI = {
     return request.get('/community/admin/activities', {
       params: { communityId, page, size }
     })
+  },
+
+  // 获取社区详情
+  getCommunityById(communityId) {
+    return request.get(`/community/${communityId}`)
+  },
+
+  // --- 成员管理 ---
+  // 获取社区成员列表
+  getCommunityMembers(communityId, page = 0, size = 10) {
+    return request.get('/community/admin/members', {
+      params: { communityId, page, size }
+    })
+  },
+
+  // 获取待审核成员列表
+  getPendingMembers(communityId) {
+    return request.get('/community/admin/members/pending', {
+      params: { communityId }
+    })
+  },
+
+  // 审核成员申请
+  auditMember(memberId, approved, remark = '') {
+    return request.post('/community/admin/members/audit', {
+      memberId, approved, remark
+    })
+  },
+
+  // 移除社区成员
+  removeMember(communityId, userId) {
+    return request.delete(`/community/admin/members/${userId}`, {
+      params: { communityId }
+    })
+  },
+
+  // 获取待审核成员数量
+  getPendingMemberCount(communityId) {
+    return request.get('/community/admin/members/pending-count', {
+      params: { communityId }
+    })
   }
 }
 
@@ -386,6 +442,33 @@ export const superAdminAPI = {
   // 删除垃圾分类标准
   deleteGarbageStandard(id) {
     return request.delete(`/super/admin/standard/${id}`)
+  },
+  
+  // 获取AI模型配置
+  getAiConfig() {
+    return request.get('/super/admin/ai-config')
+  },
+  
+  // 更新AI模型配置
+  updateAiConfig(config) {
+    return request.post('/super/admin/ai-config', config)
+  },
+  
+  // 获取热力图数据
+  getHeatmapData() {
+    return request.get('/super/admin/heatmap-data')
+  },
+
+  // 获取社区成员统计
+  getCommunityMemberStats() {
+    return request.get('/super/admin/community/member-stats')
+  },
+
+  // 获取指定社区的成员列表
+  getCommunityMembers(communityId, page = 0, size = 10) {
+    return request.get(`/super/admin/community/${communityId}/members`, {
+      params: { page, size }
+    })
   }
 }
 

@@ -17,7 +17,8 @@
     <!-- 翻书纹理背景（知识服务区） -->
     <div class="paper-texture" id="knowledge-paper-texture"></div>
     
-    <!-- 顶部栏：logo + 搜索/语音快捷入口 -->
+    <!-- ========== 第一层：顶部导航层 ========== -->
+    <header class="layer layer-header">
       <div class="top-bar">
         <div class="logo">
           <h1>智能垃圾分类助手</h1>
@@ -40,300 +41,396 @@
           </el-tooltip>
         </div>
       </div>
+    </header>
 
-    <div class="content">
-      <!-- 社区公告栏 -->
-      <div class="section announcement-section" v-if="latestAnnouncements.length > 0">
-        <h2 class="section-title">社区公告</h2>
-        <el-carousel height="40px" direction="vertical" indicator-position="none" :interval="4000">
-          <el-carousel-item v-for="item in latestAnnouncements" :key="item.id">
-            <div class="announcement-item" @click="showAnnouncementDetail(item)">
-              <el-tag size="small" type="danger" v-if="item.isTop">置顶</el-tag>
-              <span class="announcement-title">{{ item.title }}</span>
-              <span class="announcement-time">{{ formatDateTime(item.publishTime) }}</span>
+    <!-- ========== 第二层：主内容层 ========== -->
+    <main class="layer layer-main">
+      <!-- 信息公告区 -->
+      <section class="info-announcement-zone">
+        <!-- 我的社区信息卡片 -->
+        <div class="community-section-soft" v-if="isLoggedIn">
+          <div class="section-header-soft">
+            <span class="section-icon">
+              <el-icon><OfficeBuilding /></el-icon>
+            </span>
+            <h2 class="section-title-soft">我的社区</h2>
+          </div>
+          <div class="community-card-soft">
+            <!-- 已加入社区 -->
+            <div v-if="communityStatus.hasCommunity" class="community-info-soft joined">
+              <div class="community-status-icon success">
+                <el-icon :size="28"><OfficeBuilding /></el-icon>
+              </div>
+              <div class="community-details-soft">
+                <h3>{{ communityInfo.communityName || '我的社区' }}</h3>
+                <span class="status-badge success">
+                  <el-icon><Check /></el-icon>
+                  已加入
+                </span>
+              </div>
+              <el-button type="danger" plain size="small" class="leave-btn" @click="leaveCommunity">
+                <el-icon><Close /></el-icon>
+                退出
+              </el-button>
             </div>
-          </el-carousel-item>
-        </el-carousel>
-      </div>
+            
+            <!-- 待审核状态 -->
+            <div v-else-if="communityStatus.status === 0" class="community-info-soft pending">
+              <div class="community-status-icon warning">
+                <el-icon :size="28"><Timer /></el-icon>
+              </div>
+              <div class="community-details-soft">
+                <h3>申请审核中</h3>
+                <span class="status-badge warning">
+                  <el-icon><Timer /></el-icon>
+                  待审核
+                </span>
+              </div>
+              <p class="community-tip-soft">您的加入申请正在审核中，请耐心等待</p>
+            </div>
+            
+            <!-- 已拒绝状态 -->
+            <div v-else-if="communityStatus.status === 2" class="community-info-soft rejected">
+              <div class="community-status-icon danger">
+                <el-icon :size="28"><Close /></el-icon>
+              </div>
+              <div class="community-details-soft">
+                <h3>申请被拒绝</h3>
+                <span class="status-badge danger">已拒绝</span>
+              </div>
+              <p class="community-tip-soft" v-if="communityStatus.auditRemark">原因：{{ communityStatus.auditRemark }}</p>
+              <el-button type="primary" size="small" class="reapply-btn" @click="showApplyDialog = true">
+                <el-icon><Plus /></el-icon>
+                重新申请
+              </el-button>
+            </div>
+            
+            <!-- 未加入社区 -->
+            <div v-else class="community-info-soft empty">
+              <div class="community-status-icon info">
+                <el-icon :size="28"><OfficeBuilding /></el-icon>
+              </div>
+              <div class="community-details-soft">
+                <h3>未加入社区</h3>
+                <span class="status-badge info">未加入</span>
+              </div>
+              <p class="community-tip-soft">加入社区后可参与社区活动、查看社区公告</p>
+              <el-button type="primary" size="small" class="apply-btn" @click="showApplyDialog = true">
+                <el-icon><Plus /></el-icon>
+                申请加入
+              </el-button>
+            </div>
+          </div>
+        </div>
 
-      <!-- 核心工具区（高频功能前置） -->
-      <div class="section core-tools-section" id="core-tools-section">
-        <h2 class="section-title">核心识别工具</h2>
-        <el-tabs v-model="activeTab" type="border-card" class="core-tools-tabs" @tab-change="handleTabChange">
-          <el-tab-pane label="图像识别" name="image">
-            <div class="tool-card" @click="goToImageRecognition">
+        <!-- 社区公告卡片 -->
+        <div class="announcement-section-soft" v-if="latestAnnouncements.length > 0">
+          <div class="section-header-soft">
+            <span class="section-icon announcement-icon">
+              <el-icon><Document /></el-icon>
+            </span>
+            <h2 class="section-title-soft">社区公告</h2>
+          </div>
+          <div class="announcement-carousel-soft">
+            <el-carousel height="44px" direction="vertical" indicator-position="none" :interval="4000">
+              <el-carousel-item v-for="item in latestAnnouncements" :key="item.id">
+                <div class="announcement-item-soft" @click="showAnnouncementDetail(item)">
+                  <span class="top-tag" v-if="item.isTop">置顶</span>
+                  <span class="announcement-title-soft">{{ item.title }}</span>
+                  <span class="announcement-time-soft">{{ formatDateTime(item.publishTime) }}</span>
+                </div>
+              </el-carousel-item>
+            </el-carousel>
+          </div>
+        </div>
+      </section>
+
+      <!-- 核心功能区 -->
+      <section class="core-function-zone">
+        <!-- 核心工具区（高频功能前置） -->
+        <div class="section core-tools-section" id="core-tools-section">
+          <h2 class="section-title">核心识别工具</h2>
+          <el-tabs v-model="activeTab" type="border-card" class="core-tools-tabs" @tab-change="handleTabChange">
+            <el-tab-pane label="图像识别" name="image">
+              <div class="tool-card" @click="goToImageRecognition">
+                <div class="icon">
+                  <el-icon :size="40" color="#409EFF"><Picture /></el-icon>
+                </div>
+                <div class="tool-info">
+                  <h3>图像识别</h3>
+                  <p>拍照识别垃圾类型</p>
+                  <p class="guide-text">试试拍个饮料瓶，看看是什么垃圾？</p>
+                </div>
+                <!-- 相机悬浮按钮 -->
+                <div class="camera-button" @click.stop="goToImageRecognition">
+                  <el-icon :size="20" color="#fff"><Camera /></el-icon>
+                  <!-- 相机波纹动效 -->
+                  <div class="camera-ripple" v-if="showCameraRipple"></div>
+                </div>
+              </div>
+            </el-tab-pane>
+          </el-tabs>
+        </div>
+
+        <!-- 常用功能快速访问 -->
+        <div class="section quick-access-section">
+          <h2 class="section-title">常用功能</h2>
+          <div class="quick-access-grid">
+            <div class="quick-access-item" @click="goToImageRecognition">
               <div class="icon">
-                <el-icon :size="40" color="#409EFF"><Picture /></el-icon>
+                <el-icon :size="24" color="#409EFF"><Picture /></el-icon>
               </div>
-              <div class="tool-info">
-                <h3>图像识别</h3>
-                <p>拍照识别垃圾类型</p>
-                <p class="guide-text">试试拍个饮料瓶，看看是什么垃圾？</p>
+              <span>图像识别</span>
+            </div>
+            <div class="quick-access-item" @click="goToCarbonFootprint">
+              <div class="icon">
+                <el-icon :size="24" color="#909399"><DataAnalysis /></el-icon>
               </div>
-              <!-- 相机悬浮按钮 -->
-              <div class="camera-button" @click.stop="goToImageRecognition">
-                <el-icon :size="20" color="#fff"><Camera /></el-icon>
-                <!-- 相机波纹动效 -->
-                <div class="camera-ripple" v-if="showCameraRipple"></div>
+              <span>碳足迹</span>
+            </div>
+            <div class="quick-access-item" @click="goToGreenLifeCenter">
+              <div class="icon">
+                <el-icon :size="24" color="#67C23A"><DataAnalysis /></el-icon>
               </div>
+              <span>绿色生活中心</span>
             </div>
-          </el-tab-pane>
-        </el-tabs>
-      </div>
-
-      <!-- 常用功能快速访问 -->
-      <div class="section quick-access-section">
-        <h2 class="section-title">常用功能</h2>
-        <div class="quick-access-grid">
-          <div class="quick-access-item" @click="goToImageRecognition">
-            <div class="icon">
-              <el-icon :size="24" color="#409EFF"><Picture /></el-icon>
+            <div class="quick-access-item" @click="goToUpcycle">
+              <div class="icon">
+                <el-icon :size="24" color="#67C23A"><ShoppingBag /></el-icon>
+              </div>
+              <span>再生工坊</span>
             </div>
-            <span>图像识别</span>
-          </div>
-          <div class="quick-access-item" @click="goToCarbonFootprint">
-            <div class="icon">
-              <el-icon :size="24" color="#909399"><DataAnalysis /></el-icon>
+            <div class="quick-access-item" @click="goToCommunity" v-if="isCommunityAdmin">
+              <div class="icon">
+                <el-icon :size="24" color="#409EFF"><User /></el-icon>
+              </div>
+              <span>社区</span>
             </div>
-            <span>碳足迹</span>
-          </div>
-          <div class="quick-access-item" @click="goToGreenLifeCenter">
-            <div class="icon">
-              <el-icon :size="24" color="#67C23A"><DataAnalysis /></el-icon>
-            </div>
-            <span>绿色生活中心</span>
-          </div>
-          <div class="quick-access-item" @click="goToUpcycle">
-            <div class="icon">
-              <el-icon :size="24" color="#67C23A"><ShoppingBag /></el-icon>
-            </div>
-            <span>再生工坊</span>
-          </div>
-          <div class="quick-access-item" @click="goToCommunity" v-if="isCommunityAdmin">
-            <div class="icon">
-              <el-icon :size="24" color="#409EFF"><User /></el-icon>
-            </div>
-            <span>社区</span>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- 互动参与区 -->
-      <div class="section interactive-section" id="interactive-section">
-        <h2 class="section-title">互动参与</h2>
-        <el-row :gutter="20">
-          <el-col :xs="24" :sm="12" :md="6">
-            <el-card class="feature-card interactive-card" @click="goToGarbageThrow">
-              <div class="card-content">
-                <div class="icon">
-                  <el-icon :size="40" color="#F56C6C"><Position /></el-icon>
+      <!-- 扩展服务区 -->
+      <section class="extended-service-zone">
+        <!-- 互动参与区 -->
+        <div class="section interactive-section" id="interactive-section">
+          <h2 class="section-title">互动参与</h2>
+          <el-row :gutter="20">
+            <el-col :xs="24" :sm="12" :md="6">
+              <el-card class="feature-card interactive-card" @click="goToGarbageThrow">
+                <div class="card-content">
+                  <div class="icon">
+                    <el-icon :size="40" color="#F56C6C"><Position /></el-icon>
+                  </div>
+                  <h3>垃圾投掷</h3>
+                  <p>垃圾分类小游戏</p>
                 </div>
-                <h3>垃圾投掷</h3>
-                <p>垃圾分类小游戏</p>
-              </div>
-            </el-card>
-          </el-col>
-          
-          <el-col :xs="24" :sm="12" :md="6">
-            <el-card class="feature-card interactive-card" @click="goToBlindBox">
-              <div class="card-content">
-                <div class="icon">
-                  <el-icon :size="40" color="#E6A23C"><Present /></el-icon>
+              </el-card>
+            </el-col>
+            
+            <el-col :xs="24" :sm="12" :md="6">
+              <el-card class="feature-card interactive-card" @click="goToBlindBox">
+                <div class="card-content">
+                  <div class="icon">
+                    <el-icon :size="40" color="#E6A23C"><Present /></el-icon>
+                  </div>
+                  <h3>智能盲盒</h3>
+                  <p>每日答题赢积分</p>
                 </div>
-                <h3>智能盲盒</h3>
-                <p>每日答题赢积分</p>
-              </div>
-            </el-card>
-          </el-col>
+              </el-card>
+            </el-col>
 
-          <el-col :xs="24" :sm="12" :md="6">
-            <el-card class="feature-card interactive-card carbon-card" @click="goToCarbonFootprint">
-              <div class="card-content">
-                <div class="icon">
-                  <el-icon :size="40" color="#909399"><DataAnalysis /></el-icon>
+            <el-col :xs="24" :sm="12" :md="6">
+              <el-card class="feature-card interactive-card carbon-card" @click="goToCarbonFootprint">
+                <div class="card-content">
+                  <div class="icon">
+                    <el-icon :size="40" color="#909399"><DataAnalysis /></el-icon>
+                  </div>
+                  <h3>碳足迹</h3>
+                  <p>查看环保贡献统计</p>
+                  <div class="progress-info">
+                    <el-progress :percentage="70" :show-text="false" :stroke-width="12" :color="carbonProgressColor" />
+                    <p>本月已减少 3.2kg 碳排放</p>
+                    <p class="comparison">超过 62% 邻居</p>
+                    <!-- 小树苗生长动画 -->
+                    <div class="sapling-animation" :class="{ growing: isSaplingGrowing }"></div>
+                  </div>
+                  <div class="action-button">
+                    <el-button type="success" size="small" @click.stop="goToImageRecognition">去分类更多垃圾</el-button>
+                  </div>
                 </div>
-                <h3>碳足迹</h3>
-                <p>查看环保贡献统计</p>
-                <div class="progress-info">
-                  <el-progress :percentage="70" :show-text="false" :stroke-width="12" :color="carbonProgressColor" />
-                  <p>本月已减少 3.2kg 碳排放</p>
-                  <p class="comparison">超过 62% 邻居</p>
-                  <!-- 小树苗生长动画 -->
-                  <div class="sapling-animation" :class="{ growing: isSaplingGrowing }"></div>
+              </el-card>
+            </el-col>
+            
+            <el-col :xs="24" :sm="12" :md="6">
+              <el-card class="feature-card interactive-card" @click="goToActivities">
+                <div class="card-content">
+                  <div class="icon">
+                    <el-icon :size="40" color="#409EFF"><Flag /></el-icon>
+                  </div>
+                  <h3>社区活动</h3>
+                  <p>参与活动共建家园</p>
+                  <p class="reward-text" v-if="latestActivity" style="font-size: 12px; color: #E6A23C">
+                    最新: {{ latestActivity.title }}
+                  </p>
                 </div>
-                <div class="action-button">
-                  <el-button type="success" size="small" @click.stop="goToImageRecognition">去分类更多垃圾</el-button>
-                </div>
-              </div>
-            </el-card>
-          </el-col>
-          
-          <el-col :xs="24" :sm="12" :md="6">
-            <el-card class="feature-card interactive-card" @click="goToActivities">
-              <div class="card-content">
-                <div class="icon">
-                  <el-icon :size="40" color="#409EFF"><Flag /></el-icon>
-                </div>
-                <h3>社区活动</h3>
-                <p>参与活动共建家园</p>
-                <p class="reward-text" v-if="latestActivity" style="font-size: 12px; color: #E6A23C">
-                  最新: {{ latestActivity.title }}
-                </p>
-              </div>
-            </el-card>
-          </el-col>
-        </el-row>
-      </div>
+              </el-card>
+            </el-col>
+          </el-row>
+        </div>
 
-      <!-- 知识与服务区 -->
-      <div class="section knowledge-section" id="knowledge-section">
-        <h2 class="section-title">知识与服务</h2>
-        <!-- 移除折叠面板，直接展示内容 -->
-        <div class="knowledge-content">
-          <!-- 科普与问答 -->
-          <div class="knowledge-category">
-            <h3 class="category-title">科普与问答</h3>
-            <el-row :gutter="20">
-              <el-col :xs="24" :sm="12" :md="4">
-                <el-card class="feature-card knowledge-card category-science" @click="goToBlindBox">
-                  <div class="card-content front">
-                    <div class="icon">
-                      <el-icon :size="40" color="#E6A23C"><Help /></el-icon>
+        <!-- 知识与服务区 -->
+        <div class="section knowledge-section" id="knowledge-section">
+          <h2 class="section-title">知识与服务</h2>
+          <!-- 移除折叠面板，直接展示内容 -->
+          <div class="knowledge-content">
+            <!-- 科普与问答 -->
+            <div class="knowledge-category">
+              <h3 class="category-title">科普与问答</h3>
+              <el-row :gutter="20">
+                <el-col :xs="24" :sm="12" :md="4">
+                  <el-card class="feature-card knowledge-card category-science" @click="goToBlindBox">
+                    <div class="card-content front">
+                      <div class="icon">
+                        <el-icon :size="40" color="#E6A23C"><Help /></el-icon>
+                      </div>
+                      <h3>垃圾盲盒</h3>
+                      <p>垃圾分类知识问答</p>
+                      <div class="card-badge hot">热门</div>
                     </div>
-                    <h3>垃圾盲盒</h3>
-                    <p>垃圾分类知识问答</p>
-                    <div class="card-badge hot">热门</div>
-                  </div>
-                  <div class="card-content back">
-                    <h3>垃圾盲盒</h3>
-                    <p class="flip-text">猜猜这个垃圾属于哪类？点击开箱</p>
-                  </div>
-                </el-card>
-              </el-col>
-              
-              <el-col :xs="24" :sm="12" :md="4">
-                <el-card class="feature-card knowledge-card category-science" @click="goToScience">
-                  <div class="card-content">
-                    <div class="icon">
-                      <el-icon :size="40" color="#409EFF"><MagicStick /></el-icon>
+                    <div class="card-content back">
+                      <h3>垃圾盲盒</h3>
+                      <p class="flip-text">猜猜这个垃圾属于哪类？点击开箱</p>
                     </div>
-                    <h3>科普知识</h3>
-                    <p>垃圾分类科普文章</p>
-                  </div>
-                </el-card>
-              </el-col>
-              
-              <!-- 智能问答卡片 -->
-              <el-col :xs="24" :sm="12" :md="4">
-                <el-card class="feature-card knowledge-card category-science" @click="openAIChat">
-                  <div class="card-content">
-                    <div class="icon">
-                      <el-icon :size="40" color="#909399"><ChatDotRound /></el-icon>
+                  </el-card>
+                </el-col>
+                
+                <el-col :xs="24" :sm="12" :md="4">
+                  <el-card class="feature-card knowledge-card category-science" @click="goToScience">
+                    <div class="card-content">
+                      <div class="icon">
+                        <el-icon :size="40" color="#409EFF"><MagicStick /></el-icon>
+                      </div>
+                      <h3>科普知识</h3>
+                      <p>垃圾分类科普文章</p>
                     </div>
-                    <h3>智能问答</h3>
-                    <p>AI垃圾分类助手</p>
-                    <div class="card-badge new">NEW</div>
-                  </div>
-                </el-card>
-              </el-col>
-            </el-row>
-          </div>
-          
-          <!-- 区域与替代 -->
-          <div class="knowledge-category">
-            <h3 class="category-title">区域与替代</h3>
-            <el-row :gutter="20">
-              <el-col :xs="24" :sm="12" :md="6">
-                <el-card class="feature-card knowledge-card category-regional" @click="goToRegional">
-                  <div class="card-content">
-                    <div class="icon">
-                      <el-icon :size="40" color="#F56C6C"><Location /></el-icon>
+                  </el-card>
+                </el-col>
+                
+                <!-- 智能问答卡片 -->
+                <el-col :xs="24" :sm="12" :md="4">
+                  <el-card class="feature-card knowledge-card category-science" @click="openAIChat">
+                    <div class="card-content">
+                      <div class="icon">
+                        <el-icon :size="40" color="#909399"><ChatDotRound /></el-icon>
+                      </div>
+                      <h3>智能问答</h3>
+                      <p>AI垃圾分类助手</p>
+                      <div class="card-badge new">NEW</div>
                     </div>
-                    <h3>区域化</h3>
-                    <p>本地垃圾分类政策</p>
-                  </div>
-                </el-card>
-              </el-col>
-              
-              
-            </el-row>
-          </div>
-          
-          <!-- 商城与权益 -->
-          <div class="knowledge-category">
-            <h3 class="category-title">商城与权益</h3>
-            <el-row :gutter="20">
-              <el-col :xs="24" :sm="12" :md="4">
-                <el-card class="feature-card knowledge-card category-shop" @click="goToVirtualWallet">
-                  <div class="card-content">
-                    <div class="icon">
-                      <el-icon :size="40" color="#909399"><ShoppingBag /></el-icon>
+                  </el-card>
+                </el-col>
+              </el-row>
+            </div>
+            
+            <!-- 区域与替代 -->
+            <div class="knowledge-category">
+              <h3 class="category-title">区域与替代</h3>
+              <el-row :gutter="20">
+                <el-col :xs="24" :sm="12" :md="6">
+                  <el-card class="feature-card knowledge-card category-regional" @click="goToRegional">
+                    <div class="card-content">
+                      <div class="icon">
+                        <el-icon :size="40" color="#F56C6C"><Location /></el-icon>
+                      </div>
+                      <h3>区域化</h3>
+                      <p>本地垃圾分类政策</p>
                     </div>
-                    <h3>绿色商城</h3>
-                    <p>虚拟环保商品购买</p>
-                  </div>
-                </el-card>
-              </el-col>
-              
-              <el-col :xs="24" :sm="12" :md="4">
-                <el-card class="feature-card knowledge-card category-loyalty" @click="goToLoyaltyProgram">
-                  <div class="card-content">
-                    <div class="icon">
-                      <el-icon :size="40" color="#E6A23C"><Coin /></el-icon>
+                  </el-card>
+                </el-col>
+                
+                
+              </el-row>
+            </div>
+            
+            <!-- 商城与权益 -->
+            <div class="knowledge-category">
+              <h3 class="category-title">商城与权益</h3>
+              <el-row :gutter="20">
+                <el-col :xs="24" :sm="12" :md="4">
+                  <el-card class="feature-card knowledge-card category-shop" @click="goToVirtualWallet">
+                    <div class="card-content">
+                      <div class="icon">
+                        <el-icon :size="40" color="#909399"><ShoppingBag /></el-icon>
+                      </div>
+                      <h3>绿色商城</h3>
+                      <p>虚拟环保商品购买</p>
                     </div>
-                    <h3>积分权益</h3>
-                    <p>积分兑换与权益</p>
-                  </div>
-                </el-card>
-              </el-col>
-              
-              
-            </el-row>
-          </div>
-          
-          <!-- 其他功能 -->
-          <div class="knowledge-category">
-            <h3 class="category-title">其他功能</h3>
-            <el-row :gutter="20">
-              <el-col :xs="24" :sm="12" :md="4">
-                <el-card class="feature-card knowledge-card" @click="goToGreenLifeCenter">
-                  <div class="card-content">
-                    <div class="icon">
-                      <el-icon :size="40" color="#67C23A"><DataAnalysis /></el-icon>
+                  </el-card>
+                </el-col>
+                
+                <el-col :xs="24" :sm="12" :md="4">
+                  <el-card class="feature-card knowledge-card category-loyalty" @click="goToLoyaltyProgram">
+                    <div class="card-content">
+                      <div class="icon">
+                        <el-icon :size="40" color="#E6A23C"><Coin /></el-icon>
+                      </div>
+                      <h3>积分权益</h3>
+                      <p>积分兑换与权益</p>
                     </div>
-                    <h3>绿色生活中心</h3>
-                    <p>数据驱动绿色生活</p>
-                  </div>
-                </el-card>
-              </el-col>
-              <el-col :xs="24" :sm="12" :md="4">
-                <el-card class="feature-card knowledge-card" @click="goToUpcycle">
-                  <div class="card-content">
-                    <div class="icon">
-                      <el-icon :size="40" color="#67C23A"><ShoppingBag /></el-icon>
+                  </el-card>
+                </el-col>
+                
+                
+              </el-row>
+            </div>
+            
+            <!-- 其他功能 -->
+            <div class="knowledge-category">
+              <h3 class="category-title">其他功能</h3>
+              <el-row :gutter="20">
+                <el-col :xs="24" :sm="12" :md="4">
+                  <el-card class="feature-card knowledge-card" @click="goToGreenLifeCenter">
+                    <div class="card-content">
+                      <div class="icon">
+                        <el-icon :size="40" color="#67C23A"><DataAnalysis /></el-icon>
+                      </div>
+                      <h3>绿色生活中心</h3>
+                      <p>数据驱动绿色生活</p>
                     </div>
-                    <h3>再生工坊</h3>
-                    <p>把垃圾变好物</p>
-                  </div>
-                </el-card>
-              </el-col>
-            </el-row>
+                  </el-card>
+                </el-col>
+                <el-col :xs="24" :sm="12" :md="4">
+                  <el-card class="feature-card knowledge-card" @click="goToUpcycle">
+                    <div class="card-content">
+                      <div class="icon">
+                        <el-icon :size="40" color="#67C23A"><ShoppingBag /></el-icon>
+                      </div>
+                      <h3>再生工坊</h3>
+                      <p>把垃圾变好物</p>
+                    </div>
+                  </el-card>
+                </el-col>
+              </el-row>
+            </div>
           </div>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
 
-    <!-- 底部栏：系统设置 + 退出登录 -->
-    <div class="footer-bar">
-      <el-button type="info" @click="goToSettings" plain>
-        <el-icon><Setting /></el-icon>
-        系统设置
-      </el-button>
-      <el-button type="danger" @click="logout" plain>
-        <el-icon><SwitchButton /></el-icon>
-        退出登录
-      </el-button>
-    </div>
+    <!-- ========== 第三层：底部操作层 ========== -->
+    <footer class="layer layer-footer">
+      <div class="footer-bar">
+        <el-button type="info" @click="goToSettings" plain>
+          <el-icon><Setting /></el-icon>
+          系统设置
+        </el-button>
+        <el-button type="danger" @click="logout" plain>
+          <el-icon><SwitchButton /></el-icon>
+          退出登录
+        </el-button>
+      </div>
+    </footer>
 
     <!-- 动态可视化反馈弹窗 -->
     <el-dialog v-model="feedbackDialog.visible" :show-close="false" width="300px" custom-class="feedback-dialog">
@@ -506,21 +603,58 @@
         </div>
       </div>
     </el-dialog>
+
+    <!-- 申请加入社区弹窗 -->
+    <el-dialog v-model="showApplyDialog" title="申请加入社区" width="500px" destroy-on-close>
+      <div class="apply-community-dialog">
+        <p class="apply-tip">请选择您要加入的社区：</p>
+        <el-select v-model="selectedCommunity" placeholder="请选择社区" style="width: 100%" filterable>
+          <el-option
+            v-for="community in allCommunities"
+            :key="community.id"
+            :label="community.communityName"
+            :value="community.id"
+          >
+            <div class="community-option">
+              <span class="community-name">{{ community.communityName }}</span>
+              <span class="community-address">{{ community.address }}</span>
+            </div>
+          </el-option>
+        </el-select>
+        <div class="apply-notice">
+          <el-alert
+            title="提示"
+            description="申请提交后需要社区管理员审核，审核通过后即可加入该社区。"
+            type="info"
+            :closable="false"
+            show-icon
+          />
+        </div>
+      </div>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="showApplyDialog = false">取消</el-button>
+          <el-button type="primary" @click="applyJoinCommunity" :loading="applying" :disabled="!selectedCommunity">
+            提交申请
+          </el-button>
+        </span>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import { ref, onMounted, onUnmounted, nextTick, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { 
+import {
   Picture, Document, Position, DataAnalysis, Tickets, Help, MagicStick,
   Location, User, Coin, Search, Refresh, ShoppingBag, Setting,
   SwitchButton, Check, Camera, Close, List, ChatDotRound, Avatar,
-  More, Loading, ArrowRight, Flag, Present, Basketball
+  More, Loading, ArrowRight, Flag, Present, Basketball, OfficeBuilding, Timer, Plus
 } from '@element-plus/icons-vue'
 
 // 导入AI聊天API
-import { aiChatAPI, communityAdminAPI } from '@/api/garbage'
+import { aiChatAPI, communityAdminAPI, userAPI, superAdminAPI, communityAPI } from '@/api/garbage'
 
 export default {
   name: 'Home',
@@ -528,19 +662,105 @@ export default {
     Picture, Document, Position, DataAnalysis, Tickets, Help, MagicStick,
     Location, User, Coin, Search, Refresh, ShoppingBag, Setting,
     SwitchButton, Check, Camera, Close, List, ChatDotRound, Avatar,
-    More, Loading, ArrowRight, Flag, Present, Basketball
+    More, Loading, ArrowRight, Flag, Present, Basketball, OfficeBuilding, Timer, Plus
   },
   setup() {
     const router = useRouter()
     const activeTab = ref('image')
     const isCommunityAdmin = ref(localStorage.getItem('role') === 'COMMUNITY_ADMIN')
-    
+    const isLoggedIn = ref(!!localStorage.getItem('isLoggedIn'))
+
     // 公告和活动
     const latestAnnouncements = ref([])
     const latestActivity = ref(null)
     const announcementDialogVisible = ref(false)
     const currentAnnouncement = ref({})
-    
+
+    // 社区相关
+    const communityStatus = ref({
+      hasCommunity: false,
+      status: null,
+      statusText: '未加入社区',
+      auditRemark: ''
+    })
+    const communityInfo = ref({})
+    const showApplyDialog = ref(false)
+    const selectedCommunity = ref(null)
+    const allCommunities = ref([])
+    const applying = ref(false)
+
+    // 加载用户社区状态
+    const loadCommunityStatus = async () => {
+      if (!isLoggedIn.value) return
+      try {
+        const res = await userAPI.getCommunityStatus()
+        if (res.data.success) {
+          communityStatus.value = res.data
+          // 如果已加入社区，加载社区信息
+          if (res.data.hasCommunity && res.data.communityId) {
+            const communityRes = await communityAdminAPI.getCommunityById(res.data.communityId)
+            if (communityRes.data) {
+              communityInfo.value = communityRes.data
+            }
+          }
+        }
+      } catch (error) {
+        console.error('加载社区状态失败', error)
+      }
+    }
+
+    // 加载所有社区列表
+    const loadAllCommunities = async () => {
+      try {
+        const res = await communityAPI.getAllCommunities()
+        allCommunities.value = res.data || []
+      } catch (error) {
+        console.error('加载社区列表失败', error)
+      }
+    }
+
+    // 申请加入社区
+    const applyJoinCommunity = async () => {
+      if (!selectedCommunity.value) return
+      applying.value = true
+      try {
+        const res = await userAPI.applyJoinCommunity(selectedCommunity.value)
+        if (res.data.success) {
+          ElMessage.success('申请已提交，请等待审核')
+          showApplyDialog.value = false
+          selectedCommunity.value = null
+          await loadCommunityStatus()
+        } else {
+          ElMessage.error(res.data.message)
+        }
+      } catch (error) {
+        ElMessage.error(error.response?.data?.message || '申请失败')
+      } finally {
+        applying.value = false
+      }
+    }
+
+    // 退出社区
+    const leaveCommunity = async () => {
+      try {
+        await ElMessageBox.confirm('确定要退出当前社区吗？', '退出确认', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        })
+        const res = await userAPI.leaveCommunity()
+        if (res.data.success) {
+          ElMessage.success('已退出社区')
+          localStorage.removeItem('communityId')
+          await loadCommunityStatus()
+        }
+      } catch (error) {
+        if (error !== 'cancel') {
+          ElMessage.error(error.response?.data?.message || '退出失败')
+        }
+      }
+    }
+
     // 加载公告
     const loadAnnouncements = async () => {
       try {
@@ -583,6 +803,8 @@ export default {
     onMounted(() => {
       loadAnnouncements()
       loadLatestActivity()
+      loadCommunityStatus()
+      loadAllCommunities()
       // ... 其他初始化逻辑
     })
     
@@ -1057,13 +1279,435 @@ export default {
       currentAnnouncement,
       showAnnouncementDetail,
       goToActivities,
-      formatDateTime
+      formatDateTime,
+
+      // 社区相关
+      isLoggedIn,
+      communityStatus,
+      communityInfo,
+      showApplyDialog,
+      selectedCommunity,
+      allCommunities,
+      applying,
+      applyJoinCommunity,
+      leaveCommunity
     }
   }
 }
 </script>
 
 <style scoped>
+/* ==================== 三层布局基础样式 ==================== */
+.layer {
+  position: relative;
+  width: 100%;
+}
+
+.layer-header {
+  z-index: 100;
+  margin-bottom: 20px;
+}
+
+.layer-main {
+  z-index: 1;
+  min-height: calc(100vh - 200px);
+  padding-bottom: 100px;
+}
+
+.layer-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+}
+
+/* ==================== 信息公告区样式 ==================== */
+.info-announcement-zone {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 25px;
+  flex-wrap: wrap;
+}
+
+/* 柔和的社区信息卡片样式 */
+.community-section-soft {
+  flex: 1;
+  min-width: 280px;
+  background: linear-gradient(135deg, rgba(232, 245, 233, 0.95) 0%, rgba(255, 255, 255, 0.98) 100%);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 4px 20px rgba(76, 175, 80, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04);
+  border: 1px solid rgba(129, 199, 132, 0.2);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.community-section-soft:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 30px rgba(76, 175, 80, 0.12), 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.section-header-soft {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(129, 199, 132, 0.15);
+}
+
+.section-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #81C784 0%, #4CAF50 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 18px;
+  box-shadow: 0 3px 10px rgba(76, 175, 80, 0.25);
+}
+
+.section-icon.announcement-icon {
+  background: linear-gradient(135deg, #64B5F6 0%, #2196F3 100%);
+  box-shadow: 0 3px 10px rgba(33, 150, 243, 0.25);
+}
+
+.section-title-soft {
+  font-size: 18px;
+  font-weight: 600;
+  color: #2e7d32;
+  margin: 0;
+}
+
+.community-card-soft {
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 16px;
+  padding: 16px;
+  transition: all 0.3s ease;
+}
+
+.community-info-soft {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.community-info-soft.joined {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.community-info-soft.joined .community-details-soft {
+  flex: 1;
+}
+
+.community-status-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.community-status-icon.success {
+  background: linear-gradient(135deg, rgba(129, 199, 132, 0.2) 0%, rgba(76, 175, 80, 0.15) 100%);
+  color: #4CAF50;
+}
+
+.community-status-icon.warning {
+  background: linear-gradient(135deg, rgba(255, 183, 77, 0.2) 0%, rgba(255, 152, 0, 0.15) 100%);
+  color: #FF9800;
+}
+
+.community-status-icon.danger {
+  background: linear-gradient(135deg, rgba(239, 154, 154, 0.2) 0%, rgba(244, 67, 54, 0.15) 100%);
+  color: #F44336;
+}
+
+.community-status-icon.info {
+  background: linear-gradient(135deg, rgba(176, 190, 197, 0.2) 0%, rgba(158, 158, 158, 0.15) 100%);
+  color: #9E9E9E;
+}
+
+.community-details-soft h3 {
+  margin: 0 0 6px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.status-badge.success {
+  background: rgba(76, 175, 80, 0.12);
+  color: #388E3C;
+}
+
+.status-badge.warning {
+  background: rgba(255, 152, 0, 0.12);
+  color: #F57C00;
+}
+
+.status-badge.danger {
+  background: rgba(244, 67, 54, 0.12);
+  color: #D32F2F;
+}
+
+.status-badge.info {
+  background: rgba(158, 158, 158, 0.12);
+  color: #616161;
+}
+
+.community-tip-soft {
+  margin: 8px 0 0 0;
+  color: #78909c;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.leave-btn,
+.reapply-btn,
+.apply-btn {
+  margin-top: 8px;
+  border-radius: 10px;
+  transition: all 0.3s ease;
+}
+
+.leave-btn:hover,
+.reapply-btn:hover,
+.apply-btn:hover {
+  transform: translateY(-2px);
+}
+
+/* 柔和的公告卡片样式 */
+.announcement-section-soft {
+  flex: 1;
+  min-width: 280px;
+  background: linear-gradient(135deg, rgba(227, 242, 253, 0.95) 0%, rgba(255, 255, 255, 0.98) 100%);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 4px 20px rgba(33, 150, 243, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04);
+  border: 1px solid rgba(100, 181, 246, 0.2);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.announcement-section-soft:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 30px rgba(33, 150, 243, 0.12), 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.announcement-section-soft .section-title-soft {
+  color: #1565C0;
+}
+
+.announcement-carousel-soft {
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.announcement-item-soft {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  height: 100%;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  gap: 10px;
+}
+
+.announcement-item-soft:hover {
+  background: rgba(33, 150, 243, 0.05);
+}
+
+.top-tag {
+  background: linear-gradient(135deg, #FF8A80 0%, #FF5252 100%);
+  color: white;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.announcement-title-soft {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #37474f;
+  font-size: 14px;
+}
+
+.announcement-time-soft {
+  color: #90a4ae;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+/* ==================== 核心功能区样式 ==================== */
+.core-function-zone {
+  margin-bottom: 25px;
+  animation: fadeInUp 0.5s ease-out;
+}
+
+/* ==================== 扩展服务区样式 ==================== */
+.extended-service-zone {
+  margin-bottom: 25px;
+  animation: fadeInUp 0.6s ease-out;
+}
+
+/* ==================== 过渡动画效果 ==================== */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* 信息公告区动画 */
+.info-announcement-zone {
+  animation: fadeInUp 0.4s ease-out;
+}
+
+.community-section-soft {
+  animation: slideInLeft 0.5s ease-out;
+}
+
+.announcement-section-soft {
+  animation: slideInRight 0.5s ease-out;
+}
+
+/* 顶部栏动画 */
+.layer-header {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* 底部栏动画 */
+.layer-footer {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* 社区信息样式（旧版兼容） */
+.community-section {
+  margin-bottom: 20px;
+}
+
+.community-card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.05);
+}
+
+.community-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.community-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.community-details h3 {
+  margin: 0 0 8px 0;
+  font-size: 18px;
+  color: #303133;
+}
+
+.community-tip {
+  margin: 10px 0 0 0;
+  color: #909399;
+  font-size: 14px;
+}
+
+.community-actions {
+  display: flex;
+  gap: 10px;
+}
+
+/* 申请社区弹窗样式 */
+.apply-community-dialog {
+  padding: 10px 0;
+}
+
+.apply-tip {
+  margin-bottom: 15px;
+  color: #606266;
+}
+
+.community-option {
+  display: flex;
+  flex-direction: column;
+  padding: 5px 0;
+}
+
+.community-name {
+  font-weight: 500;
+  color: #303133;
+}
+
+.community-address {
+  font-size: 12px;
+  color: #909399;
+  margin-top: 2px;
+}
+
+.apply-notice {
+  margin-top: 20px;
+}
+
 /* 公告栏样式 */
 .announcement-section {
   margin-bottom: 20px;
@@ -1397,22 +2041,27 @@ export default {
 
 /* 底部栏 */
 .footer-bar {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
   display: flex;
   justify-content: space-between;
   padding: 15px 20px;
   background: white;
   box-shadow: 0 -2px 12px 0 rgba(0, 0, 0, 0.1);
-  z-index: 100;
 }
 
 /* 响应式设计 */
 @media (max-width: 768px) {
   .home {
     padding: 10px;
+  }
+  
+  /* 信息公告区响应式 */
+  .info-announcement-zone {
+    flex-direction: column;
+  }
+  
+  .community-section-soft,
+  .announcement-section-soft {
+    min-width: 100%;
   }
   
   .core-tools-container {
@@ -1443,6 +2092,10 @@ export default {
     font-size: 20px;
   }
   
+  .section-title-soft {
+    font-size: 16px;
+  }
+  
   .tool-content {
     flex-direction: column;
     text-align: center;
@@ -1469,6 +2122,20 @@ export default {
   
   .el-col {
     margin-bottom: 15px;
+  }
+  
+  /* 底部栏响应式 */
+  .layer-footer {
+    position: fixed;
+  }
+  
+  .footer-bar {
+    padding: 12px 10px;
+  }
+  
+  .footer-bar .el-button {
+    font-size: 12px;
+    padding: 8px 12px;
   }
 }
 

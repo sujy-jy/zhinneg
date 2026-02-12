@@ -83,4 +83,21 @@ public class CommunityController {
             return "获取社区排名失败: " + e.getMessage();
         }
     }
+
+    /**
+     * 根据ID获取社区详情
+     *
+     * @param id 社区ID
+     * @return 社区详情
+     */
+    @GetMapping("/{id}")
+    public Community getCommunityById(@PathVariable Long id) {
+        try {
+            log.info("获取社区 {} 的详情", id);
+            return communityService.getCommunityById(id);
+        } catch (Exception e) {
+            log.error("获取社区详情失败", e);
+            return null;
+        }
+    }
 }
