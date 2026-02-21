@@ -134,10 +134,15 @@ export default {
         const regionName = '上海';
         const userId = localStorage.getItem('userId') || 'anonymous';
         const response = await regionalAPI.getRegionalInfo(regionName, userId);
-        if (response.data.success) {
-          regionInfo.value = response.data;
+        if (response.data && response.data.success) {
+          const data = response.data;
+          regionInfo.value = {
+            ...data,
+            disposalPoints: Array.isArray(data.disposalPoints) ? data.disposalPoints : [],
+            appointments: Array.isArray(data.appointments) ? data.appointments : []
+          };
         } else {
-          ElMessage.error(response.data.errorMsg || '获取区域化信息失败');
+          ElMessage.error((response.data && response.data.errorMsg) || '获取区域化信息失败');
         }
       } catch (error) {
         console.error('获取区域化信息失败:', error);

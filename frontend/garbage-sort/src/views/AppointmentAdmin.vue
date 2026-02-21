@@ -70,7 +70,7 @@ export default {
         const response = await regionalAPI.getPendingAppointmentsForAdmin()
         const result = normalizeResult(response)
         if (result.success) {
-          items.value = result.data || []
+          items.value = Array.isArray(result.data) ? result.data : []
         } else {
           ElMessage.error(result.errorMsg || result.message || '获取预约失败')
         }

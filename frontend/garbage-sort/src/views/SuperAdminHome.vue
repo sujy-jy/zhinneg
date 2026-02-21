@@ -610,6 +610,14 @@ export default {
     Tools, Plus, Search, Edit, User, ArrowRight, ArrowUp, Clock, Location,
     Phone, Goods, Delete, Check, View, Timer
   },
+  setup() {
+    return {
+      Setting, StarFilled, HomeFilled, SwitchButton, DataAnalysis, Grid,
+      OfficeBuilding, UserFilled, DocumentChecked, Coordinate, TrendCharts,
+      Tools, Plus, Search, Edit, User, ArrowRight, ArrowUp, Clock, Location,
+      Phone, Goods, Delete, Check, View, Timer
+    }
+  },
   data() {
     return {
       activeTab: 'community',
@@ -905,9 +913,10 @@ export default {
     async loadRankings() {
       try {
         const res = await communityAPI.getCommunityRanking(null)
-        this.communityRankings = res.data || []
+        this.communityRankings = Array.isArray(res.data) ? res.data : []
       } catch (error) {
         console.error(error)
+        this.communityRankings = []
       }
     },
 

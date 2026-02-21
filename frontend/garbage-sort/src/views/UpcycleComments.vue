@@ -49,8 +49,8 @@ export default {
       if (filters.q) params.q = filters.q
       upcycleAPI.commentsAll(params).then(res => {
         const data = res.data || res
-        items.value = data.content
-        page.total = data.totalElements
+        items.value = Array.isArray(data.content) ? data.content : []
+        page.total = data.totalElements || 0
       })
     }
     const reset = () => { filters.projectId=''; filters.q=''; page.index=0; load() }

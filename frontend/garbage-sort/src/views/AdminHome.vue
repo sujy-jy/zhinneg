@@ -910,6 +910,14 @@ export default {
     Coordinate, Grid, ArrowUp, Refresh, Clock, Picture, Plus, Edit, Close,
     Document, Goods, Coin, Delete, More, Promotion, User, Phone, Timer, Search
   },
+  setup() {
+    return {
+      Check, Bell, Flag, Tickets, Monitor, Calendar, DataAnalysis, TrendCharts,
+      OfficeBuilding, Location, HomeFilled, SwitchButton, UserFilled, DeleteFilled,
+      Coordinate, Grid, ArrowUp, Refresh, Clock, Picture, Plus, Edit, Close,
+      Document, Goods, Coin, Delete, More, Promotion, User, Phone, Timer, Search
+    }
+  },
   data() {
     return {
       activeTab: 'dashboard',
@@ -1036,7 +1044,7 @@ export default {
       try {
         const res = await communityAdminAPI.getPendingRecords(this.communityInfo.id, page, this.pageSize)
         const data = res.data
-        this.pendingRecords = data.content || []
+        this.pendingRecords = Array.isArray(data.content) ? data.content : []
         this.totalPending = data.totalElements || 0
       } catch (error) {
         ElMessage.error('加载待审核记录失败')
@@ -1109,7 +1117,7 @@ export default {
       if (!this.communityInfo) return
       try {
         const res = await communityAdminAPI.getAnnouncements(this.communityInfo.id)
-        this.announcements = res.data.content || []
+        this.announcements = Array.isArray(res.data.content) ? res.data.content : []
       } catch (error) {
         console.error(error)
       }
@@ -1163,7 +1171,7 @@ export default {
       if (!this.communityInfo) return
       try {
         const res = await communityAdminAPI.getActivities(this.communityInfo.id)
-        this.activities = res.data.content || []
+        this.activities = Array.isArray(res.data.content) ? res.data.content : []
       } catch (error) {
         console.error(error)
       }

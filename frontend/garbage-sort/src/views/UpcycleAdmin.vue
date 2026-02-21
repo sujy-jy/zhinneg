@@ -140,20 +140,20 @@ export default {
       const params = { category: filters.category, q: filters.q, sort: filters.sort, page: page.index, size: page.size }
       if (filters.difficulty !== '') params.difficulty = filters.difficulty
       upcycleAPI.adminPending(params)
-        .then(res => { items.value = res.data.content; page.total = res.data.totalElements })
+        .then(res => { items.value = res.data.content || []; page.total = res.data.totalElements || 0 })
     }
-    const reset = () => { filters.category=''; filters.difficulty=null; filters.q=''; filters.sort='latest'; page.index=0; load() }
+    const reset = () => { filters.category=''; filters.difficulty=''; filters.q=''; filters.sort='latest'; page.index=0; load() }
     const changePage = (p) => { page.index = p - 1; load() }
     const openDetail = (row) => { upcycleAPI.detail(row.id).then(res => { detail.value = res.data; detailVisible.value = true }) }
-    const approve = (row) => { upcycleAPI.approve(row.id).then(() => load()) }
-    const reject = (row) => { upcycleAPI.reject(row.id).then(() => load()) }
+    const approve = (row) => { upcycleAPI.approve(row.id).then(() => { ElMessage.success('已通过'); load(); }) }
+    const reject = (row) => { upcycleAPI.reject(row.id).then(() => { ElMessage.success('已驳回'); load(); }) }
     const loadSubmissions = () => {
       const params = { page: submissionPage.index, size: submissionPage.size }
       if (submissionFilters.projectId) params.projectId = Number(submissionFilters.projectId)
       upcycleAPI.adminSubmissions(params).then(res => {
         const data = res.data || res
-        submissions.value = data.content
-        submissionPage.total = data.totalElements
+        submissions.value = data.content || []
+        submissionPage.total = data.totalElements || 0
       })
     }
     const resetSubmissions = () => { submissionFilters.projectId = ''; submissionPage.index = 0; loadSubmissions() }
