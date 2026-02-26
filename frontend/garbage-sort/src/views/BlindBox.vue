@@ -1,376 +1,273 @@
 <template>
-  <div class="blind-box">
-    <el-page-header @back="goBack" content="垃圾盲盒" />
+  <div class="blind-box-game">
+    <!-- 背景动画 -->
+    <div class="background-animation">
+      <div class="bubble" v-for="n in 15" :key="n"></div>
+    </div>
     
-    <!-- 游戏设置界面 -->
-    <el-card class="setup-card" v-if="!gameStarted">
-      <template #header>
-        <div class="card-header">
-          <span>游戏设置</span>
-        </div>
-      </template>
-      
-      <div class="setup-content">
-        <el-row :gutter="20">
-          <el-col :xs="24" :md="14">
-            <div class="difficulty-selector">
-              <h3>选择难度</h3>
-              <el-radio-group v-model="selectedDifficulty">
-                <el-radio :label="1">初级 · 日常常见垃圾 🧴</el-radio>
-                <el-radio :label="2">中级 · 易混淆坑点 ❓</el-radio>
-                <el-radio :label="3">高级 · 混合复杂挑战 🗳️</el-radio>
-              </el-radio-group>
-              <el-divider content-position="center">参数设置</el-divider>
-            </div>
-            <div class="config-section">
-              <h3>游戏参数</h3>
-              <el-row :gutter="20">
-                <el-col :span="12">
-                  <el-form-item label="题量">
-                    <el-select v-model="questionCount" placeholder="选择题量">
-                      <el-option :value="5" label="5题" />
-                      <el-option :value="10" label="10题" />
-                      <el-option :value="20" label="20题" />
-                    </el-select>
-                    <el-tag class="inline-tip" :type="questionTipType" effect="plain">{{ questionTip }}</el-tag>
-                  </el-form-item>
-                </el-col>
-                <el-col :span="12">
-                  <el-form-item label="倒计时">
-                    <el-select v-model="timerSeconds" placeholder="倒计时秒数">
-                      <el-option :value="10" label="10秒" />
-                      <el-option :value="15" label="15秒" />
-                    </el-select>
-                    <el-tag class="inline-tip" :type="timerTipType" effect="plain">{{ timerTip }}</el-tag>
-                  </el-form-item>
-                </el-col>
-              </el-row>
-            </div>
-          </el-col>
-          <el-col :xs="24" :md="10">
-            <div class="badge-section">
-              <h3>我的徽章</h3>
-              <div class="badges-container">
-                <el-tag 
-                  v-for="badge in badges" 
-                  :key="badge.id" 
-                  type="success" 
-                  class="badge-tag"
-                >
-                  {{ badge.badgeName }}
-                </el-tag>
-                <div v-if="badges.length === 0" class="no-badges">
-                  还没有获得徽章，快来挑战吧！
-                </div>
-              </div>
-            </div>
-            <el-card class="tips-card" shadow="never">
-              <template #header>
-                <div class="card-header"><span>操作小技巧</span></div>
-              </template>
-              <el-timeline>
-                <el-timeline-item timestamp="快捷键" type="success">数字键 1/2/3/4 快速选择分类</el-timeline-item>
-                <el-timeline-item timestamp="导航" type="primary">N 进入下一题，Esc 结束游戏</el-timeline-item>
-                <el-timeline-item timestamp="暂停" type="info">随时暂停/继续，不影响计分</el-timeline-item>
-              </el-timeline>
-            </el-card>
-          </el-col>
-        </el-row>
-        
-        <div class="actions">
-          <el-button type="primary" @click="startGame" size="large">
-            开始游戏
-          </el-button>
-          <el-popover placement="top" width="300" trigger="click">
-            <template #reference>
-              <el-button class="rule-btn" type="default" size="large">规则说明</el-button>
-            </template>
-            <ul class="guide-list">
-              <li>数字键 1/2/3/4 选择分类</li>
-              <li>Esc 结束；N 下一题</li>
-              <li>正确 +1 分，按难度结算环保币</li>
-            </ul>
-          </el-popover>
-          <el-button @click="goToWrongAnswers" size="large">
-            错题本
-          </el-button>
-        </div>
+    <!-- 顶部导航 -->
+    <div class="game-header">
+      <div class="header-left">
+        <el-button circle plain @click="goBack" class="back-btn">
+          <el-icon><Back /></el-icon>
+        </el-button>
+        <div class="game-title">垃圾分类盲盒挑战</div>
       </div>
-  </el-card>
-  
-  <!-- 游戏界面 -->
-  <el-card class="game-card" v-if="gameStarted">
-      <template #header>
-        <div class="card-header">
-          <span>垃圾盲盒</span>
-          <div class="game-info info-bar">
-            <div class="chips">
-              <el-tag size="small" type="info">难度: {{ difficultyLabel }}</el-tag>
-              <el-tag size="small" type="success">得分: {{ score }}</el-tag>
-              <el-tag size="small" type="warning">连击: {{ streakCount }} (最高 {{ maxStreak }})</el-tag>
-              <el-tag size="small" type="primary">进度: {{ answeredQuestions }}/{{ totalQuestions }}</el-tag>
-              <el-tag size="small" type="success">环保币: {{ userEcoCoins }}</el-tag>
-            </div>
-            <div class="controls">
-              <el-button @click="pauseGame" v-if="!paused && showQuestion" size="small">暂停</el-button>
-              <el-button @click="resumeGame" v-if="paused && showQuestion" size="small" type="primary">继续</el-button>
-              <el-button type="danger" @click="endGame" size="small">结束游戏</el-button>
-            </div>
-          </div>
-        </div>
-      </template>
-      <div class="coin-toast" v-if="showCoinToast">
-        <el-tag type="success" class="coin-toast-tag">
+      <div class="header-right">
+        <div class="user-coins" v-if="gameStarted">
           <el-icon><Coin /></el-icon>
-          恭喜获得 {{ coinToastAmount }} 环保币
-        </el-tag>
-      </div>
-      
-      <!-- 倒计时 -->
-      <div class="countdown" v-if="showQuestion">
-        <el-progress 
-          type="circle" 
-          :percentage="countdownPercentage" 
-          :stroke-width="8"
-          :width="100"
-          status="success"
-        />
-        <div class="countdown-text">{{ countdown }}s</div>
-      </div>
-      
-      <!-- 问题展示 -->
-      <div class="question-container" v-if="showQuestion && currentQuestion">
-        <div class="question">
-          <h2>虚拟垃圾盲盒</h2>
-          <div class="question-text">{{ currentQuestion.question }}</div>
-          <div class="streak-banner" v-if="streakCount >= 2">
-            <el-alert :title="`连续答对 ${streakCount} 次，继续保持！`" type="success" show-icon />
-          </div>
-        </div>
-        
-        <div class="options">
-          <el-divider />
-          <el-row :gutter="20">
-            <el-col :span="12">
-              <el-button 
-                type="primary" 
-                @click="answerQuestion('可回收垃圾')" 
-                class="option-btn"
-                :disabled="timeUp || paused"
-              >
-                可回收垃圾
-              </el-button>
-            </el-col>
-            <el-col :span="12">
-              <el-button 
-                type="success" 
-                @click="answerQuestion('厨余垃圾')" 
-                class="option-btn"
-                :disabled="timeUp || paused"
-              >
-                厨余垃圾
-              </el-button>
-            </el-col>
-            <el-col :span="12">
-              <el-button 
-                type="warning" 
-                @click="answerQuestion('有害垃圾')" 
-                class="option-btn"
-                :disabled="timeUp || paused"
-              >
-                有害垃圾
-              </el-button>
-            </el-col>
-            <el-col :span="12">
-              <el-button 
-                type="info" 
-                @click="answerQuestion('其他垃圾')" 
-                class="option-btn"
-                :disabled="timeUp || paused"
-              >
-                其他垃圾
-              </el-button>
-            </el-col>
-          </el-row>
-          <div class="option-extra">
-            <el-button text type="primary" @click="skipQuestion" :disabled="paused">跳过本题 (不计分)</el-button>
-            <el-popover placement="top" width="280" trigger="click">
-              <template #reference>
-                <el-button text type="info">说明</el-button>
-              </template>
-              <ul class="guide-list">
-                <li>数字键 1/2/3/4 选择分类</li>
-                <li>Esc 结束；N 下一题</li>
-                <li>正确 +1 分，按难度结算环保币</li>
-              </ul>
-            </el-popover>
-          </div>
-          <el-collapse class="helper-collapse">
-            <el-collapse-item title="快捷键与提示">
-              <ul class="guide-list">
-                <li>1/2/3/4：快速选择四类垃圾</li>
-                <li>N：进入下一题；Esc：结束游戏</li>
-                <li>注意易混淆：保鲜膜属其他、电池属有害</li>
-              </ul>
-            </el-collapse-item>
-          </el-collapse>
-          <el-alert title="答题后可按 N 快速进入下一题" type="info" show-icon closable class="next-tip" />
+          <span>{{ userEcoCoins }}</span>
         </div>
       </div>
-      
-      <!-- 答案反馈 -->
-      <div class="feedback-container" v-if="showFeedback">
-        <div class="feedback-result">
-          <el-icon :size="60" :color="isCorrect ? '#67C23A' : '#F56C6C'" class="feedback-icon">
-            <Check v-if="isCorrect" />
-            <Close v-else />
-          </el-icon>
-          <h3>{{ isCorrect ? '回答正确!' : '回答错误!' }}</h3>
-          <div class="tip">{{ currentQuestion?.tip }}</div>
-        </div>
-        
-        <div class="feedback-actions">
-          <el-button type="primary" @click="nextQuestion" size="large">
-            下一题
-          </el-button>
-        </div>
+    </div>
+
+    <!-- 游戏准备/设置界面 -->
+    <div class="setup-container" v-if="!gameStarted && !showResult">
+      <div class="hero-section">
+        <div class="mascot">🎁</div>
+        <h1>盲盒大挑战</h1>
+        <p>测试你的分类知识，赢取稀有徽章！</p>
       </div>
       
-      <!-- 游戏结束 -->
-      <div class="game-over-container" v-if="gameOver">
-        <div class="game-over-content">
-          <h2>游戏结束</h2>
-          <div class="final-score">最终得分: {{ score }}</div>
-          <el-descriptions :column="1" border class="final-stats">
-            <el-descriptions-item label="答题数">{{ answeredQuestions }}</el-descriptions-item>
-            <el-descriptions-item label="正确率">{{ totalQuestions > 0 ? Math.round((score / totalQuestions) * 100) : 0 }}%</el-descriptions-item>
-            <el-descriptions-item label="当前环保币">{{ userEcoCoins }}</el-descriptions-item>
-          </el-descriptions>
-          <el-divider />
-          
-          <div class="eco-coins-earned">
-            <h3>环保币奖励</h3>
-            <div class="eco-coins-display" v-if="ecoCoinsEarned > 0">
-              <el-tag type="success" size="large" class="eco-coin-tag">
-                <el-icon><Coin /></el-icon>
-                +{{ ecoCoinsEarned }} 环保币
-              </el-tag>
+      <div class="setup-panel">
+        <div class="difficulty-options">
+          <div 
+            class="difficulty-card" 
+            :class="{ active: selectedDifficulty === 1 }"
+            @click="selectedDifficulty = 1"
+          >
+            <div class="diff-icon">🟢</div>
+            <div class="diff-info">
+              <h3>初级</h3>
+              <p>日常常见垃圾</p>
             </div>
-            <div class="no-eco-coins" v-else>
-              <el-tag type="info" size="large">
-                未获得环保币
-              </el-tag>
-            </div>
-            <p class="eco-coins-description" v-if="ecoCoinsEarned > 0">
-              根据您的表现，获得了 {{ ecoCoinsEarned }} 枚环保币奖励
-              <span v-if="selectedDifficulty === 1"> (初级难度)</span>
-              <span v-else-if="selectedDifficulty === 2"> (中级难度)</span>
-              <span v-else-if="selectedDifficulty === 3"> (高级难度)</span>
-            </p>
-            <p class="eco-coins-description" v-else>
-              答对率不足50%，继续努力哦！
-            </p>
-            <p class="eco-coins-description">当前环保币余额：{{ userEcoCoins }}</p>
           </div>
-          
-          <div class="new-badges" v-if="newBadges.length > 0">
-            <h3>新获得徽章</h3>
-            <div class="badges-container">
-              <el-tag 
-                v-for="badge in newBadges" 
-                :key="badge.id" 
-                type="success" 
-                class="badge-tag"
-              >
-                {{ badge.badgeName }}
-              </el-tag>
+          <div 
+            class="difficulty-card" 
+            :class="{ active: selectedDifficulty === 2 }"
+            @click="selectedDifficulty = 2"
+          >
+            <div class="diff-icon">🟡</div>
+            <div class="diff-info">
+              <h3>中级</h3>
+              <p>易混淆坑点</p>
+            </div>
+          </div>
+          <div 
+            class="difficulty-card" 
+            :class="{ active: selectedDifficulty === 3 }"
+            @click="selectedDifficulty = 3"
+          >
+            <div class="diff-icon">🔴</div>
+            <div class="diff-info">
+              <h3>高级</h3>
+              <p>混合复杂挑战</p>
             </div>
           </div>
         </div>
-        
-        <div class="game-over-actions">
-          <el-button type="primary" @click="restartGame" size="large">
-            再来一局
+
+        <div class="game-settings">
+          <div class="setting-item">
+            <span class="label">题目数量</span>
+            <el-radio-group v-model="questionCount" size="small">
+              <el-radio-button :label="5">5题</el-radio-button>
+              <el-radio-button :label="10">10题</el-radio-button>
+              <el-radio-button :label="20">20题</el-radio-button>
+            </el-radio-group>
+          </div>
+        </div>
+
+        <div class="action-area">
+          <el-button class="start-btn" type="primary" @click="initGame" :loading="loading">
+            开始挑战
           </el-button>
-          <el-button @click="backToSetup" size="large">
-            返回设置
-          </el-button>
+          <div class="sub-actions">
+            <el-button link @click="showRule = true">规则说明</el-button>
+            <el-button link @click="goToWrongAnswers">错题本</el-button>
+          </div>
         </div>
       </div>
-    </el-card>
-    
-    <!-- 环保币奖励弹窗（游戏结束显示） -->
-    <el-dialog v-model="showCoinRewardDialog" title="环保币奖励" width="420px">
-      <div class="coin-reward-content">
-        <p>本次获得：<strong>{{ ecoCoinsEarned }}</strong> 环保币</p>
+    </div>
+
+    <!-- 盲盒开启过场动画 -->
+    <div class="blind-box-opening" v-if="isOpeningBox">
+      <div class="box-container" :class="{ 'shake': boxShaking, 'open': boxOpened }">
+        <div class="box-lid"></div>
+        <div class="box-body">
+          <div class="box-question-mark">?</div>
+        </div>
+        <div class="light-beam" v-if="boxOpened"></div>
+        <div class="item-reveal" v-if="boxOpened">
+          <div class="reveal-content">{{ currentQuestion?.question }}</div>
+        </div>
       </div>
-      <template #footer>
-        <span class="dialog-footer">
-          <el-button type="primary" @click="showCoinRewardDialog = false">我知道了</el-button>
-        </span>
-      </template>
+    </div>
+
+    <!-- 游戏主界面 -->
+    <div class="game-play-container" v-if="gameStarted && !isOpeningBox && !showResult">
+      <!-- 进度条 -->
+      <div class="progress-bar">
+        <div class="progress-fill" :style="{ width: `${(answeredQuestions / totalQuestions) * 100}%` }"></div>
+      </div>
+      
+      <!-- 状态栏 -->
+      <div class="game-status-bar">
+        <div class="timer" :class="{ 'urgent': countdown <= 3 }">
+          <el-icon><Timer /></el-icon> {{ countdown }}s
+        </div>
+        <div class="score-display">
+          得分: <span class="score-value">{{ score }}</span>
+        </div>
+        <div class="streak-badge" v-if="streakCount > 1">
+          🔥 {{ streakCount }}连击
+        </div>
+      </div>
+
+      <!-- 问题卡片 -->
+      <div class="question-card" :class="{ 'card-enter': showQuestionCard }">
+        <div class="question-header">
+          <span class="q-tag">第 {{ currentQuestionIndex + 1 }} 题</span>
+          <span class="diff-tag">{{ difficultyLabel }}</span>
+        </div>
+        <div class="question-content">
+          <h2>{{ currentQuestion?.question }}</h2>
+        </div>
+      </div>
+
+      <!-- 选项区域 -->
+      <div class="options-grid">
+        <button 
+          class="option-btn recyclable" 
+          @click="handleAnswer('可回收垃圾')"
+          :disabled="isAnswering"
+        >
+          <div class="opt-icon">♻️</div>
+          <div class="opt-text">可回收垃圾</div>
+        </button>
+        <button 
+          class="option-btn hazardous" 
+          @click="handleAnswer('有害垃圾')"
+          :disabled="isAnswering"
+        >
+          <div class="opt-icon">☠️</div>
+          <div class="opt-text">有害垃圾</div>
+        </button>
+        <button 
+          class="option-btn kitchen" 
+          @click="handleAnswer('厨余垃圾')"
+          :disabled="isAnswering"
+        >
+          <div class="opt-icon">🍎</div>
+          <div class="opt-text">厨余垃圾</div>
+        </button>
+        <button 
+          class="option-btn other" 
+          @click="handleAnswer('其他垃圾')"
+          :disabled="isAnswering"
+        >
+          <div class="opt-icon">🗑️</div>
+          <div class="opt-text">其他垃圾</div>
+        </button>
+      </div>
+
+      <!-- 反馈遮罩 -->
+      <div class="feedback-overlay" v-if="showFeedback" @click="nextQuestion">
+        <div class="feedback-card" :class="isCorrect ? 'correct' : 'wrong'">
+          <div class="feedback-icon">
+            <el-icon v-if="isCorrect"><Select /></el-icon>
+            <el-icon v-else><CloseBold /></el-icon>
+          </div>
+          <h3 class="feedback-title">{{ isCorrect ? '回答正确！' : '回答错误' }}</h3>
+          <p class="feedback-msg" v-if="!isCorrect">正确答案是：{{ currentQuestion?.category }}</p>
+          <p class="feedback-tip">{{ currentQuestion?.tip || '继续加油！' }}</p>
+          <div class="feedback-footer">点击任意处继续</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 结算界面 -->
+    <div class="result-container" v-if="showResult">
+      <div class="result-card">
+        <div class="result-header">
+          <h2>挑战完成</h2>
+          <div class="result-score">{{ score }} <span class="total">/ {{ totalQuestions }}</span></div>
+        </div>
+        
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-value">{{ Math.round((score / totalQuestions) * 100) }}%</div>
+            <div class="stat-label">正确率</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">{{ maxStreak }}</div>
+            <div class="stat-label">最高连击</div>
+          </div>
+          <div class="stat-item highlight">
+            <div class="stat-value">+{{ ecoCoinsEarned }}</div>
+            <div class="stat-label">环保币</div>
+          </div>
+        </div>
+
+        <div class="badges-earned" v-if="newBadges.length > 0">
+          <h3>获得新徽章</h3>
+          <div class="badge-list">
+            <div class="badge-item" v-for="badge in newBadges" :key="badge.id">
+              <div class="badge-img">🏅</div>
+              <span>{{ badge.badgeName }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <el-button type="primary" size="large" @click="restartGame" class="restart-btn">再来一局</el-button>
+          <el-button size="large" @click="backToSetup">返回首页</el-button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 规则弹窗 -->
+    <el-dialog v-model="showRule" title="游戏规则" width="300px">
+      <div class="rules-content">
+        <p>1. 每次挑战随机抽取题目。</p>
+        <p>2. 答对得分并获得连击加成。</p>
+        <p>3. 挑战结束后根据表现结算环保币。</p>
+        <p>4. 连击越多，奖励越丰厚！</p>
+      </div>
     </el-dialog>
-    <!-- 分类知识锦囊弹窗 -->
-    <el-dialog v-model="knowledgeDialog" title="分类知识锦囊" width="520px">
-      <el-collapse>
-        <el-collapse-item title="可回收垃圾" name="recycle">
-          主要包括纸类、金属、玻璃、塑料等，可再生利用。
-        </el-collapse-item>
-        <el-collapse-item title="厨余垃圾" name="food">
-          食物残余、果皮菜叶、骨头等，尽量沥干水分再投放。
-        </el-collapse-item>
-        <el-collapse-item title="有害垃圾" name="hazard">
-          废电池、药品、油漆、化学品等，需严格分类，避免污染。
-        </el-collapse-item>
-        <el-collapse-item title="其他垃圾" name="other">
-          不可回收且不含有害成分的生活垃圾，如污染纸巾等。
-        </el-collapse-item>
-      </el-collapse>
-      <template #footer>
-        <span class="dialog-footer">
-          <el-button type="primary" @click="knowledgeDialog = false">关闭</el-button>
-        </span>
-      </template>
-    </el-dialog>
     
-    <!-- 错题本界面 -->
-    <el-card class="wrong-answers-card" v-if="showWrongAnswers">
-      <template #header>
-        <div class="card-header">
-          <span>错题本</span>
-          <el-button @click="backToSetup" size="small">返回</el-button>
-        </div>
-      </template>
-      
-      <div class="wrong-answers-content">
-        <el-empty v-if="wrongAnswers.length === 0" description="恭喜！您还没有错题">
-          <el-button type="primary" @click="backToSetup">返回设置</el-button>
-        </el-empty>
-        
-        <el-table :data="pagedWrongAnswers" v-else>
-          <el-table-column prop="question" label="题目" />
-          <el-table-column prop="category" label="正确答案">
-            <template #default="scope">
-              <el-tag :type="getCategoryType(scope.row.category)">
-                {{ scope.row.category }}
-              </el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column prop="tip" label="分类小贴士" />
-        </el-table>
-        <div style="margin-top: 10px; text-align: right;">
-          <el-pagination
-            background
-            layout="prev, pager, next"
-            :total="wrongAnswers.length"
-            :page-size="wrongPageSize"
-            :current-page="wrongPage"
-            @current-change="val => wrongPage = val"
-          />
-        </div>
-      </div>
-    </el-card>
-    <el-backtop />
+    <!-- 错题本弹窗 -->
+    <el-dialog v-model="showWrongAnswers" title="我的错题本" width="800px" custom-class="wrong-answers-dialog">
+       <div class="wrong-book-container">
+         <div class="wrong-header">
+           <div class="wrong-stat">共收录 <span class="count">{{ wrongAnswers.length }}</span> 道错题</div>
+           <el-input 
+             v-model="searchKeyword" 
+             placeholder="搜索题目..." 
+             prefix-icon="Search"
+             clearable
+             style="width: 200px"
+             size="small"
+           />
+         </div>
+         
+         <div class="wrong-list-wrapper">
+           <el-empty v-if="filteredWrongAnswers.length === 0" description="暂无相关错题，太棒了！" />
+           <div class="wrong-card" v-for="(item, index) in filteredWrongAnswers" :key="index">
+             <div class="card-left">
+               <div class="q-text">{{ item.question }}</div>
+               <div class="q-tip" v-if="item.tip">
+                 <el-icon><InfoFilled /></el-icon> {{ item.tip }}
+               </div>
+             </div>
+             <div class="card-right">
+               <div class="correct-tag" :class="getCategoryClass(item.category)">
+                 {{ item.category }}
+               </div>
+             </div>
+           </div>
+         </div>
+       </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -378,1194 +275,724 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { blindBoxAPI } from '@/api/garbage'
-import { Check, Close, Coin, SuccessFilled, QuestionFilled } from '@element-plus/icons-vue'
+import { Back, Coin, Timer, Select, CloseBold, Search, InfoFilled } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 
 export default {
   name: 'BlindBox',
-  components: {
-    Check,
-    Close,
-    Coin,
-    SuccessFilled,
-    QuestionFilled
-  },
+  components: { Back, Coin, Timer, Select, CloseBold, Search, InfoFilled },
   setup() {
     const router = useRouter()
     
-    // 游戏状态
+    // 状态控制
+    const loading = ref(false)
     const gameStarted = ref(false)
-    const gameOver = ref(false)
-    const showWrongAnswers = ref(false)
-    const showQuestion = ref(false)
+    const showResult = ref(false)
+    const isOpeningBox = ref(false)
+    const boxShaking = ref(false)
+    const boxOpened = ref(false)
     const showFeedback = ref(false)
-    const timeUp = ref(false)
-    
+    const showQuestionCard = ref(false)
+    const isAnswering = ref(false)
+    const showRule = ref(false)
+    const showWrongAnswers = ref(false)
+    const searchKeyword = ref('')
+
     // 游戏数据
     const selectedDifficulty = ref(1)
-    const questionCount = ref(10)
-    const timerSeconds = ref(10)
+    const questionCount = ref(5)
     const questions = ref([])
-    const currentQuestion = ref(null)
     const currentQuestionIndex = ref(0)
+    const currentQuestion = ref(null)
     const score = ref(0)
-    const totalQuestions = ref(0)
-    const answeredQuestions = ref(0)
-    const isCorrect = ref(false)
-    const badges = ref([])
-    const newBadges = ref([])
-    const wrongAnswers = ref([])
-    const wrongPage = ref(1)
-    const wrongPageSize = ref(10)
-    const pagedWrongAnswers = computed(() => {
-      const start = (wrongPage.value - 1) * wrongPageSize.value
-      return wrongAnswers.value.slice(start, start + wrongPageSize.value)
-    })
-    const ecoCoinsEarned = ref(0) // 新增环保币奖励
-    const userEcoCoins = ref(0) // 用户当前环保币余额
-    const paused = ref(false)
-    const showCoinToast = ref(false)
-    const coinToastAmount = ref(0)
-    const showCoinRewardDialog = ref(false)
-    const correctByCategory = ref({ '可回收垃圾': 0, '厨余垃圾': 0, '有害垃圾': 0, '其他垃圾': 0 })
-    const categoryWeights = { '可回收垃圾': 1, '厨余垃圾': 1, '有害垃圾': 2, '其他垃圾': 1 }
     const streakCount = ref(0)
     const maxStreak = ref(0)
-    
+    const totalQuestions = ref(0)
+    const answeredQuestions = ref(0)
+    const userEcoCoins = ref(0)
+    const ecoCoinsEarned = ref(0)
+    const isCorrect = ref(false)
+    const newBadges = ref([])
+    const wrongAnswers = ref([])
+
     // 倒计时
-    const countdown = ref(10)
-    const countdownInterval = ref(null)
-    const countdownPercentage = ref(100)
-    const themeClass = computed(() => {
-      switch (selectedDifficulty.value) {
-        case 1: return 'theme-easy'
-        case 2: return 'theme-medium'
-        case 3: return 'theme-hard'
-        default: return 'theme-easy'
-      }
-    })
-    const knowledgeDialog = ref(false)
-    const questionTip = computed(() => {
-      const v = questionCount.value
-      if (v <= 5) return '轻松热身'
-      if (v <= 10) return '新手友好'
-      if (v <= 20) return '进阶挑战'
-      return '耐力测试'
-    })
-    const questionTipType = computed(() => {
-      const map = { '轻松热身': 'success', '新手友好': 'success', '进阶挑战': 'warning', '耐力测试': 'danger' }
-      return map[questionTip.value] || 'info'
-    })
-    const timerTip = computed(() => {
-      const t = timerSeconds.value
-      if (t <= 10) return '快速反应'
-      if (t <= 15) return '稳扎稳打'
-      return '从容不迫'
-    })
-    const timerTipType = computed(() => {
-      const map = { '快速反应': 'primary', '稳扎稳打': 'success', '从容不迫': 'info' }
-      return map[timerTip.value] || 'info'
-    })
+    const countdown = ref(15)
+    const timer = ref(null)
+
+    // 计算属性
     const difficultyLabel = computed(() => {
-      return selectedDifficulty.value === 1 ? '初级' : selectedDifficulty.value === 2 ? '中级' : '高级'
+      const map = { 1: '初级', 2: '中级', 3: '高级' }
+      return map[selectedDifficulty.value]
     })
-    const practiceCount = ref(0)
-    const dailyTarget = ref(5)
-    const practicePercent = computed(() => {
-      const v = Math.min(100, Math.round((practiceCount.value / dailyTarget.value) * 100))
-      return v
+
+    const filteredWrongAnswers = computed(() => {
+      if (!searchKeyword.value) return wrongAnswers.value
+      const lower = searchKeyword.value.toLowerCase()
+      return wrongAnswers.value.filter(item => 
+        item.question.toLowerCase().includes(lower) || 
+        item.category.toLowerCase().includes(lower)
+      )
     })
-    const facts = [
-      '蟹壳通常属于其他垃圾',
-      '玻璃瓶可回收，但破碎玻璃需注意安全投放',
-      '电池多为有害垃圾，应单独收集',
-      '餐厨垃圾建议沥干水分再投放',
-      '涂油污染的纸张一般归为其他垃圾'
-    ]
-    const showRandomFact = () => {
-      const f = facts[Math.floor(Math.random() * facts.length)]
-      ElMessage({ message: f, type: 'success' })
-    }
-    const trashInterval = ref(null)
-    const trashItems = ref([])
-    const trashMenu = ref({ visible: false, x: 0, y: 0, id: null })
-    const spawnTrash = () => {
-      if (trashItems.value.length >= 8) return
-      const types = ['plane', 'can', 'peel']
-      const type = types[Math.floor(Math.random() * types.length)]
-      const sideLeft = Math.random() < 0.5
-      const left = sideLeft ? Math.round(2 + Math.random() * 6) : Math.round(92 + Math.random() * 6)
-      const top = Math.round(8 + Math.random() * 74)
-      const id = Date.now() + Math.floor(Math.random() * 1000)
-      trashItems.value.push({ id, type, left, top, flyout: false })
-    }
-    const openTrashMenu = (e, item) => {
-      trashMenu.value = { visible: true, x: e.clientX + 8, y: e.clientY + 8, id: item.id }
-    }
-    const classifyTrash = (category) => {
-      const idx = trashItems.value.findIndex(i => i.id === trashMenu.value.id)
-      if (idx >= 0) {
-        trashItems.value[idx].flyout = true
-        setTimeout(() => { trashItems.value.splice(idx, 1) }, 600)
-        ElMessage({ message: `已分类投放：${category}`, type: 'success' })
+
+    const getCategoryClass = (cat) => {
+      const map = {
+        '可回收垃圾': 'tag-recyclable',
+        '有害垃圾': 'tag-hazardous',
+        '厨余垃圾': 'tag-kitchen',
+        '其他垃圾': 'tag-other'
       }
-      trashMenu.value.visible = false
+      return map[cat] || 'tag-other'
     }
-    
-    // 获取用户徽章
-    const loadUserBadges = async () => {
-      try {
-        const response = await blindBoxAPI.getUserBadges()
-        badges.value = response.data.badges || []
-      } catch (error) {
-        console.error('加载用户徽章失败:', error)
-      }
-    }
-    
-    // 获取用户环保币余额
+
+    // 初始化
+    onMounted(() => {
+      loadUserEcoCoins()
+      loadWrongAnswers()
+    })
+
+    onUnmounted(() => {
+      clearInterval(timer.value)
+    })
+
+    const goBack = () => router.push('/home')
+
     const loadUserEcoCoins = async () => {
-      try {
-        // 假设有一个API可以获取用户环保币余额
-        // 这里需要根据实际API进行调整
-        // const response = await blindBoxAPI.getUserEcoCoins()
-        // userEcoCoins.value = response.data.ecoCoins || 0
-        userEcoCoins.value = 0 // 临时设置为0，实际应该从API获取
-      } catch (error) {
-        console.error('加载用户环保币失败:', error)
-      }
+      // 模拟获取
+      userEcoCoins.value = 120 
     }
     
-    // 计算环保币奖励
-    const calculateEcoCoins = () => {
-      if (totalQuestions.value === 0) return 0
-      
-      const correctRate = score.value / totalQuestions.value
-      let coins = 0
-      
-      // 根据正确率确定基础奖励
-      if (correctRate >= 0.5 && correctRate < 1) {
-        // 答对50%以上但不是全对，给予一定奖励
-        coins = 10
-        console.log(`正确率: ${(correctRate * 100).toFixed(1)}% (50%以上)，基础奖励: 10 环保币`)
-      } else if (correctRate === 1) {
-        // 全部答对，给予大量奖励
-        coins = 30
-        console.log(`正确率: ${(correctRate * 100).toFixed(1)}% (全部正确)，基础奖励: 30 环保币`)
-      } else {
-        console.log(`正确率: ${(correctRate * 100).toFixed(1)}% (低于50%)，无奖励`)
-        coins = 0 // 正确率低于50%无奖励
-      }
-      
-      // 根据难度增加奖励
-      let multiplier = 1
-      switch (selectedDifficulty.value) {
-        case 1: // 初级
-          multiplier = 1
-          break
-        case 2: // 中级
-          multiplier = 1.5
-          break
-        case 3: // 高级
-          multiplier = 2
-          break
-      }
-      
-      coins *= multiplier
-      const bonus = (
-        (correctByCategory.value['可回收垃圾'] * categoryWeights['可回收垃圾']) +
-        (correctByCategory.value['厨余垃圾'] * categoryWeights['厨余垃圾']) +
-        (correctByCategory.value['有害垃圾'] * categoryWeights['有害垃圾']) +
-        (correctByCategory.value['其他垃圾'] * categoryWeights['其他垃圾'])
-      ) * 0.5
-      coins += bonus
-      
-      // 确保是整数
-      return Math.floor(coins)
+    const loadWrongAnswers = async () => {
+        try {
+            const res = await blindBoxAPI.getWrongAnswers('anonymous')
+            if(res.data.success) {
+                wrongAnswers.value = res.data.questions || []
+            }
+        } catch(e) { console.error(e) }
     }
     
-    // 添加环保币到用户账户
-    const addEcoCoinsToUser = async (coins) => {
+    const goToWrongAnswers = () => {
+        showWrongAnswers.value = true
+    }
+
+    // 游戏流程
+    const initGame = async () => {
+      loading.value = true
       try {
-        // 调用后端API添加环保币到用户账户
-        const userId = localStorage.getItem('userId') || 'anonymous'
-        const response = await blindBoxAPI.addEcoCoins(userId, coins)
-        
-        if (response.data.success) {
-          userEcoCoins.value += coins // 更新本地余额显示
-          console.log(`成功添加 ${coins} 环保币到用户账户`)
+        const res = await blindBoxAPI.startGame('anonymous', selectedDifficulty.value)
+        if (res.data.success) {
+          questions.value = res.data.questions.slice(0, questionCount.value) || []
+          totalQuestions.value = questions.value.length
           
-          // 触发环保币更新事件，通知其他页面更新
-          const event = new CustomEvent('ecoCoinUpdate', { detail: { coins } });
-          window.dispatchEvent(event);
-          
-      if (coins > 0) {
-        coinToastAmount.value = coins
-        showCoinToast.value = true
-        setTimeout(() => { showCoinToast.value = false }, 3000)
-      }
-        } else {
-          console.error('添加环保币失败:', response.data.errorMsg)
-        }
-      } catch (error) {
-        console.error('添加环保币失败:', error)
-        // 即使API调用失败，也更新本地显示（用于演示）
-        userEcoCoins.value += coins
-      }
-    }
-    
-    // 开始游戏
-    const startGame = async () => {
-      try {
-        const response = await blindBoxAPI.startGame('anonymous', selectedDifficulty.value)
-        if (response.data.success) {
-          questions.value = response.data.questions || []
-          totalQuestions.value = Math.min(response.data.totalQuestions || 0, questionCount.value)
+          // 重置状态
           score.value = 0
+          streakCount.value = 0
+          maxStreak.value = 0
+          currentQuestionIndex.value = 0
           answeredQuestions.value = 0
           gameStarted.value = true
-          gameOver.value = false
-          showWrongAnswers.value = false
-          ecoCoinsEarned.value = 0 // 重置环保币奖励
+          showResult.value = false
           
-          if (questions.value.length > 0) {
-            startQuestion()
-          }
+          // 播放开箱动画
+          playBoxAnimation()
         } else {
-          console.error('开始游戏失败:', response.data.errorMsg)
+          ElMessage.error('无法开始游戏: ' + res.data.errorMsg)
         }
-      } catch (error) {
-        console.error('开始游戏失败:', error)
-      }
-    }
-    
-    // 开始答题
-    const startQuestion = () => {
-      if (currentQuestionIndex.value < totalQuestions.value && currentQuestionIndex.value < questions.value.length) {
-        currentQuestion.value = questions.value[currentQuestionIndex.value]
-        showQuestion.value = true
-        showFeedback.value = false
-        timeUp.value = false
-        countdown.value = timerSeconds.value
-        countdownPercentage.value = 100
-        
-        // 开始倒计时
-        startCountdown()
-      } else {
-        endGame()
-      }
-    }
-    
-    // 开始倒计时
-    const startCountdown = () => {
-      clearInterval(countdownInterval.value)
-      countdownInterval.value = setInterval(() => {
-        if (paused.value) return
-        countdown.value--
-        countdownPercentage.value = Math.max(0, (countdown.value / timerSeconds.value) * 100)
-        
-        if (countdown.value <= 0) {
-          clearInterval(countdownInterval.value)
-          timeUp.value = true
-          answerQuestion('') // 超时自动提交空答案
-        }
-      }, 1000)
-    }
-    
-    // 回答问题
-    const answerQuestion = async (answer) => {
-      if (!currentQuestion.value) return
-      if (paused.value) return
-      
-      clearInterval(countdownInterval.value)
-      showQuestion.value = false
-      
-      try {
-        const response = await blindBoxAPI.answerQuestion(
-          'anonymous', 
-          currentQuestion.value.id, 
-          answer
-        )
-        
-        if (response.data.success) {
-          isCorrect.value = response.data.correct || false
-          answeredQuestions.value++
-          
-          if (isCorrect.value) {
-            score.value++
-            streakCount.value++
-            if (streakCount.value > maxStreak.value) maxStreak.value = streakCount.value
-            const cat = currentQuestion.value.category
-            if (cat && correctByCategory.value[cat] !== undefined) {
-              correctByCategory.value[cat]++
-            }
-          } else {
-            streakCount.value = 0
-          }
-          
-          showFeedback.value = true
-        } else {
-          console.error('回答问题失败:', response.data.errorMsg)
-        }
-      } catch (error) {
-        console.error('回答问题失败:', error)
+      } catch (e) {
+        ElMessage.error('网络错误，请稍后重试')
+      } finally {
+        loading.value = false
       }
     }
 
-    const skipQuestion = () => {
-      if (!currentQuestion.value) return
-      clearInterval(countdownInterval.value)
-      showQuestion.value = false
-      isCorrect.value = false
-      streakCount.value = 0
+    const playBoxAnimation = () => {
+      isOpeningBox.value = true
+      boxShaking.value = false
+      boxOpened.value = false
+      
+      // 设置当前问题
+      currentQuestion.value = questions.value[currentQuestionIndex.value]
+      
+      // 动画序列
+      setTimeout(() => { boxShaking.value = true }, 500)
+      setTimeout(() => { 
+        boxShaking.value = false
+        boxOpened.value = true
+      }, 1500)
+      setTimeout(() => {
+        isOpeningBox.value = false
+        showQuestionCard.value = true
+        startTimer()
+      }, 2500)
+    }
+
+    const startTimer = () => {
+      countdown.value = 15
+      clearInterval(timer.value)
+      timer.value = setInterval(() => {
+        countdown.value--
+        if (countdown.value <= 0) {
+          handleTimeout()
+        }
+      }, 1000)
+    }
+
+    const handleTimeout = () => {
+      clearInterval(timer.value)
+      handleAnswer(null) // 超时传 null
+    }
+
+    const handleAnswer = async (answer) => {
+      if (isAnswering.value) return
+      isAnswering.value = true
+      clearInterval(timer.value)
+
+      // 判断逻辑
+      const correct = currentQuestion.value.category === answer
+      isCorrect.value = correct
+      
+      if (correct) {
+        score.value++
+        streakCount.value++
+        if (streakCount.value > maxStreak.value) maxStreak.value = streakCount.value
+      } else {
+        streakCount.value = 0
+      }
+      
+      // 提交后台
+      try {
+          await blindBoxAPI.answerQuestion('anonymous', currentQuestion.value.id, answer || 'timeout')
+      } catch(e) {}
+
       answeredQuestions.value++
       showFeedback.value = true
     }
 
-    const pauseGame = () => { paused.value = true }
-    const resumeGame = () => { paused.value = false }
-
-    const handleKeyDown = (e) => {
-      if (!showQuestion.value || paused.value) return
-      const map = {
-        'Digit1': '可回收垃圾',
-        'Digit2': '厨余垃圾',
-        'Digit3': '有害垃圾',
-        'Digit4': '其他垃圾'
-      }
-      if (map[e.code]) {
-        e.preventDefault()
-        answerQuestion(map[e.code])
-      } else if (e.code === 'Escape') {
-        e.preventDefault()
-        endGame()
-      } else if (e.code === 'KeyN' && showFeedback.value) {
-        e.preventDefault()
-        nextQuestion()
-      }
-    }
-    
-    // 下一题
     const nextQuestion = () => {
-      currentQuestionIndex.value++
-      startQuestion()
-    }
-    
-    // 结束游戏
-    const endGame = async () => {
-      clearInterval(countdownInterval.value)
-      gameStarted.value = false
-      gameOver.value = true
-      showQuestion.value = false
       showFeedback.value = false
+      isAnswering.value = false
+      currentQuestionIndex.value++
       
-      // 计算环保币奖励
-      ecoCoinsEarned.value = calculateEcoCoins()
-      
-      // 添加环保币到用户账户
-      if (ecoCoinsEarned.value > 0) {
-        await addEcoCoinsToUser(ecoCoinsEarned.value)
-      }
-      
-      // 检查是否获得新徽章
-      await checkNewBadges()
-      
-      if (ecoCoinsEarned.value >= 0) {
-        coinToastAmount.value = ecoCoinsEarned.value
-        showCoinToast.value = false
-        showCoinRewardDialog.value = true
-      }
-      const c = Number(localStorage.getItem('blindBoxPracticeCount') || '0')
-      const next = (isNaN(c) ? 0 : c) + 1
-      localStorage.setItem('blindBoxPracticeCount', String(next))
-      practiceCount.value = next
-    }
-    
-    // 检查新徽章
-    const checkNewBadges = async () => {
-      try {
-        const response = await blindBoxAPI.getUserBadges('anonymous')
-        if (response.data.success) {
-          const allBadges = response.data.badges || []
-          // 过滤出新获得的徽章（根据答题数）
-          newBadges.value = allBadges.filter(badge => 
-            badge.questionCount <= answeredQuestions.value && 
-            !badges.value.some(b => b.id === badge.id)
-          )
-          
-          // 更新徽章列表
-          badges.value = allBadges // 修复拼写错误: 原来是 allBacks
-        }
-      } catch (error) {
-        console.error('检查新徽章失败:', error)
+      if (currentQuestionIndex.value >= totalQuestions.value) {
+        finishGame()
+      } else {
+        // 下一题不再播放开箱动画，直接切题
+        currentQuestion.value = questions.value[currentQuestionIndex.value]
+        showQuestionCard.value = false
+        setTimeout(() => { showQuestionCard.value = true }, 100)
+        startTimer()
       }
     }
-    
-    // 重新开始游戏
+
+    const finishGame = () => {
+      gameStarted.value = true
+      showResult.value = true
+      
+      // 计算奖励
+      let base = Math.floor(score.value * 2 * (selectedDifficulty.value * 0.5 + 0.5))
+      ecoCoinsEarned.value = base + Math.floor(maxStreak.value / 2)
+      userEcoCoins.value += ecoCoinsEarned.value
+      
+      // 模拟徽章
+      if (score.value === totalQuestions.value) {
+          newBadges.value = [{ id: 1, badgeName: '全对大神' }]
+      } else {
+          newBadges.value = []
+      }
+    }
+
     const restartGame = () => {
-      currentQuestionIndex.value = 0
-      newBadges.value = []
-      correctByCategory.value = { '可回收垃圾': 0, '厨余垃圾': 0, '有害垃圾': 0, '其他垃圾': 0 }
-      startGame()
-    }
-    
-    // 返回设置界面
-    const backToSetup = () => {
+      showResult.value = false
       gameStarted.value = false
-      gameOver.value = false
-      showWrongAnswers.value = false
-      newBadges.value = []
     }
-    
-    // 查看错题本
-    const goToWrongAnswers = async () => {
-      try {
-        const response = await blindBoxAPI.getWrongAnswers('anonymous')
-        if (response.data.success) {
-          wrongAnswers.value = response.data.questions || []
-          showWrongAnswers.value = true
-        } else {
-          console.error('获取错题本失败:', response.data.errorMsg)
-        }
-      } catch (error) {
-        console.error('获取错题本失败:', error)
-      }
+
+    const backToSetup = () => {
+      showResult.value = false
+      gameStarted.value = false
     }
-    
-    // 获取分类标签类型
-    const getCategoryType = (category) => {
-      switch (category) {
-        case '可回收垃圾': return 'primary'
-        case '厨余垃圾': return 'success'
-        case '有害垃圾': return 'warning'
-        case '其他垃圾': return 'info'
-        default: return 'info'
-      }
-    }
-    
-    // 返回主页面（科普知识）
-    const goBack = () => {
-      router.push('/home')
-    }
-    
-    // 组件卸载时清理定时器
-    onUnmounted(() => {
-      clearInterval(countdownInterval.value)
-      window.removeEventListener('keydown', handleKeyDown)
-      if (trashInterval.value) clearInterval(trashInterval.value)
-    })
-    
-    // 组件加载时获取用户徽章和环保币余额
-    onMounted(() => {
-      loadUserBadges()
-      loadUserEcoCoins()
-      window.addEventListener('keydown', handleKeyDown)
-      const c = Number(localStorage.getItem('blindBoxPracticeCount') || '0')
-      practiceCount.value = isNaN(c) ? 0 : c
-      // 已移除浮动垃圾与瓶子动画
-    })
-    
+
     return {
-      // 状态
-      gameStarted,
-      gameOver,
-      showWrongAnswers,
-      showQuestion,
-      showFeedback,
-      timeUp,
-      
-      // 数据
-      selectedDifficulty,
-      questionCount,
-      timerSeconds,
-      questions,
-      currentQuestion,
-      currentQuestionIndex,
-      score,
-      totalQuestions,
-      answeredQuestions,
-      isCorrect,
-      badges,
-      newBadges,
-      wrongAnswers,
-      wrongPage,
-      wrongPageSize,
-      pagedWrongAnswers,
-      ecoCoinsEarned,
-      userEcoCoins,
-      paused,
-      showCoinToast,
-      coinToastAmount,
-      showCoinRewardDialog,
-      themeClass,
-      knowledgeDialog,
-      questionTip,
-      questionTipType,
-      timerTip,
-      timerTipType,
-      practicePercent,
-      showRandomFact,
-      trashItems,
-      trashMenu,
-      openTrashMenu,
-      classifyTrash,
-      
-      // 倒计时
-      countdown,
-      countdownPercentage,
-      
-      // 方法
-      startGame,
-      answerQuestion,
-      nextQuestion,
-      endGame,
-      restartGame,
-      backToSetup,
-      skipQuestion,
-      pauseGame,
-      resumeGame,
-      goToWrongAnswers,
-      getCategoryType,
-      goBack
+      loading, gameStarted, showResult, isOpeningBox, boxShaking, boxOpened,
+      showFeedback, showQuestionCard, isAnswering, showRule, showWrongAnswers,
+      selectedDifficulty, questionCount, score, streakCount, maxStreak,
+      totalQuestions, answeredQuestions, userEcoCoins, ecoCoinsEarned,
+      currentQuestion, currentQuestionIndex, difficultyLabel, countdown,
+      isCorrect, newBadges, wrongAnswers, searchKeyword, filteredWrongAnswers,
+      goBack, initGame, handleAnswer, nextQuestion, restartGame, backToSetup,
+      goToWrongAnswers, getCategoryClass
     }
   }
 }
 </script>
 
 <style scoped>
-.blind-box {
-  padding: 0;
-  width: 100%;
+/* 错题本弹窗样式优化 */
+:deep(.wrong-answers-dialog) {
+  border-radius: 16px;
+  overflow: hidden;
+}
+:deep(.wrong-answers-dialog .el-dialog__header) {
   margin: 0;
-  position: relative;
-  min-height: 100vh;
+  padding: 20px;
+  border-bottom: 1px solid #eee;
+}
+:deep(.wrong-answers-dialog .el-dialog__body) {
+  padding: 0;
 }
 
-/* 移除背景遮罩 */
-
-/* 移除主题背景样式 */
-
-.ambient {
-  position: fixed;
-  inset: -10% -10% -10% -10%;
-  pointer-events: none;
-  z-index: -1;
-}
-.blob {
-  position: absolute;
-  width: 380px;
-  height: 380px;
-  border-radius: 50%;
-  filter: blur(60px);
-  opacity: 0.2;
-  animation: blobFloat 18s ease-in-out infinite;
-}
-.blob.b1 { top: -6%; left: 8%; background: radial-gradient(circle at 30% 30%, #b7f5c4 0%, #67C23A 35%, transparent 70%); animation-delay: 0s; }
-.blob.b2 { top: 20%; right: -4%; background: radial-gradient(circle at 30% 30%, #cbe5ff 0%, #409EFF 35%, transparent 70%); animation-delay: 2s; }
-.blob.b3 { bottom: -8%; left: 22%; background: radial-gradient(circle at 30% 30%, #ffe7b8 0%, #f7c56b 35%, transparent 70%); animation-delay: 4s; }
-.blob.b4 { bottom: 12%; right: 20%; background: radial-gradient(circle at 30% 30%, #a0fff0 0%, #13c2c2 35%, transparent 70%); animation-delay: 6s; }
-
-@keyframes blobFloat {
-  0% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(20px, -15px) scale(1.08); }
-  100% { transform: translate(0, 0) scale(1); }
+.wrong-book-container {
+  height: 60vh;
+  display: flex;
+  flex-direction: column;
+  background: #f8f9fa;
 }
 
-.card-header {
+.wrong-header {
+  padding: 15px 20px;
+  background: #fff;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  z-index: 10;
 }
 
-.setup-content {
-  text-align: center;
+.wrong-stat {
+  font-size: 14px;
+  color: #666;
 }
-
-.config-section {
-  margin: 20px 0;
-}
-
-.difficulty-selector {
-  margin-bottom: 30px;
-}
-
-.badge-section {
-  margin-bottom: 30px;
-}
-
-.info-card,
-.tips-card {
-  margin-top: 16px;
-}
-
-.badges-container {
-  margin-top: 10px;
-}
-
-.badge-tag {
-  margin: 5px;
-}
-
-.no-badges {
-  color: #999;
-  font-style: italic;
-}
-
-.actions {
-  margin-top: 30px;
-}
-.actions .el-button--primary {
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-}
-.actions .el-button--primary:hover {
-  transform: translateY(-1px) scale(1.02);
-  box-shadow: 0 6px 16px rgba(64, 158, 255, 0.25);
-  background: linear-gradient(135deg, #409EFF, #66b1ff);
-}
-.rule-btn { margin-left: 8px; }
-
-.game-info {
-  display: flex;
-  gap: 20px;
-  align-items: center;
-}
-
-.info-bar { justify-content: space-between; width: 100%; }
-.info-bar .chips { display:flex; gap:8px; flex-wrap:wrap; }
-.info-bar .controls { display:flex; gap:8px; }
-
-.streak-banner { margin: 8px 0; }
-.feedback-icon { animation: popIn .25s ease-out; }
-@keyframes popIn { from { transform: scale(.9); opacity:.2; } to { transform: scale(1); opacity:1; } }
-.helper-collapse { margin-top: 6px; text-align:left; }
-
-.game-card {
-  position: relative;
-}
-
-.countdown {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin: 20px 0;
-}
-
-.countdown-text {
-  margin-top: 10px;
-  font-size: 18px;
+.wrong-stat .count {
   font-weight: bold;
-}
-
-.question-container {
-  text-align: center;
-}
-
-.question-text {
-  font-size: 24px;
-  margin: 30px 0;
-  font-weight: bold;
-}
-
-.options {
-  margin-top: 30px;
-}
-
-.next-tip { margin-top: 8px; }
-
-.option-btn {
-  width: 100%;
-  height: 60px;
-  font-size: 18px;
-  margin-bottom: 15px;
-}
-
-.option-extra {
-  margin-top: 10px;
-  text-align: center;
-}
-
-.guide-list {
-  text-align: left;
-  padding-left: 16px;
-}
-.guide-list li { color: #606266; margin-bottom: 6px; }
-
-.feedback-container {
-  text-align: center;
-  padding: 30px 0;
-}
-
-.feedback-result {
-  margin-bottom: 30px;
-}
-
-.tip {
+  color: #F56C6C;
   font-size: 16px;
-  color: #666;
-  margin-top: 15px;
-  padding: 10px;
-  background-color: #f5f5f5;
-  border-radius: 4px;
 }
 
-.game-over-content {
-  text-align: center;
-  margin-bottom: 30px;
+.wrong-list-wrapper {
+  flex: 1;
+  overflow-y: auto;
+  padding: 15px;
 }
 
-.final-score {
-  font-size: 24px;
+/* 滚动条美化 */
+.wrong-list-wrapper::-webkit-scrollbar {
+  width: 6px;
+}
+.wrong-list-wrapper::-webkit-scrollbar-thumb {
+  background: #ddd;
+  border-radius: 3px;
+}
+.wrong-list-wrapper::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.wrong-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 15px 20px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.wrong-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+}
+
+.card-left {
+  flex: 1;
+  margin-right: 20px;
+}
+
+.q-text {
+  font-size: 16px;
   font-weight: bold;
-  margin: 20px 0;
+  color: #333;
+  margin-bottom: 6px;
 }
 
-.final-stats {
-  margin-bottom: 20px;
+.q-tip {
+  font-size: 12px;
+  color: #909399;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #f4f4f5;
+  padding: 4px 8px;
+  border-radius: 4px;
+  display: inline-flex;
 }
 
-.eco-coins-earned {
-  margin: 20px 0;
-  text-align: center;
+.card-right {
+  flex-shrink: 0;
 }
 
-.eco-coins-earned h3 {
-  color: #67C23A;
-  margin-bottom: 15px;
+.correct-tag {
+  font-size: 12px;
+  font-weight: bold;
+  padding: 4px 12px;
+  border-radius: 20px;
+  color: #fff;
 }
 
-.eco-coins-display {
-  margin: 15px 0;
-  animation: coinPulse 1s ease-in-out infinite alternate;
+.tag-recyclable { background: linear-gradient(135deg, #409EFF, #79bbff); }
+.tag-hazardous { background: linear-gradient(135deg, #F56C6C, #f89898); }
+.tag-kitchen { background: linear-gradient(135deg, #67C23A, #95d475); }
+.tag-other { background: linear-gradient(135deg, #909399, #b1b3b8); }
+
+/* 原有样式保持不变 */
+.blind-box-game {
+  width: 100%;
+  height: 100vh;
+  /* 绿色环保主题渐变：清新薄荷绿 -> 生态森林绿 */
+  background: linear-gradient(135deg, #a8e6cf 0%, #134e5e 100%);
+  position: relative;
+  overflow: hidden;
+  font-family: 'Segoe UI', sans-serif;
+  color: #fff;
 }
 
-.coin-toast {
+/* 动态背景气泡 */
+.background-animation .bubble {
   position: absolute;
-  top: 10px;
-  right: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  animation: float 8s infinite ease-in-out;
+}
+.bubble:nth-child(odd) { width: 50px; height: 50px; left: 10%; animation-duration: 6s; }
+.bubble:nth-child(even) { width: 80px; height: 80px; right: 20%; animation-duration: 10s; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
+}
+
+/* 顶部栏 */
+.game-header {
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
   z-index: 10;
 }
-
-.coin-toast-tag {
-  font-size: 14px;
-  padding: 8px 12px;
-}
-
-@keyframes coinPulse {
-  0% {
-    transform: scale(1);
-  }
-  100% {
-    transform: scale(1.05);
-  }
-}
-
-.no-eco-coins {
-  margin: 15px 0;
-}
-
-.eco-coins-description {
-  color: #666;
-  font-size: 14px;
-  margin-top: 10px;
-}
-
-.eco-coin-tag {
-  font-size: 18px !important;
-  padding: 15px 20px !important;
-  border-radius: 30px !important;
-  background: linear-gradient(135deg, #67C23A, #95de64) !important;
-  border: none !important;
-  box-shadow: 0 4px 12px rgba(103, 194, 58, 0.3);
-}
-
-.eco-coin-tag .el-icon {
-  margin-right: 8px;
-  animation: coinSpin 2s linear infinite;
-}
-
-@keyframes coinSpin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-.new-badges .badges-container {
-  margin-top: 15px;
-}
-
-.game-over-actions {
+.header-left { display: flex; align-items: center; gap: 15px; }
+.game-title { font-size: 20px; font-weight: bold; text-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+.user-coins {
+  background: rgba(0,0,0,0.3);
+  padding: 5px 15px;
+  border-radius: 20px;
   display: flex;
-  justify-content: center;
-  gap: 20px;
+  align-items: center;
+  gap: 5px;
+  font-weight: bold;
 }
 
-.wrong-answers-content {
-  margin-top: 20px;
-}
-
-.no-wrong-answers {
-  text-align: center;
-  color: #999;
-  font-style: italic;
-  padding: 30px;
-}
-
-/* 奖励弹窗简单样式 */
-.coin-reward-content {
-  text-align: center;
-}
-
-/* 环保币通知样式 */
-.eco-coin-notification {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: linear-gradient(135deg, #4CAF50, #2E7D32);
-  color: white;
-  padding: 25px 30px;
-  border-radius: 16px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-  z-index: 1000;
-  animation: coinNotificationAppear 0.5s ease-out;
-  text-align: center;
-  min-width: 300px;
-}
-
-@keyframes coinNotificationAppear {
-  from {
-    transform: translate(-50%, -50%) scale(0.5);
-    opacity: 0;
-  }
-  to {
-    transform: translate(-50%, -50%) scale(1);
-    opacity: 1;
-  }
-}
-
-.notification-content {
+/* 准备界面 */
+.setup-container {
+  height: calc(100vh - 80px);
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.hero-section { text-align: center; margin-bottom: 40px; }
+.mascot { font-size: 80px; animation: bounce 2s infinite; }
+.hero-section h1 { font-size: 32px; margin: 10px 0; }
+.hero-section p { opacity: 0.8; }
+
+.setup-panel {
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(10px);
+  padding: 30px;
+  border-radius: 20px;
+  width: 100%;
+  max-width: 500px;
+}
+
+.difficulty-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 15px;
+  margin-bottom: 30px;
 }
-
-.coin-icon-large {
-  font-size: 48px;
-  animation: coinBounce 1s ease-in-out infinite alternate;
+.difficulty-card {
+  background: rgba(255,255,255,0.1);
+  border-radius: 12px;
+  padding: 15px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  border: 2px solid transparent;
 }
-
-@keyframes coinBounce {
-  0% {
-    transform: translateY(0);
-  }
-  100% {
-    transform: translateY(-10px);
-  }
+.difficulty-card.active {
+  background: rgba(255,255,255,0.2);
+  border-color: #ffd700;
+  transform: translateY(-5px);
 }
+.diff-icon { font-size: 24px; margin-bottom: 5px; }
+.diff-info h3 { margin: 0; font-size: 14px; }
+.diff-info p { margin: 0; font-size: 10px; opacity: 0.7; }
 
-.notification-text h3 {
-  margin: 0;
+.game-settings { margin-bottom: 30px; text-align: center; }
+.setting-item .label { margin-right: 15px; }
+
+.action-area { text-align: center; }
+.start-btn { 
+  width: 100%; 
+  height: 50px; 
+  font-size: 18px; 
+  border-radius: 25px; 
+  /* 绿色渐变按钮 */
+  background: linear-gradient(90deg, #67C23A 0%, #95d475 100%);
+  border: none;
+  font-weight: bold;
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(103, 194, 58, 0.4);
+}
+.start-btn:hover {
+  filter: brightness(1.1);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(103, 194, 58, 0.5);
+}
+.sub-actions { margin-top: 15px; display: flex; justify-content: center; gap: 20px; }
+.sub-actions .el-button { color: #fff; opacity: 0.8; }
+
+/* 盲盒动画 */
+.blind-box-opening {
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+}
+.box-container {
+  width: 200px; height: 200px;
+  position: relative;
+  transition: all 0.5s;
+}
+.box-body {
+  width: 100%; height: 100%;
+  /* 盲盒颜色调整为生态绿箱子 */
+  background: #67C23A;
+  border-radius: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+.box-lid {
+  position: absolute;
+  top: 0; left: -10px; width: 220px; height: 60px;
+  background: #95d475;
+  border-radius: 10px;
+  transform-origin: top;
+  transition: transform 0.5s;
+  z-index: 2;
+}
+.box-question-mark { font-size: 80px; font-weight: bold; color: rgba(255,255,255,0.4); }
+.box-container.shake { animation: shake 0.5s infinite; }
+.box-container.open .box-lid { transform: rotateX(120deg) translateY(-100px); opacity: 0; }
+.light-beam {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 0; height: 0;
+  box-shadow: 0 0 100px 100px rgba(255, 255, 200, 0.8);
+  animation: beam 1s forwards;
+}
+.item-reveal {
+  position: absolute;
+  top: -150px;
+  width: 300px;
+  text-align: center;
+  animation: popUp 0.8s forwards;
+  z-index: 10;
+}
+.reveal-content {
+  background: #fff;
+  color: #333;
+  padding: 20px;
+  border-radius: 15px;
   font-size: 24px;
   font-weight: bold;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.3);
 }
 
-.notification-text p {
-  margin: 5px 0;
-  font-size: 18px;
+/* 游戏主界面 */
+.game-play-container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 20px;
+  height: calc(100vh - 80px);
+  display: flex;
+  flex-direction: column;
 }
 
-.notification-text .notification-detail {
-  font-size: 14px;
-  opacity: 0.9;
-  margin-top: 5px;
+.progress-bar {
+  height: 6px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 3px;
+  margin-bottom: 20px;
+  overflow: hidden;
 }
+.progress-fill { height: 100%; background: #67C23A; transition: width 0.3s; }
 
-.notification-content .coin-icon {
-  font-size: 20px;
+.game-status-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
 }
-
-.eco-coins-summary {
-  margin-top: 15px;
-}
-
-.eco-coins-success {
-  background-color: #f0f9eb;
-  border: 1px solid #c2e1a0;
-  border-radius: 8px;
-  padding: 12px;
+.timer {
+  font-size: 24px;
+  font-weight: bold;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  color: #67C23A;
+  gap: 5px;
+}
+.timer.urgent { color: #F56C6C; animation: pulse 0.5s infinite; }
+.score-display { font-size: 18px; }
+.score-value { font-weight: bold; font-size: 24px; color: #E6A23C; }
+.streak-badge {
+  background: #F56C6C;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 12px;
   font-weight: bold;
+  animation: bounce 0.5s;
 }
 
-.bg-decor {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
+.question-card {
+  background: #fff;
+  color: #333;
+  border-radius: 20px;
+  padding: 30px;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 40px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  transform: translateY(20px);
+  opacity: 0;
+  transition: all 0.5s;
 }
-.bg-decor .decor {
-  position: absolute;
-  width: 40px;
-  height: 40px;
-  opacity: 0.12;
-  animation: floatSoft 6s ease-in-out infinite;
+.question-card.card-enter { transform: translateY(0); opacity: 1; }
+.question-header { margin-bottom: 15px; display: flex; gap: 10px; }
+.q-tag, .diff-tag { font-size: 12px; padding: 2px 8px; background: #f0f2f5; border-radius: 4px; color: #909399; }
+.question-content h2 { font-size: 32px; margin: 0; }
+
+.options-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  flex: 1;
 }
-.bg-decor .decor.leaf { left: -10px; top: 20%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2367C23A' d='M12 2C7 6 6 10 6 14a6 6 0 0 0 12 0c0-4-1-8-6-12z'/%3E%3C/svg%3E") no-repeat center/contain; }
-.bg-decor .decor.recycle { right: -8px; top: 35%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23409EFF' d='M7 7l5-3 5 3-5 3-5-3zm0 6l5-3 5 3-5 3-5-3zm5 6l-5-3 5-3 5 3-5 3z'/%3E%3C/svg%3E") no-repeat center/contain; }
-.bg-decor .decor.drop { left: 40%; bottom: -10px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23A0CFFF' d='M12 2C9 6 6 9 6 13a6 6 0 0 0 12 0c0-4-3-7-6-11z'/%3E%3C/svg%3E") no-repeat center/contain; }
-
-@keyframes floatSoft {
-  0% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
-  100% { transform: translateY(0); }
-}
-</style>
-<style scoped>
-/* 移除平铺图标背景 */
-.icon-tiling { display: none; }
-
-/* 移除浮动垃圾层 */
-.float-trash-layer { display: none; }
-
-.interactive-trash-layer {
-  position: fixed;
-  inset: 0;
-  pointer-events: auto;
-  z-index: 1;
-}
-
-.trash-item {
-  position: absolute;
-  width: 42px;
-  height: 42px;
-  opacity: 0.9;
+.option-btn {
+  border: none;
+  border-radius: 15px;
+  background: rgba(255,255,255,0.9);
+  padding: 15px;
   cursor: pointer;
-  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.12));
-  animation: floatSlow 10s ease-in-out infinite;
-  background-repeat: no-repeat;
-  background-size: contain;
+  transition: transform 0.1s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.1);
 }
-.trash-item.plane { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23409EFF' d='M2 12l20-8-7 8 7 8-20-8z'/%3E%3C/svg%3E"); }
-.trash-item.can { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='8' y='5' width='8' height='14' rx='2' fill='%23f7c56b'/%3E%3Crect x='9' y='3' width='6' height='2' fill='%23d9a441'/%3E%3C/svg%3E"); }
-.trash-item.peel { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2367C23A' d='M12 4c2 2 3 4 3 6s-1 4-3 6c-2-2-3-4-3-6s1-4 3-6z'/%3E%3C/svg%3E"); }
-.trash-item.flyout { animation: flyOut 0.6s ease-in forwards; }
+.option-btn:active { transform: translateY(4px); box-shadow: none; }
+.option-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+.opt-icon { font-size: 32px; margin-bottom: 5px; }
+.opt-text { font-size: 16px; font-weight: bold; color: #333; }
 
-@keyframes floatSlow { 0% { transform: translateY(0) } 50% { transform: translateY(-6px) } 100% { transform: translateY(0) } }
-@keyframes flyOut { 0% { transform: translateY(0); opacity: 1 } 100% { transform: translateY(40px); opacity: 0 } }
+.option-btn.recyclable { color: #409EFF; }
+.option-btn.hazardous { color: #F56C6C; }
+.option-btn.kitchen { color: #67C23A; }
+.option-btn.other { color: #909399; }
 
-.trash-menu {
-  position: fixed;
-  width: 220px;
-  padding: 10px;
-  background: rgba(255,255,255,0.95);
-  border-radius: 12px;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.12);
-  z-index: 11;
-}
-.trash-menu-title { font-weight: 600; margin-bottom: 8px; color: #606266; }
-.trash-menu-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-
-.trash {
+/* 反馈遮罩 */
+.feedback-overlay {
   position: absolute;
-  width: 36px;
-  height: 36px;
-  opacity: 0.12;
-  animation: drift 14s linear infinite;
-  background-repeat: no-repeat;
-  background-size: contain;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 50;
+  animation: fadeIn 0.2s;
 }
-.trash.t1 { left: 8%; top: 20%; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2367C23A' d='M7 4h10l-1 16H8L7 4zm2-2h6v2H9z'/%3E%3C/svg%3E"); }
-.trash.t2 { left: 22%; top: 60%; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23409EFF' d='M12 3l5 5-5 5-5-5 5-5z'/%3E%3C/svg%3E"); animation-delay: 3s; }
-.trash.t3 { left: 68%; top: 28%; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='5' fill='%23f7c56b'/%3E%3C/svg%3E"); animation-delay: 6s; }
-.trash.t4 { left: 84%; top: 70%; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2313c2c2' d='M4 14l8-8 8 8H4z'/%3E%3C/svg%3E"); animation-delay: 1s; }
-.trash.t5 { left: 38%; top: 8%; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23a0cfff' d='M6 18l6-10 6 10H6z'/%3E%3C/svg%3E"); animation-delay: 9s; }
+.feedback-card {
+  background: #fff;
+  width: 80%;
+  max-width: 320px;
+  border-radius: 20px;
+  padding: 30px;
+  text-align: center;
+  color: #333;
+  animation: zoomIn 0.3s;
+}
+.feedback-icon { font-size: 50px; margin-bottom: 10px; }
+.feedback-card.correct .feedback-icon { color: #67C23A; }
+.feedback-card.wrong .feedback-icon { color: #F56C6C; }
+.feedback-msg { font-size: 14px; color: #666; margin: 5px 0; }
+.feedback-tip { font-size: 12px; color: #999; margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee; }
+.feedback-footer { margin-top: 20px; font-size: 12px; color: #bbb; }
 
-@keyframes drift {
-  0% { transform: translate3d(0,0,0) rotate(0deg); }
-  50% { transform: translate3d(20px,-10px,0) rotate(8deg); }
-  100% { transform: translate3d(0,0,0) rotate(0deg); }
+/* 结算界面 */
+.result-container {
+  height: calc(100vh - 80px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
 }
-.icon-tiling {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.08;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23606d7f' stroke-width='1'%3E%3Crect x='10' y='10' width='24' height='28' rx='4'/%3E%3Cpath d='M10 14h24M16 10v-6h12v6'/%3E%3Cpath d='M70 18l10 10-10 10-10-10 10-10'/%3E%3Ccircle cx='95' cy='95' r='14'/%3E%3Cpath d='M89 95h12M95 89v12'/%3E%3C/g%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 120px 120px;
+.result-card {
+  background: #fff;
+  color: #333;
+  width: 100%;
+  max-width: 400px;
+  border-radius: 25px;
+  padding: 40px 30px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.3);
 }
+.result-header h2 { margin: 0; font-size: 24px; }
+.result-score { font-size: 60px; font-weight: bold; color: #409EFF; margin: 10px 0; }
+.result-score .total { font-size: 18px; color: #999; font-weight: normal; }
 
-.float-trash-layer {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-}
+.stats-grid { display: flex; justify-content: space-around; margin: 30px 0; }
+.stat-item .stat-value { font-size: 20px; font-weight: bold; }
+.stat-item .stat-label { font-size: 12px; color: #999; }
+.stat-item.highlight .stat-value { color: #E6A23C; }
 
-.interactive-trash-layer {
-  position: fixed;
-  inset: 0;
-  pointer-events: auto;
-  z-index: 1;
-}
+.badges-earned { margin-bottom: 30px; }
+.badge-list { display: flex; justify-content: center; gap: 15px; margin-top: 10px; }
+.badge-item { display: flex; flex-direction: column; align-items: center; font-size: 12px; }
+.badge-img { font-size: 30px; margin-bottom: 5px; }
 
-.trash-item {
-  position: absolute;
-  width: 42px;
-  height: 42px;
-  opacity: 0.9;
-  cursor: pointer;
-  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.12));
-  animation: floatSlow 10s ease-in-out infinite;
-  background-repeat: no-repeat;
-  background-size: contain;
-}
-.trash-item.plane { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23409EFF' d='M2 12l20-8-7 8 7 8-20-8z'/%3E%3C/svg%3E"); }
-.trash-item.can { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='8' y='5' width='8' height='14' rx='2' fill='%23f7c56b'/%3E%3Crect x='9' y='3' width='6' height='2' fill='%23d9a441'/%3E%3C/svg%3E"); }
-.trash-item.peel { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2367C23A' d='M12 4c2 2 3 4 3 6s-1 4-3 6c-2-2-3-4-3-6s1-4 3-6z'/%3E%3C/svg%3E"); }
-.trash-item.flyout { animation: flyOut 0.6s ease-in forwards; }
+.result-actions { display: flex; flex-direction: column; gap: 15px; }
+.restart-btn { width: 100%; }
 
-@keyframes floatSlow { 0% { transform: translateY(0) } 50% { transform: translateY(-6px) } 100% { transform: translateY(0) } }
-@keyframes flyOut { 0% { transform: translateY(0); opacity: 1 } 100% { transform: translateY(40px); opacity: 0 } }
+/* 动画 */
+@keyframes shake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
+@keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+@keyframes popUp { 0% { transform: translateY(50px) scale(0.5); opacity: 0; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+@keyframes zoomIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes fadeIn { 0% { opacity: 0; } 100% { opacity: 1; } }
 
-.trash-menu {
-  position: fixed;
-  width: 220px;
-  padding: 10px;
-  background: rgba(255,255,255,0.95);
-  border-radius: 12px;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.12);
-  z-index: 11;
-}
-.trash-menu-title { font-weight: 600; margin-bottom: 8px; color: #606266; }
-.trash-menu-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-
-.trash {
-  position: absolute;
-  width: 36px;
-  height: 36px;
-  opacity: 0.12;
-  animation: drift 14s linear infinite;
-  background-repeat: no-repeat;
-  background-size: contain;
-}
-.trash.t1 { left: 8%; top: 20%; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2367C23A' d='M7 4h10l-1 16H8L7 4zm2-2h6v2H9z'/%3E%3C/svg%3E"); }
-.trash.t2 { left: 22%; top: 60%; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23409EFF' d='M12 3l5 5-5 5-5-5 5-5z'/%3E%3C/svg%3E"); animation-delay: 3s; }
-.trash.t3 { left: 68%; top: 28%; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='5' fill='%23f7c56b'/%3E%3C/svg%3E"); animation-delay: 6s; }
-.trash.t4 { left: 84%; top: 70%; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2313c2c2' d='M4 14l8-8 8 8H4z'/%3E%3C/svg%3E"); animation-delay: 1s; }
-.trash.t5 { left: 38%; top: 8%; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23a0cfff' d='M6 18l6-10 6 10H6z'/%3E%3C/svg%3E"); animation-delay: 9s; }
-
-@keyframes drift {
-  0% { transform: translate3d(0,0,0) rotate(0deg); }
-  50% { transform: translate3d(20px,-10px,0) rotate(8deg); }
-  100% { transform: translate3d(0,0,0) rotate(0deg); }
-}
-
-.blind-box::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background:
-    radial-gradient(1200px 600px at 20% -10%, rgba(103, 194, 58, 0.08), transparent 60%),
-    radial-gradient(1000px 500px at 100% 10%, rgba(64, 158, 255, 0.08), transparent 60%),
-    radial-gradient(800px 400px at 50% 120%, rgba(255, 211, 145, 0.08), transparent 60%);
-  pointer-events: none;
-  z-index: -1;
-}
-
-.theme-easy {
-  background: linear-gradient(180deg, #E8F5E9 0%, #F1F8E9 100%);
-}
-
-.theme-medium {
-  background: linear-gradient(180deg, #E0F7FA 0%, #E3F2FD 100%);
-}
-
-.theme-hard {
-  background: linear-gradient(180deg, #E3F2FD 0%, #E1F5FE 100%);
-}
-.fab-knowledge {
-  position: fixed;
-  right: 18px;
-  bottom: 18px;
-  z-index: 10;
-  box-shadow: 0 6px 16px rgba(103, 194, 58, 0.3);
-  animation: pulseOutline 2s ease-in-out infinite;
-}
-
-.fab-egg {
-  position: fixed;
-  left: 18px;
-  bottom: 18px;
-  z-index: 10;
-  box-shadow: 0 6px 16px rgba(64, 158, 255, 0.3);
-  animation: pulseOutline 2.4s ease-in-out infinite;
-}
-
-.progress-fab {
-  position: fixed;
-  left: 18px;
-  bottom: 76px;
-  z-index: 9;
-  width: 140px;
-  padding: 8px 10px;
-  background: rgba(255,255,255,0.8);
-  border-radius: 12px;
-  box-shadow: 0 6px 16px rgba(0,0,0,0.08);
-}
-
-.inline-tip { margin-left: 8px; }
-
-.new-badges .badge-tag {
-  animation: badgeFlyIn 600ms ease-out both;
-}
-@keyframes badgeFlyIn {
-  0% { opacity: 0; transform: translate3d(20px, -20px, 0) scale(0.9); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-}
-.icon-tiling {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
-  opacity: 0.08;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23606d7f' stroke-width='1'%3E%3Crect x='10' y='10' width='24' height='28' rx='4'/%3E%3Cpath d='M10 14h24M16 10v-6h12v6'/%3E%3Cpath d='M70 18l10 10-10 10-10-10 10-10'/%3E%3Ccircle cx='95' cy='95' r='14'/%3E%3Cpath d='M89 95h12M95 89v12'/%3E%3C/g%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 120px 120px;
-}
-
-.float-trash-layer {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
-}
-.interactive-trash-layer {
-  position: fixed;
-  inset: 0;
-  pointer-events: auto;
-  z-index: 1;
-}
-
-.trash.t5 { left: 38%; top: 8%; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23a0cfff' d='M6 18l6-10 6 10H6z'/%3E%3C/svg%3E"); animation-delay: 9s; }
-
-@keyframes drift {
-  0% { transform: translate3d(0,0,0) rotate(0deg); }
-  50% { transform: translate3d(20px,-10px,0) rotate(8deg); }
-  100% { transform: translate3d(0,0,0) rotate(0deg); }
-}
-
-@keyframes pulseOutline {
-  0% { box-shadow: 0 0 0 0 rgba(64, 158, 255, 0.3); }
-  70% { box-shadow: 0 0 0 12px rgba(64, 158, 255, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(64, 158, 255, 0); }
-}
+/* 错题本 */
+.wrong-list { padding: 10px; }
+.wrong-item { background: #f9f9f9; padding: 15px; border-radius: 8px; margin-bottom: 10px; }
+.wrong-q { font-weight: bold; margin-bottom: 5px; }
+.wrong-a { font-size: 14px; margin-bottom: 5px; }
+.wrong-tip { font-size: 12px; color: #666; }
 </style>

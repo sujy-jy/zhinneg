@@ -1,19 +1,34 @@
 package com.atguigu.zhinenglajifenleizhushousheji.service;
 
+import com.atguigu.zhinenglajifenleizhushousheji.entity.Activity;
+import com.atguigu.zhinenglajifenleizhushousheji.entity.ActivitySignup;
+import com.atguigu.zhinenglajifenleizhushousheji.entity.Announcement;
 import com.atguigu.zhinenglajifenleizhushousheji.entity.Community;
 import com.atguigu.zhinenglajifenleizhushousheji.entity.CommunityStats;
+import com.atguigu.zhinenglajifenleizhushousheji.entity.User;
+import com.atguigu.zhinenglajifenleizhushousheji.repository.ActivityRepository;
+import com.atguigu.zhinenglajifenleizhushousheji.repository.ActivitySignupRepository;
+import com.atguigu.zhinenglajifenleizhushousheji.repository.AnnouncementRepository;
 import com.atguigu.zhinenglajifenleizhushousheji.repository.CommunityRepository;
 import com.atguigu.zhinenglajifenleizhushousheji.repository.CommunityStatsRepository;
 import com.atguigu.zhinenglajifenleizhushousheji.repository.GarbageRecordRepository;
+import com.atguigu.zhinenglajifenleizhushousheji.repository.UserRepository;
 import com.atguigu.zhinenglajifenleizhushousheji.vo.CommunityVO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -29,6 +44,18 @@ public class CommunityService {
     
     @Autowired
     private GarbageRecordRepository garbageRecordRepository;
+
+    @Autowired
+    private ActivityRepository activityRepository;
+
+    @Autowired
+    private ActivitySignupRepository activitySignupRepository;
+
+    @Autowired
+    private AnnouncementRepository announcementRepository;
+
+    @Autowired
+    private UserRepository userRepository;
 
     /**
      * 获取所有社区
@@ -58,6 +85,7 @@ public class CommunityService {
             // 如果有多个同名社区，使用第一个
             Community community = communityList.get(0);
             communityVO.setSuccess(true);
+            communityVO.setId(community.getId());
             communityVO.setCommunityName(community.getCommunityName());
             communityVO.setAddress(community.getAddress());
             communityVO.setContactInfo(community.getContactInfo());
@@ -133,6 +161,7 @@ public class CommunityService {
             }
             Community community = opt.get();
             communityVO.setSuccess(true);
+            communityVO.setId(community.getId());
             communityVO.setCommunityName(community.getCommunityName());
             communityVO.setAddress(community.getAddress());
             communityVO.setContactInfo(community.getContactInfo());
@@ -245,5 +274,112 @@ public class CommunityService {
     public Community getCommunityById(Long id) {
         Optional<Community> opt = communityRepository.findById(id);
         return opt.orElse(null);
+    }
+
+    public Page<Activity> getActivities(Long communityId, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("startTime").descending());
+        Page<Activity> activities = activityRepository.findByCommunityIdOrderByStartTimeDesc(communityId, pageable);
+        activities.getContent().forEach(this::refreshActivityStatus);
+        return activities;
+    }
+
+    public Page<Announcement> getAnnouncements(Long communityId, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return announcementRepository.findByCommunityIdOrderByIsTopDescPublishTimeDesc(communityId, pageable);
+    }
+
+    @Transactional
+    public Map<String, Object> signupActivity(Long userId, Long activityId) {
+        // 检查活动是否存在
+        Optional<Activity> activityOpt = activityRepository.findById(activityId);
+        if (!activityOpt.isPresent()) {
+            throw new RuntimeException("活动不存在");
+        }
+        Activity activity = activityOpt.get();
+        
+        // 检查活动状态
+        if (activity.getStatus() == 2 || activity.getEndTime().isBefore(LocalDateTime.now())) {
+            throw new RuntimeException("活动已结束");
+        }
+        
+        // 检查人数限制
+        if (activity.getMaxParticipants() > 0) {
+            long count = activitySignupRepository.countByActivityId(activityId);
+            if (count >= activity.getMaxParticipants()) {
+                throw new RuntimeException("活动名额已满");
+            }
+        }
+        
+        // 检查是否已报名
+        Optional<ActivitySignup> signupOpt = activitySignupRepository.findByActivityIdAndUserId(activityId, userId);
+        if (signupOpt.isPresent()) {
+            throw new RuntimeException("您已报名该活动");
+        }
+        
+        ActivitySignup signup = new ActivitySignup(activityId, userId);
+        activitySignupRepository.save(signup);
+        
+        return Map.of("success", true, "message", "报名成功");
+    }
+
+    /**
+     * 活动打卡
+     */
+    @Transactional
+    public void checkInActivity(Long userId, Long activityId, String proofUrl) {
+        ActivitySignup signup = activitySignupRepository.findByActivityIdAndUserId(activityId, userId)
+                .orElseThrow(() -> new RuntimeException("您未报名该活动"));
+        
+        if (signup.getStatus() != 0) {
+             throw new RuntimeException("无需重复打卡或状态不正确");
+        }
+        
+        // 检查活动时间，允许在活动开始后打卡
+        Activity activity = activityRepository.findById(activityId).orElseThrow();
+        if (LocalDateTime.now().isBefore(activity.getStartTime())) {
+            throw new RuntimeException("活动尚未开始，无法打卡");
+        }
+        
+        signup.setCheckInTime(LocalDateTime.now());
+        signup.setCheckInProof(proofUrl);
+        signup.setStatus(1); // 已签到，待审核
+        activitySignupRepository.save(signup);
+    }
+
+    public Map<String, Object> cancelSignup(Long userId, Long activityId) {
+        Optional<ActivitySignup> existing = activitySignupRepository.findByActivityIdAndUserId(activityId, userId);
+        if (!existing.isPresent()) {
+            throw new RuntimeException("未找到报名记录");
+        }
+        ActivitySignup signup = existing.get();
+        if (signup.getStatus() != null && signup.getStatus() == 2) {
+            throw new RuntimeException("报名已取消");
+        }
+        signup.setStatus(2);
+        activitySignupRepository.save(signup);
+        return Map.of("success", true);
+    }
+
+    public Map<String, Object> getSignupStatus(Long userId, Long activityId) {
+        Optional<ActivitySignup> existing = activitySignupRepository.findByActivityIdAndUserId(activityId, userId);
+        boolean signed = existing.isPresent() && (existing.get().getStatus() == null || existing.get().getStatus() != 4);
+        Integer status = existing.isPresent() ? existing.get().getStatus() : -1;
+        return Map.of("success", true, "signed", signed, "status", status);
+    }
+
+    private void refreshActivityStatus(Activity activity) {
+        LocalDateTime now = LocalDateTime.now();
+        Integer newStatus;
+        if (activity.getEndTime() != null && now.isAfter(activity.getEndTime())) {
+            newStatus = 2;
+        } else if (activity.getStartTime() != null && (now.isAfter(activity.getStartTime()) || now.isEqual(activity.getStartTime()))) {
+            newStatus = 1;
+        } else {
+            newStatus = 0;
+        }
+        if (activity.getStatus() == null || !activity.getStatus().equals(newStatus)) {
+            activity.setStatus(newStatus);
+            activityRepository.save(activity);
+        }
     }
 }

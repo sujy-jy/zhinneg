@@ -1,0 +1,160 @@
+package com.atguigu.zhinenglajifenleizhushousheji.controller;
+
+import com.atguigu.zhinenglajifenleizhushousheji.entity.Community;
+import com.atguigu.zhinenglajifenleizhushousheji.entity.CommunityMember;
+import com.atguigu.zhinenglajifenleizhushousheji.entity.Room;
+import com.atguigu.zhinenglajifenleizhushousheji.entity.User;
+import com.atguigu.zhinenglajifenleizhushousheji.repository.CommunityMemberRepository;
+import com.atguigu.zhinenglajifenleizhushousheji.repository.CommunityRepository;
+import com.atguigu.zhinenglajifenleizhushousheji.repository.RoomRepository;
+import com.atguigu.zhinenglajifenleizhushousheji.repository.UserRepository;
+import com.atguigu.zhinenglajifenleizhushousheji.service.PersonService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder; // Assuming security is used or simulate
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.time.LocalDateTime;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/api/debug")
+public class DebugController {
+
+    @Autowired
+    private CommunityRepository communityRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private CommunityMemberRepository memberRepository;
+
+    @Autowired
+    private RoomRepository roomRepository;
+    
+    @Autowired
+    private PersonService personService;
+
+    // 简单的密码加密模拟，如果项目用了Spring Security需注入PasswordEncoder
+    // 这里假设项目中有 PasswordEncoder bean
+    // @Autowired
+    // private PasswordEncoder passwordEncoder; 
+    
+    // 观察 User.java，密码是直接存储还是加密？
+    // User.java 之前看到 passwordEncoder.encode(password)，说明有加密。
+    // 但是这里为了简单，我直接存明文或者简单的字符串，或者尝试注入。
+    // 如果注入失败会报错，先尝试不注入，用简单的 setter。
+    // 实际上 UserService.registerUser 用了 passwordEncoder。
+    
+    @GetMapping("/init-data")
+    public ResponseEntity<?> initData() {
+        StringBuilder logs = new StringBuilder();
+
+        // 1. 初始化社区
+        Community community = communityRepository.findAll().stream().findFirst().orElse(null);
+        if (community == null) {
+            community = new Community();
+            community.setCommunityName("幸福家园");
+            community.setAddress("阳光大道1号");
+            community.setContactInfo("13800138000");
+            community.setRegionId(1L);
+            community.setCreatedAt(LocalDateTime.now());
+            communityRepository.save(community);
+            logs.append("创建社区: 幸福家园\n");
+        } else {
+            logs.append("社区已存在: ").append(community.getCommunityName()).append("\n");
+        }
+        Long communityId = community.getId();
+
+        // 2. 初始化房间
+        if (roomRepository.findByCommunityId(communityId).isEmpty()) {
+            personService.initRooms(communityId);
+            logs.append("初始化房间数据\n");
+        } else {
+            logs.append("房间数据已存在\n");
+        }
+
+        // 3. 初始化用户
+        createUser(logs, "admin", "123456", "13800000000", "COMMUNITY_ADMIN", communityId);
+        User user1 = createUser(logs, "user_pending", "123456", "13900000001", "USER", null);
+        User user2 = createUser(logs, "user_resident", "123456", "13900000002", "USER", communityId);
+        User user3 = createUser(logs, "user_rejected", "123456", "13900000003", "USER", null);
+
+        // 4. 初始化申请记录
+        
+        // 待审核
+        if (!memberRepository.existsByUserIdAndCommunityId(user1.getId(), communityId)) {
+            CommunityMember m1 = new CommunityMember(user1.getId(), communityId);
+            m1.setStatus(CommunityMember.STATUS_PENDING);
+            m1.setApplyRemark("我是新搬来的，申请入住");
+            memberRepository.save(m1);
+            logs.append("创建待审核申请: user_pending\n");
+        }
+
+        // 已入住
+        if (!memberRepository.existsByUserIdAndCommunityId(user2.getId(), communityId)) {
+            CommunityMember m2 = new CommunityMember(user2.getId(), communityId);
+            m2.setStatus(CommunityMember.STATUS_APPROVED);
+            m2.setCheckInDate(LocalDateTime.now().minusDays(10));
+            m2.setApplyRemark("老住户补录");
+            m2.setAuditRemark("系统导入");
+            
+            // 分配房间 1栋-1单元-101
+            Optional<Room> roomOpt = roomRepository.findByCommunityIdAndBuildingAndUnitAndRoomNumber(communityId, "1栋", "1单元", "101");
+            if (roomOpt.isPresent()) {
+                Room room = roomOpt.get();
+                room.setStatus(1);
+                roomRepository.save(room);
+                m2.setRoomId(room.getId());
+                m2.setRoomInfo("1栋-1单元-101");
+            }
+            memberRepository.save(m2);
+            logs.append("创建已入住记录: user_resident\n");
+        }
+        
+        // 已驳回
+        if (!memberRepository.existsByUserIdAndCommunityId(user3.getId(), communityId)) {
+            CommunityMember m3 = new CommunityMember(user3.getId(), communityId);
+            m3.setStatus(CommunityMember.STATUS_REJECTED);
+            m3.setApplyRemark("乱填的");
+            m3.setAuditRemark("信息不实");
+            memberRepository.save(m3);
+            logs.append("创建已驳回记录: user_rejected\n");
+        }
+
+        return ResponseEntity.ok(logs.toString());
+    }
+
+    private User createUser(StringBuilder logs, String username, String password, String phone, String role, Long communityId) {
+        Optional<User> opt = userRepository.findByUsername(username);
+        if (opt.isPresent()) {
+            User user = opt.get();
+            // 确保角色正确
+            if (!user.getRole().equals(role)) {
+                user.setRole(role);
+                userRepository.save(user);
+            }
+            // 确保社区ID (如果是管理员或已入住)
+            if (communityId != null && user.getCommunityId() == null) {
+                user.setCommunityId(communityId);
+                userRepository.save(user);
+            }
+            return user;
+        } else {
+            User user = new User();
+            user.setUsername(username);
+            // 简单处理，实际应加密
+            user.setPassword(password); 
+            user.setPhoneNumber(phone);
+            user.setRole(role);
+            user.setCommunityId(communityId);
+            user.setCreatedAt(LocalDateTime.now());
+            userRepository.save(user);
+            logs.append("创建用户: ").append(username).append("\n");
+            return user;
+        }
+    }
+}

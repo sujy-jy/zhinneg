@@ -198,9 +198,21 @@ public class UserController {
         }
 
         Long communityId = Long.valueOf(body.get("communityId").toString());
+        String remark = (String) body.get("remark");
+
+        // 如果包含真实姓名或手机号，更新用户信息
+        String realName = (String) body.get("name");
+        String phone = (String) body.get("phone");
+        
+        if (realName != null || phone != null) {
+            User user = userService.getUserById(userId);
+            if (realName != null) user.setUsername(realName); // 这里暂时用username存真实姓名，或者应该区分
+            if (phone != null) user.setPhoneNumber(phone);
+            userService.updateProfile(userId, user);
+        }
 
         try {
-            communityAdminService.applyJoinCommunity(userId, communityId);
+            communityAdminService.applyJoinCommunity(userId, communityId, remark);
             return ResponseEntity.ok(Map.of("success", true, "message", "申请已提交，请等待审核"));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));

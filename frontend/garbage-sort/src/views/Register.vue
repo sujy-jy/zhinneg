@@ -14,7 +14,7 @@
       
       <el-card class="register-card">
         <div slot="header">
-          <h2>智能垃圾分类助手</h2>
+          <h2>绿源智分</h2>
         </div>
         <el-form :model="registerForm" :rules="registerRules" ref="registerForm" class="register-form">
           <el-form-item label="用户名" prop="username">

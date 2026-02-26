@@ -44,6 +44,11 @@ public class CommunityMember {
     private LocalDateTime applyTime;
     
     /**
+     * 申请备注
+     */
+    private String applyRemark;
+
+    /**
      * 审核时间
      */
     @Column(name = "audit_time")
@@ -54,6 +59,46 @@ public class CommunityMember {
      */
     @Column(name = "audit_remark")
     private String auditRemark;
+
+    /**
+     * 房间ID
+     */
+    private Long roomId;
+
+    /**
+     * 房间信息快照（楼栋-单元-房号）
+     */
+    private String roomInfo;
+
+    /**
+     * 紧急联系人
+     */
+    private String emergencyContact;
+
+    /**
+     * 紧急联系电话
+     */
+    private String emergencyPhone;
+
+    /**
+     * 入住时间
+     */
+    private LocalDateTime checkInDate;
+
+    /**
+     * 退房时间
+     */
+    private LocalDateTime checkOutDate;
+
+    /**
+     * 标签（逗号分隔）
+     */
+    private String tags;
+
+    /**
+     * 是否冻结
+     */
+    private Boolean isFrozen = false;
     
     /**
      * 创建时间
@@ -125,7 +170,15 @@ public class CommunityMember {
     public void setApplyTime(LocalDateTime applyTime) {
         this.applyTime = applyTime;
     }
-    
+
+    public String getApplyRemark() {
+        return applyRemark;
+    }
+
+    public void setApplyRemark(String applyRemark) {
+        this.applyRemark = applyRemark;
+    }
+
     public LocalDateTime getAuditTime() {
         return auditTime;
     }
@@ -149,15 +202,79 @@ public class CommunityMember {
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
-    
+
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
-    
+
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
-    
+
+    public Long getRoomId() {
+        return roomId;
+    }
+
+    public void setRoomId(Long roomId) {
+        this.roomId = roomId;
+    }
+
+    public String getRoomInfo() {
+        return roomInfo;
+    }
+
+    public void setRoomInfo(String roomInfo) {
+        this.roomInfo = roomInfo;
+    }
+
+    public String getEmergencyContact() {
+        return emergencyContact;
+    }
+
+    public void setEmergencyContact(String emergencyContact) {
+        this.emergencyContact = emergencyContact;
+    }
+
+    public String getEmergencyPhone() {
+        return emergencyPhone;
+    }
+
+    public void setEmergencyPhone(String emergencyPhone) {
+        this.emergencyPhone = emergencyPhone;
+    }
+
+    public LocalDateTime getCheckInDate() {
+        return checkInDate;
+    }
+
+    public void setCheckInDate(LocalDateTime checkInDate) {
+        this.checkInDate = checkInDate;
+    }
+
+    public LocalDateTime getCheckOutDate() {
+        return checkOutDate;
+    }
+
+    public void setCheckOutDate(LocalDateTime checkOutDate) {
+        this.checkOutDate = checkOutDate;
+    }
+
+    public String getTags() {
+        return tags;
+    }
+
+    public void setTags(String tags) {
+        this.tags = tags;
+    }
+
+    public Boolean getIsFrozen() {
+        return isFrozen;
+    }
+
+    public void setIsFrozen(Boolean isFrozen) {
+        this.isFrozen = isFrozen;
+    }
+
     /**
      * 获取状态文本
      */

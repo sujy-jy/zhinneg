@@ -163,4 +163,58 @@ public class VirtualTransactionService {
             return 0.0;
         }
     }
+
+    /**
+     * 积分兑换环保币
+     * @param userId 用户ID
+     * @param points 消耗的积分
+     * @return 交易结果
+     */
+    @Transactional
+    public VirtualTransaction exchangePointsToCoins(Long userId, Integer points) {
+        try {
+            if (points <= 0) {
+                log.warn("兑换积分必须大于0");
+                return null;
+            }
+
+            // 1. 检查积分余额
+            Integer currentPoints = getTotalPointsByUserId(userId);
+            if (currentPoints < points) {
+                log.warn("用户 {} 积分不足，当前积分: {}，需要积分: {}", userId, currentPoints, points);
+                return null;
+            }
+
+            // 2. 计算获得的环保币 (假设比例 10积分 = 1环保币)
+            Integer coins = points / 10;
+            if (coins <= 0) {
+                 log.warn("兑换积分太少，无法获得环保币");
+                 return null;
+            }
+
+            // 3. 增加环保币
+            boolean addSuccess = virtualWalletService.addBalance(userId, coins);
+            if (!addSuccess) {
+                log.warn("增加用户 {} 环保币失败", userId);
+                return null;
+            }
+
+            // 4. 创建交易记录
+            VirtualTransaction transaction = new VirtualTransaction();
+            transaction.setUserId(userId);
+            transaction.setProductId(0L); // 0表示系统/兑换
+            transaction.setProductName("积分兑换环保币");
+            transaction.setAmount(-coins); // 负消费 = 获得
+            transaction.setPointsEarned(-points); // 负积分 = 消耗
+            transaction.setCarbonReduction(0.0);
+            transaction.setTransactionTime(java.time.LocalDateTime.now());
+            // status default SUCCESS (in entity definition)
+
+            // 5. 保存记录
+            return virtualTransactionRepository.save(transaction);
+        } catch (Exception e) {
+            log.error("用户 {} 积分兑换失败", userId, e);
+            return null;
+        }
+    }
 }

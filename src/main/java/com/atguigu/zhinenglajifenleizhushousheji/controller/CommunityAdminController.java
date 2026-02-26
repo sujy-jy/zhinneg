@@ -76,6 +76,24 @@ public class CommunityAdminController {
         return communityAdminService.getAnnouncements(communityId, page, size);
     }
 
+    @DeleteMapping("/announcement/{id}")
+    public ResponseEntity<?> deleteAnnouncement(
+            @PathVariable Long id,
+            @RequestParam Long communityId) {
+        try {
+            communityAdminService.deleteAnnouncement(communityId, id);
+            return ResponseEntity.ok(Map.of("success", true));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));
+        }
+    }
+
+    @DeleteMapping("/clear-data")
+    public ResponseEntity<?> clearData() {
+        communityAdminService.clearActivitiesAndAnnouncements();
+        return ResponseEntity.ok(Map.of("success", true, "message", "数据已清除"));
+    }
+
     // 发布活动
     @PostMapping("/activity")
     public Activity createActivity(@RequestBody Activity activity) {
@@ -89,6 +107,59 @@ public class CommunityAdminController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
         return communityAdminService.getActivities(communityId, page, size);
+    }
+
+    @DeleteMapping("/activity/{id}")
+    public ResponseEntity<?> deleteActivity(
+            @PathVariable Long id,
+            @RequestParam Long communityId) {
+        try {
+            communityAdminService.deleteActivity(communityId, id);
+            return ResponseEntity.ok(Map.of("success", true));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));
+        }
+    }
+
+    @PutMapping("/activity/{id}")
+    public ResponseEntity<?> updateActivity(
+            @PathVariable Long id,
+            @RequestBody Activity activity) {
+        try {
+            Long communityId = activity.getCommunityId();
+            if (communityId == null) {
+                return ResponseEntity.badRequest().body(Map.of("success", false, "message", "缺少社区ID"));
+            }
+            Activity updated = communityAdminService.updateActivity(communityId, id, activity);
+            return ResponseEntity.ok(updated);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));
+        }
+    }
+
+    // 获取待审核的活动打卡
+    @GetMapping("/activity/check-ins")
+    public ResponseEntity<?> getPendingActivityCheckIns(@RequestParam Long communityId) {
+        try {
+            return ResponseEntity.ok(communityAdminService.getPendingActivityCheckIns(communityId));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));
+        }
+    }
+
+    // 审核活动打卡
+    @PostMapping("/activity/check-in/audit")
+    public ResponseEntity<?> auditActivityCheckIn(@RequestBody Map<String, Object> body) {
+        try {
+            Long signupId = Long.valueOf(body.get("signupId").toString());
+            boolean approved = (boolean) body.get("approved");
+            String rejectReason = (String) body.get("rejectReason");
+            
+            communityAdminService.auditActivityCheckIn(signupId, approved, rejectReason);
+            return ResponseEntity.ok(Map.of("success", true));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));
+        }
     }
 
     // --- 积分商品管理 ---

@@ -23,6 +23,7 @@ import UpcycleComments from '@/views/UpcycleComments.vue'
 import AppointmentAdmin from '@/views/AppointmentAdmin.vue'
 import GovDashboard from '@/views/GovDashboard.vue'
 import SuperAdminHome from '@/views/SuperAdminHome.vue'
+import Profile from '@/views/Profile.vue'
 
 const routes = [
   {
@@ -103,6 +104,11 @@ const routes = [
     path: '/settings',
     name: 'Settings',
     component: Settings
+  },
+  {
+    path: '/profile',
+    name: 'Profile',
+    component: Profile
   },
   {
     path: '/virtual-wallet',
@@ -187,8 +193,6 @@ router.beforeEach((to, from, next) => {
     } else {
       next('/home')
     }
-  } else if (to.path === '/community' && role !== 'COMMUNITY_ADMIN') {
-    next('/home')
   } else if (to.path === '/gov-dashboard' && role !== 'COMMUNITY_ADMIN') {
     next('/home')
   } else if (to.path.startsWith('/admin') && role !== 'COMMUNITY_ADMIN') {

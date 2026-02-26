@@ -1,6 +1,6 @@
 <template>
   <div class="settings">
-    <el-page-header content="系统设置" />
+    <el-page-header content="系统设置" @back="goBack" />
     <el-card class="card">
       <template #header>
         <div class="card-header">系统配置</div>
@@ -31,15 +31,21 @@
 
 <script>
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { systemAPI } from '@/api/garbage'
 import { ElMessage } from 'element-plus'
 
 export default {
   name: 'Settings',
   setup() {
+    const router = useRouter()
     const config = ref(null)
     const threshold = ref(0.8)
     const version = ref('')
+    
+    const goBack = () => {
+      router.back()
+    }
     
     const loadConfig = async () => {
       try {
@@ -79,7 +85,7 @@ export default {
       }
     }
     
-    return { config, threshold, version, loadConfig, updateThreshold, cleanCache, checkVersion }
+    return { config, threshold, version, loadConfig, updateThreshold, cleanCache, checkVersion, goBack }
   }
 }
 </script>

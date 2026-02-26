@@ -19,8 +19,14 @@ public class ActivitySignup {
     @Column(name = "signup_time")
     private LocalDateTime signupTime;
 
+    @Column(name = "check_in_time")
+    private LocalDateTime checkInTime;
+
+    @Column(name = "check_in_proof", columnDefinition = "TEXT")
+    private String checkInProof;
+
     @Column
-    private Integer status; // 0-已报名, 1-已签到, 2-已取消
+    private Integer status; // 0-已报名, 1-已签到(待审核), 2-已通过(发放奖励), 3-已拒绝, 4-已取消
 
     // Constructors
     public ActivitySignup() {
@@ -65,6 +71,22 @@ public class ActivitySignup {
 
     public void setSignupTime(LocalDateTime signupTime) {
         this.signupTime = signupTime;
+    }
+
+    public LocalDateTime getCheckInTime() {
+        return checkInTime;
+    }
+
+    public void setCheckInTime(LocalDateTime checkInTime) {
+        this.checkInTime = checkInTime;
+    }
+
+    public String getCheckInProof() {
+        return checkInProof;
+    }
+
+    public void setCheckInProof(String checkInProof) {
+        this.checkInProof = checkInProof;
     }
 
     public Integer getStatus() {

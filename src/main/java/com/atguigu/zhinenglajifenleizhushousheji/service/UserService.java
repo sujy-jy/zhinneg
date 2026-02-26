@@ -111,4 +111,27 @@ public class UserService {
         Optional<User> userOptional = userRepository.findByUsername(username);
         return userOptional.orElse(null);
     }
+
+    /**
+     * 更新用户信息
+     *
+     * @param userId      用户ID
+     * @param updatedUser 更新的用户信息
+     * @return 更新后的用户
+     */
+    public User updateProfile(Long userId, User updatedUser) {
+        User user = getUserById(userId);
+        if (user == null) {
+            throw new RuntimeException("用户不存在");
+        }
+
+        if (updatedUser.getUsername() != null) {
+            user.setUsername(updatedUser.getUsername());
+        }
+        if (updatedUser.getPhoneNumber() != null) {
+            user.setPhoneNumber(updatedUser.getPhoneNumber());
+        }
+
+        return userRepository.save(user);
+    }
 }

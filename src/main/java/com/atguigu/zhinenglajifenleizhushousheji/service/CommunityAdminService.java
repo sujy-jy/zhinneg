@@ -14,6 +14,8 @@ import com.atguigu.zhinenglajifenleizhushousheji.repository.DisposalPointReposit
 import com.atguigu.zhinenglajifenleizhushousheji.repository.GarbageRecordRepository;
 import com.atguigu.zhinenglajifenleizhushousheji.repository.GreenProductRepository;
 import com.atguigu.zhinenglajifenleizhushousheji.repository.UserRepository;
+import com.atguigu.zhinenglajifenleizhushousheji.entity.ActivitySignup;
+import com.atguigu.zhinenglajifenleizhushousheji.repository.ActivitySignupRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -55,6 +57,9 @@ public class CommunityAdminService {
 
     @Autowired
     private CommunityMemberRepository communityMemberRepository;
+
+    @Autowired
+    private ActivitySignupRepository activitySignupRepository;
 
     // ==================== 成员管理 ====================
 
@@ -187,9 +192,10 @@ public class CommunityAdminService {
      *
      * @param userId      用户ID
      * @param communityId 社区ID
+     * @param remark      申请备注
      */
     @Transactional
-    public void applyJoinCommunity(Long userId, Long communityId) {
+    public void applyJoinCommunity(Long userId, Long communityId, String remark) {
         // 检查是否已申请
         if (communityMemberRepository.existsByUserIdAndCommunityId(userId, communityId)) {
             throw new RuntimeException("您已申请加入该社区，请勿重复申请");
@@ -204,6 +210,7 @@ public class CommunityAdminService {
 
         // 创建申请记录
         CommunityMember member = new CommunityMember(userId, communityId);
+        member.setApplyRemark(remark);
         communityMemberRepository.save(member);
     }
 
@@ -305,6 +312,18 @@ public class CommunityAdminService {
         return announcementRepository.findByCommunityIdOrderByIsTopDescPublishTimeDesc(communityId, pageable);
     }
 
+    public void deleteAnnouncement(Long communityId, Long announcementId) {
+        Optional<Announcement> opt = announcementRepository.findById(announcementId);
+        if (!opt.isPresent()) {
+            throw new RuntimeException("公告不存在");
+        }
+        Announcement announcement = opt.get();
+        if (!announcement.getCommunityId().equals(communityId)) {
+            throw new RuntimeException("无权限删除该公告");
+        }
+        announcementRepository.deleteById(announcementId);
+    }
+
     /**
      * 发布活动
      */
@@ -322,6 +341,107 @@ public class CommunityAdminService {
     public Page<Activity> getActivities(Long communityId, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("startTime").descending());
         return activityRepository.findByCommunityIdOrderByStartTimeDesc(communityId, pageable);
+    }
+
+    public void deleteActivity(Long communityId, Long activityId) {
+        Optional<Activity> opt = activityRepository.findById(activityId);
+        if (!opt.isPresent()) {
+            throw new RuntimeException("活动不存在");
+        }
+        Activity activity = opt.get();
+        if (!activity.getCommunityId().equals(communityId)) {
+            throw new RuntimeException("无权限删除该活动");
+        }
+        activityRepository.deleteById(activityId);
+    }
+
+    /**
+     * 更新活动
+     */
+    public Activity updateActivity(Long communityId, Long activityId, Activity input) {
+        Optional<Activity> opt = activityRepository.findById(activityId);
+        if (!opt.isPresent()) {
+            throw new RuntimeException("活动不存在");
+        }
+        Activity activity = opt.get();
+        if (!activity.getCommunityId().equals(communityId)) {
+            throw new RuntimeException("无权限修改该活动");
+        }
+        activity.setTitle(input.getTitle());
+        activity.setDescription(input.getDescription());
+        activity.setLocation(input.getLocation());
+        activity.setStartTime(input.getStartTime());
+        activity.setEndTime(input.getEndTime());
+        activity.setMaxParticipants(input.getMaxParticipants());
+        activity.setRewardPoints(input.getRewardPoints());
+        // status 可以在这里更新，也可以单独接口
+        if (input.getStatus() != null) {
+            activity.setStatus(input.getStatus());
+        }
+        return activityRepository.save(activity);
+    }
+
+    /**
+     * 获取待审核的活动打卡
+     */
+    public List<Map<String, Object>> getPendingActivityCheckIns(Long communityId) {
+        // 1. 获取该社区的所有活动
+        List<Activity> activities = activityRepository.findByCommunityIdOrderByStartTimeDesc(communityId, PageRequest.of(0, 1000)).getContent();
+        List<Long> activityIds = activities.stream().map(Activity::getId).collect(Collectors.toList());
+        
+        // 2. 获取所有状态为1（已签到待审核）的报名记录
+        List<ActivitySignup> signups = activitySignupRepository.findAll(); // 简单起见，后续优化Repository查询
+        
+        return signups.stream()
+                .filter(s -> activityIds.contains(s.getActivityId()) && s.getStatus() == 1)
+                .map(s -> {
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("id", s.getId());
+                    map.put("activityId", s.getActivityId());
+                    map.put("userId", s.getUserId());
+                    map.put("checkInTime", s.getCheckInTime());
+                    map.put("checkInProof", s.getCheckInProof());
+                    
+                    // 补充活动信息
+                    activities.stream().filter(a -> a.getId().equals(s.getActivityId())).findFirst().ifPresent(a -> {
+                        map.put("activityTitle", a.getTitle());
+                        map.put("rewardPoints", a.getRewardPoints());
+                    });
+                    
+                    // 补充用户信息
+                    userRepository.findById(s.getUserId()).ifPresent(u -> {
+                        map.put("username", u.getUsername());
+                    });
+                    
+                    return map;
+                })
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 审核活动打卡
+     */
+    @Transactional
+    public void auditActivityCheckIn(Long signupId, boolean approved, String rejectReason) {
+        ActivitySignup signup = activitySignupRepository.findById(signupId)
+                .orElseThrow(() -> new RuntimeException("记录不存在"));
+        
+        if (signup.getStatus() != 1) {
+            throw new RuntimeException("该记录无需审核");
+        }
+
+        if (approved) {
+            signup.setStatus(2); // 已通过
+            // 发放奖励
+            Activity activity = activityRepository.findById(signup.getActivityId()).orElseThrow();
+            if (activity.getRewardPoints() != null && activity.getRewardPoints() > 0) {
+                virtualWalletService.addBalance(signup.getUserId(), activity.getRewardPoints());
+            }
+        } else {
+            signup.setStatus(3); // 已拒绝
+            // 可以记录拒绝原因，暂无字段
+        }
+        activitySignupRepository.save(signup);
     }
 
     // --- 积分商品管理 ---
@@ -373,5 +493,11 @@ public class CommunityAdminService {
 
     public List<DisposalPoint> getDisposalPointsByCommunity(Long communityId) {
         return disposalPointRepository.findByCommunityId(communityId);
+    }
+
+    @Transactional
+    public void clearActivitiesAndAnnouncements() {
+        activityRepository.deleteAll();
+        announcementRepository.deleteAll();
     }
 }

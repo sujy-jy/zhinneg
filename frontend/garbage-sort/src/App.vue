@@ -13,7 +13,7 @@
       :close-on-press-escape="false"
     >
       <div class="guide-content">
-        <h3>欢迎使用智能垃圾分类助手</h3>
+        <h3>欢迎使用绿源智分</h3>
         <p>我们为您准备了以下功能：</p>
         <ul>
           <li>

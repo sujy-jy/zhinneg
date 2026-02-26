@@ -23,7 +23,7 @@
       
       <el-card class="login-card">
         <div slot="header">
-          <h2>智能垃圾分类助手</h2>
+          <h2>绿源智分</h2>
         </div>
         <el-form :model="loginForm" :rules="loginRules" ref="loginForm" class="login-form">
           <el-form-item label="用户名" prop="username">

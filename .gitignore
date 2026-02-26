@@ -35,3 +35,5 @@ build/
 ### Logs ###
 logs/
 *.log
+node_modules/ 
+logs/ 

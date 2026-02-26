@@ -31,6 +31,9 @@ public class Activity {
     @Column(name = "max_participants")
     private Integer maxParticipants = 0; // 0 means unlimited
 
+    @Column(name = "reward_points")
+    private Integer rewardPoints = 0; // 奖励积分
+
     @Column
     private Integer status; // 0-报名中, 1-进行中, 2-已结束
 
@@ -105,6 +108,14 @@ public class Activity {
 
     public void setMaxParticipants(Integer maxParticipants) {
         this.maxParticipants = maxParticipants;
+    }
+
+    public Integer getRewardPoints() {
+        return rewardPoints;
+    }
+
+    public void setRewardPoints(Integer rewardPoints) {
+        this.rewardPoints = rewardPoints;
     }
 
     public Integer getStatus() {

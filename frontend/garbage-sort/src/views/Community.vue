@@ -1,239 +1,311 @@
 <template>
-  <div class="community">
-    <div class="header-row">
-      <div class="title">社区环保统计</div>
+  <div class="community-container">
+    <!-- 顶部 Banner -->
+    <div class="community-header">
+      <div class="header-overlay"></div>
+      <div class="header-content">
+        <h1 class="animate__animated animate__fadeInDown">{{ communityInfo.communityName || '绿色社区' }}</h1>
+        <p class="slogan animate__animated animate__fadeInUp">共建绿色家园，共享低碳生活</p>
+        
+        <div class="header-stats animate__animated animate__fadeInUp" v-if="communityInfo.currentMonthStats">
+          <div class="stat-item">
+            <div class="stat-num">{{ communityInfo.currentMonthStats.wasteReduction || 0 }}</div>
+            <div class="stat-label">本月减排 (kg)</div>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <div class="stat-num">{{ communityInfo.currentMonthStats.carbonReduction || 0 }}</div>
+            <div class="stat-label">碳减排量 (kg)</div>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <div class="stat-num">{{ communityInfo.currentMonthStats.participationRate || 0 }}</div>
+            <div class="stat-label">参与人数</div>
+          </div>
+        </div>
+      </div>
     </div>
-    
-    <el-card class="community-info-card" v-if="communityInfo">
-      <template #header>
-        <h3>{{ communityInfo.communityName }}环保统计</h3>
-      </template>
-      <div class="community-content">
-        <el-row :gutter="20">
-          
-          <el-col :span="6">
-            <div class="stat-item">
-              <div class="stat-label">垃圾减量</div>
-              <div class="stat-value">{{ communityInfo.currentMonthStats?.wasteReduction || 0 }}kg</div>
-            </div>
-          </el-col>
-          <el-col :span="6">
-            <div class="stat-item">
-              <div class="stat-label">碳减排量</div>
-              <div class="stat-value">{{ communityInfo.currentMonthStats?.carbonReduction || 0 }}kg</div>
-            </div>
-          </el-col>
-          <el-col :span="6">
-            <div class="stat-item">
-              <div class="stat-label">参与率</div>
-              <div class="stat-value">{{ communityInfo.currentMonthStats?.participationRate || 0 }}%</div>
-            </div>
-          </el-col>
-        </el-row>
-        
-        <div class="chart-container">
-          <div ref="chartContainer" class="chart-wrapper"></div>
-        </div>
-        
-        <div class="contact-info" v-if="communityInfo.contactInfo">
-          <p><strong>联系方式：</strong>{{ communityInfo.contactInfo }}</p>
-        </div>
-      </div>
-    </el-card>
-    
-    <!-- 社区动态与活动 -->
-    <el-row :gutter="20" class="updates-row">
-      <el-col :span="12">
-        <el-card class="update-card">
-          <template #header>
-            <div class="card-header">
-              <span><el-icon><Bell /></el-icon> 社区公告</span>
-            </div>
-          </template>
-          <div class="list-content" v-loading="loadingAnnouncements">
-            <div v-if="announcements.length > 0">
-              <div v-for="item in announcements" :key="item.id" class="list-item" @click="showAnnouncement(item)">
-                <div class="item-title">
-                  <el-tag size="small" type="danger" v-if="item.isTop" effect="dark">置顶</el-tag>
-                  <span class="text">{{ item.title }}</span>
-                </div>
-                <span class="item-time">{{ formatDateTime(item.publishTime).split(' ')[0] }}</span>
-              </div>
-            </div>
-            <el-empty v-else description="暂无公告" :image-size="60"></el-empty>
+
+    <div class="main-content">
+      <el-row :gutter="24">
+        <!-- 左侧：活动列表 -->
+        <el-col :xs="24" :lg="16">
+          <div class="section-title">
+            <el-icon><Flag /></el-icon> 社区活动
           </div>
-        </el-card>
-      </el-col>
-      <el-col :span="12">
-        <el-card class="update-card">
-          <template #header>
-            <div class="card-header">
-              <span><el-icon><Flag /></el-icon> 近期活动</span>
-            </div>
-          </template>
-          <div class="list-content" v-loading="loadingActivities">
-            <div v-if="activities.length > 0">
-              <div v-for="item in activities" :key="item.id" class="list-item" @click="showActivity(item)">
-                <div class="item-title">
-                  <el-tag size="small" :type="getActivityStatusType(item)" effect="plain">
-                    {{ getActivityStatusText(item) }}
-                  </el-tag>
-                  <span class="text">{{ item.title }}</span>
+          <div v-loading="loadingActivities" class="activity-list">
+            <el-empty v-if="activities.length === 0" description="暂无精彩活动" />
+            <div v-else class="activity-grid">
+              <el-card 
+                v-for="item in activities" 
+                :key="item.id" 
+                class="activity-card animate__animated animate__fadeIn"
+                :body-style="{ padding: '0px' }"
+                shadow="hover"
+              >
+                <div class="card-content">
+                  <div class="activity-date-badge">
+                    <div class="month">{{ getMonth(item.startTime) }}月</div>
+                    <div class="day">{{ getDay(item.startTime) }}</div>
+                  </div>
+                  
+                  <div class="activity-main">
+                    <div class="activity-header">
+                      <h3 class="title">{{ item.title }}</h3>
+                      <el-tag :type="getActivityStatusType(item)" size="small" effect="dark">
+                        {{ getActivityStatusText(item) }}
+                      </el-tag>
+                    </div>
+                    
+                    <div class="activity-info">
+                      <p><el-icon><Clock /></el-icon> {{ formatTimeRange(item.startTime, item.endTime) }}</p>
+                      <p><el-icon><Location /></el-icon> {{ item.location }}</p>
+                      <p class="desc" v-if="item.description">{{ truncate(item.description, 40) }}</p>
+                    </div>
+                    
+                    <div class="activity-footer">
+                      <span class="participants">
+                         <el-icon><User /></el-icon> 
+                         已报名 <span class="highlight">{{ item.signupCount || 0 }}</span> 人
+                         <span v-if="item.maxParticipants"> / 限 {{ item.maxParticipants }} 人</span>
+                      </span>
+                      
+                      <div class="action-btn">
+                        <!-- 未报名或已取消 -->
+                        <el-button 
+                          v-if="signupStatus[item.id] === undefined || signupStatus[item.id] === -1 || signupStatus[item.id] === 4" 
+                          type="primary" 
+                          round
+                          :disabled="getActivityStatusText(item) === '已结束'"
+                          :loading="actionLoading === item.id"
+                          @click="handleSignup(item)"
+                        >
+                          立即报名
+                        </el-button>
+
+                        <!-- 已报名，未打卡 -->
+                        <template v-else-if="signupStatus[item.id] === 0">
+                            <el-button 
+                              v-if="getActivityStatusText(item) === '进行中'"
+                              type="warning" 
+                              round
+                              :loading="actionLoading === item.id"
+                              @click="handleCheckIn(item)"
+                            >
+                              立即打卡
+                            </el-button>
+                            <el-button 
+                              v-else
+                              type="success" 
+                              plain 
+                              round
+                              :loading="actionLoading === item.id"
+                              @click="handleCancel(item)"
+                            >
+                              <el-icon><Check /></el-icon> 已报名
+                            </el-button>
+                        </template>
+
+                        <!-- 已打卡/审核中 -->
+                        <el-button 
+                          v-else-if="signupStatus[item.id] === 1" 
+                          type="warning" 
+                          plain 
+                          round
+                          disabled
+                        >
+                          审核中
+                        </el-button>
+
+                        <!-- 已完成 -->
+                         <el-button 
+                          v-else-if="signupStatus[item.id] === 2" 
+                          type="success" 
+                          round
+                          disabled
+                        >
+                          已完成
+                        </el-button>
+                        
+                        <!-- 已拒绝 -->
+                         <el-button 
+                          v-else-if="signupStatus[item.id] === 3" 
+                          type="danger" 
+                          plain 
+                          round
+                          disabled
+                        >
+                          打卡被拒
+                        </el-button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <span class="item-time">{{ formatDateTime(item.startTime).split(' ')[0] }}</span>
-              </div>
+              </el-card>
             </div>
-            <el-empty v-else description="暂无活动" :image-size="60"></el-empty>
+            
+            <div class="pagination-wrapper">
+               <el-pagination
+                  background
+                  layout="prev, pager, next"
+                  :total="totalActivities"
+                  :page-size="pageSize"
+                  @current-change="handlePageChange"
+               />
+            </div>
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
-    
-    <el-card class="stats-history-card">
-      <template #header>
-        <h3>历史统计数据</h3>
-      </template>
-      <div class="stats-history-content">
-        <el-table :data="communityInfo.communityStats" style="width: 100%">
-          <el-table-column prop="month" label="月份" />
-          <el-table-column prop="wasteReduction" label="垃圾减量(kg)" />
-          <el-table-column prop="carbonReduction" label="碳减排量(kg)" />
-          <el-table-column prop="participationRate" label="参与率">
-            <template #default="scope">
-              {{ scope.row.participationRate }}%
+        </el-col>
+
+        <!-- 右侧：侧边栏 -->
+        <el-col :xs="24" :lg="8">
+          <!-- 公告栏 -->
+          <el-card class="side-card announcement-card" shadow="never">
+            <template #header>
+              <div class="card-header">
+                <span><el-icon><Bell /></el-icon> 社区公告</span>
+                <el-link type="primary" :underline="false">更多</el-link>
+              </div>
             </template>
-          </el-table-column>
-        </el-table>
-      </div>
-    </el-card>
-    <el-card class="extra-info-card">
-      <template #header>
-        <h3>社区环保动态</h3>
-      </template>
-      <el-row :gutter="20">
-        <el-col :span="8">
-          <div class="extra-block">
-            <h4>最新动态</h4>
-            <ul>
-              <li>本周新增 2 条居民环保打卡</li>
-              <li>社区新增投放点维护完成</li>
-            </ul>
-          </div>
-        </el-col>
-        <el-col :span="8">
-          <div class="extra-block">
-            <h4>优秀居民</h4>
-            <ul>
-              <li>用户A：本月减碳 3.5kg</li>
-              <li>用户B：参与 12 次分类</li>
-            </ul>
-          </div>
-        </el-col>
-        <el-col :span="8">
-          <div class="extra-block">
-            <h4>环保提示</h4>
-            <ul>
-              <li>分类前请清洗可回收物，提升回收质量</li>
-              <li>减少一次性用品使用，倡导重复利用</li>
-            </ul>
-          </div>
+            <div v-loading="loadingAnnouncements" class="announcement-list">
+              <el-empty v-if="announcements.length === 0" description="暂无公告" :image-size="60" />
+              <div 
+                v-for="item in announcements" 
+                :key="item.id" 
+                class="announcement-item"
+                @click="showAnnouncement(item)"
+              >
+                <div class="anno-icon">
+                  <el-icon v-if="item.isTop" color="#f56c6c"><Top /></el-icon>
+                  <el-icon v-else color="#909399"><ArrowRight /></el-icon>
+                </div>
+                <div class="anno-content">
+                  <div class="anno-title" :class="{ 'is-top': item.isTop }">{{ item.title }}</div>
+                  <div class="anno-time">{{ formatDate(item.publishTime) }}</div>
+                </div>
+              </div>
+            </div>
+          </el-card>
+
+          <!-- 环保趋势图 -->
+          <el-card class="side-card chart-card" shadow="never">
+            <template #header>
+              <div class="card-header">
+                <span><el-icon><TrendCharts /></el-icon> 环保趋势</span>
+              </div>
+            </template>
+            <div ref="chartContainer" class="chart-box"></div>
+          </el-card>
+
+          <!-- 联系卡片 -->
+          <el-card class="side-card contact-card" shadow="never" v-if="communityInfo.contactInfo">
+            <template #header>
+              <div class="card-header">
+                <span><el-icon><Phone /></el-icon> 联系社区</span>
+              </div>
+            </template>
+            <div class="contact-body">
+              <p>{{ communityInfo.contactInfo }}</p>
+              <p class="address"><el-icon><MapLocation /></el-icon> {{ communityInfo.address }}</p>
+            </div>
+          </el-card>
         </el-col>
       </el-row>
-    </el-card>
+    </div>
 
     <!-- 详情弹窗 -->
-    <el-dialog v-model="detailDialog.visible" :title="detailDialog.title" width="500px">
+    <el-dialog 
+      v-model="detailDialog.visible" 
+      :title="detailDialog.title" 
+      width="500px" 
+      align-center
+      class="custom-dialog"
+    >
       <div class="detail-content">
         <div class="detail-meta">
           <span class="time">{{ detailDialog.time }}</span>
-          <el-tag v-if="detailDialog.type === 'activity'" size="small" :type="detailDialog.statusType">
-            {{ detailDialog.statusText }}
-          </el-tag>
         </div>
         <div class="detail-body" v-html="detailDialog.content"></div>
-        <div v-if="detailDialog.type === 'activity'" class="activity-info">
-          <p><el-icon><Location /></el-icon> 地点：{{ detailDialog.location }}</p>
-          <p><el-icon><Clock /></el-icon> 时间：{{ detailDialog.timeRange }}</p>
-        </div>
       </div>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="detailDialog.visible = false">关闭</el-button>
+        </span>
+      </template>
     </el-dialog>
   </div>
 </template>
 
 <script>
 import { ref, onMounted, nextTick } from 'vue';
-import { communityAPI, communityAdminAPI } from '@/api/garbage';
-import { useRouter } from 'vue-router';
-import { ElMessage } from 'element-plus';
+import { communityAPI } from '@/api/garbage';
+import { ElMessage, ElMessageBox } from 'element-plus';
 import * as echarts from 'echarts';
-import { Bell, Flag, Location, Clock } from '@element-plus/icons-vue';
+import { 
+  Bell, Flag, Location, Clock, User, 
+  TrendCharts, Top, ArrowRight, Check,
+  Calendar, Phone, MapLocation
+} from '@element-plus/icons-vue';
 
 export default {
   name: 'Community',
-  components: { Bell, Flag, Location, Clock },
+  components: { 
+    Bell, Flag, Location, Clock, User, 
+    TrendCharts, Top, ArrowRight, Check,
+    Calendar, Phone, MapLocation
+  },
   setup() {
-    const router = useRouter();
     const chartContainer = ref(null);
     let chart = null;
     
-    // 响应式数据
-    const communityInfo = ref({
-      communityName: '',
-      address: '',
-      contactInfo: '',
-      communityStats: [],
-      currentMonthStats: null
-    });
-    
+    // 数据状态
+    const communityInfo = ref({});
     const announcements = ref([]);
     const activities = ref([]);
     const loadingAnnouncements = ref(false);
     const loadingActivities = ref(false);
+    const actionLoading = ref(null); // 存储当前正在操作的 activityId
     
+    // 报名状态字典: { activityId: boolean }
+    const signupStatus = ref({});
+
+    // 分页
+    const currentPage = ref(1);
+    const pageSize = ref(10);
+    const totalActivities = ref(0);
+    
+    // 详情弹窗
     const detailDialog = ref({
       visible: false,
       title: '',
       content: '',
-      time: '',
-      type: 'announcement',
-      location: '',
-      timeRange: '',
-      statusType: '',
-      statusText: ''
+      time: ''
     });
 
-    // 页面加载时获取社区信息
     onMounted(() => {
       loadCommunityInfo();
     });
     
-    // 获取社区信息
     const loadCommunityInfo = async () => {
       try {
         const response = await communityAPI.getMyCommunity();
         if (response.data && response.data.success) {
           communityInfo.value = response.data;
-          // 加载完社区信息后，如果有社区ID，加载公告和活动
           if (communityInfo.value.id) {
             loadAnnouncements(communityInfo.value.id);
             loadActivities(communityInfo.value.id);
           }
           await nextTick();
           drawChart();
-        } else {
-          // 如果没有社区信息（可能是未登录或未加入社区），提示用户
-          // ElMessage.warning('您尚未加入任何社区');
         }
       } catch (error) {
         console.error('获取社区信息失败:', error);
-        // ElMessage.error('获取社区信息失败');
       }
     };
     
     const loadAnnouncements = async (communityId) => {
       loadingAnnouncements.value = true;
       try {
-        const res = await communityAdminAPI.getAnnouncements(communityId, 0, 5);
+        const res = await communityAPI.getAnnouncements(communityId, 0, 5);
         announcements.value = res.data.content || [];
       } catch (error) {
         console.error('加载公告失败', error);
@@ -245,18 +317,138 @@ export default {
     const loadActivities = async (communityId) => {
       loadingActivities.value = true;
       try {
-        const res = await communityAdminAPI.getActivities(communityId, 0, 5);
+        const res = await communityAPI.getActivities(communityId, currentPage.value - 1, pageSize.value);
         activities.value = res.data.content || [];
+        totalActivities.value = res.data.totalElements || 0;
+        
+        // 并行加载报名状态
+        if (activities.value.length > 0) {
+          activities.value.forEach(checkSignupStatus);
+        }
       } catch (error) {
         console.error('加载活动失败', error);
       } finally {
         loadingActivities.value = false;
       }
     };
-    
-    const formatDateTime = (dt) => {
+
+    const checkSignupStatus = async (activity) => {
+      try {
+        const res = await communityAPI.getSignupStatus(activity.id);
+        if (res.data && res.data.success) {
+          signupStatus.value[activity.id] = res.data.status;
+        }
+      } catch (error) {
+        console.error(`获取活动 ${activity.id} 状态失败`, error);
+      }
+    };
+
+    const handleSignup = async (activity) => {
+      // 二次确认
+      try {
+        await ElMessageBox.confirm(`确定要报名参加"${activity.title}"吗？`, '报名确认', {
+          confirmButtonText: '确定报名',
+          cancelButtonText: '再想想',
+          type: 'info'
+        });
+        
+        actionLoading.value = activity.id;
+        const res = await communityAPI.signupActivity(activity.id);
+        if (res.data && res.data.success) {
+          ElMessage.success('报名成功！');
+          signupStatus.value[activity.id] = 0; // 0-已报名
+          // 刷新列表以更新人数（如果后端支持）
+          // 简单起见，手动+1
+          activity.signupCount = (activity.signupCount || 0) + 1;
+        } else {
+          ElMessage.error(res.data.message || '报名失败');
+        }
+      } catch (error) {
+        if (error !== 'cancel') {
+          ElMessage.error(error.message || '操作失败');
+        }
+      } finally {
+        actionLoading.value = null;
+      }
+    };
+
+    const handleCheckIn = async (activity) => {
+      try {
+        const { value: proof } = await ElMessageBox.prompt('请输入打卡备注或凭证链接（可选）', '活动打卡', {
+          confirmButtonText: '提交打卡',
+          cancelButtonText: '取消',
+        });
+        
+        actionLoading.value = activity.id;
+        const res = await communityAPI.checkInActivity(activity.id, proof);
+        if (res.data && res.data.success) {
+          ElMessage.success('打卡提交成功，请等待审核');
+          signupStatus.value[activity.id] = 1; // 1-已签到
+        } else {
+          ElMessage.error(res.data.message || '打卡失败');
+        }
+      } catch (error) {
+        if (error !== 'cancel') {
+          ElMessage.error(error.message || '操作失败');
+        }
+      } finally {
+        actionLoading.value = null;
+      }
+    };
+
+    const handleCancel = async (activity) => {
+       try {
+        await ElMessageBox.confirm(`确定要取消"${activity.title}"的报名吗？`, '取消确认', {
+          confirmButtonText: '确定取消',
+          cancelButtonText: '保留报名',
+          type: 'warning'
+        });
+        
+        actionLoading.value = activity.id;
+        const res = await communityAPI.cancelSignup(activity.id);
+        if (res.data && res.data.success) {
+          ElMessage.success('已取消报名');
+          signupStatus.value[activity.id] = 4; // 4-已取消
+          activity.signupCount = Math.max(0, (activity.signupCount || 0) - 1);
+        } else {
+          ElMessage.error(res.data.message || '取消失败');
+        }
+      } catch (error) {
+        if (error !== 'cancel') {
+          ElMessage.error(error.message || '操作失败');
+        }
+      } finally {
+        actionLoading.value = null;
+      }
+    };
+
+    const handlePageChange = (page) => {
+      currentPage.value = page;
+      if (communityInfo.value.id) {
+        loadActivities(communityInfo.value.id);
+      }
+    };
+
+    // 辅助函数
+    const formatTimeRange = (start, end) => {
+      if (!start) return '';
+      const s = new Date(start);
+      const dateStr = `${s.getFullYear()}-${(s.getMonth()+1).toString().padStart(2,'0')}-${s.getDate().toString().padStart(2,'0')}`;
+      const timeStr = `${s.getHours().toString().padStart(2,'0')}:${s.getMinutes().toString().padStart(2,'0')}`;
+      return `${dateStr} ${timeStr}`;
+    };
+
+    const formatDate = (dt) => {
       if (!dt) return '';
-      return new Date(dt).toLocaleString();
+      return new Date(dt).toLocaleDateString();
+    };
+    
+    const getMonth = (dt) => new Date(dt).getMonth() + 1;
+    const getDay = (dt) => new Date(dt).getDate();
+    
+    const truncate = (str, len) => {
+      if (!str) return '';
+      return str.length > len ? str.substring(0, len) + '...' : str;
     };
 
     const getActivityStatus = (activity) => {
@@ -276,218 +468,395 @@ export default {
         visible: true,
         title: item.title,
         content: item.content,
-        time: formatDateTime(item.publishTime),
-        type: 'announcement'
+        time: formatDate(item.publishTime)
       };
     };
 
-    const showActivity = (item) => {
-      const status = getActivityStatus(item);
-      detailDialog.value = {
-        visible: true,
-        title: item.title,
-        content: item.description,
-        time: formatDateTime(item.startTime), // 发布时间或开始时间
-        type: 'activity',
-        location: item.location,
-        timeRange: `${formatDateTime(item.startTime)} - ${formatDateTime(item.endTime)}`,
-        statusType: status.type,
-        statusText: status.text
-      };
-    };
-
-    // 绘制图表
+    // 图表绘制
     const drawChart = () => {
       if (!chartContainer.value || !communityInfo.value.communityStats) return;
       
-      // 销毁之前的图表实例
-      if (chart) {
-        chart.dispose();
-      }
-      
-      // 初始化图表
       chart = echarts.init(chartContainer.value);
-      
-      // 准备数据
       const stats = communityInfo.value.communityStats;
-      const months = stats.map(item => item.month);
-      const accuracyData = stats.map(item => item.classificationAccuracy);
-      const wasteData = stats.map(item => item.wasteReduction);
-      const carbonData = stats.map(item => item.carbonReduction);
+      const months = stats.map(s => s.month);
+      const waste = stats.map(s => s.wasteReduction);
+      const carbon = stats.map(s => s.carbonReduction);
       
-      // 图表配置
       const option = {
-        tooltip: {
-          trigger: 'axis'
-        },
-        legend: {
-          data: ['分类准确率', '垃圾减量(kg)', '碳减排量(kg)']
-        },
-        xAxis: {
-          type: 'category',
-          data: months
-        },
-        yAxis: [
-          {
-            type: 'value',
-            name: '准确率(%)'
-          },
-          {
-            type: 'value',
-            name: '减量(kg)'
-          }
-        ],
+        tooltip: { trigger: 'axis' },
+        legend: { data: ['垃圾减量', '碳减排'], bottom: 0 },
+        grid: { left: '3%', right: '4%', bottom: '10%', top: '10%', containLabel: true },
+        xAxis: { type: 'category', data: months, boundaryGap: false },
+        yAxis: { type: 'value' },
+        color: ['#4caf50', '#81c784'],
         series: [
           {
-            name: '分类准确率',
+            name: '垃圾减量',
             type: 'line',
-            data: accuracyData,
-            smooth: true
+            smooth: true,
+            areaStyle: { opacity: 0.1 },
+            data: waste
           },
           {
-            name: '垃圾减量(kg)',
-            type: 'bar',
-            yAxisIndex: 1,
-            data: wasteData
-          },
-          {
-            name: '碳减排量(kg)',
-            type: 'bar',
-            yAxisIndex: 1,
-            data: carbonData
+            name: '碳减排',
+            type: 'line',
+            smooth: true,
+            areaStyle: { opacity: 0.1 },
+            data: carbon
           }
         ]
       };
       
-      // 设置图表配置
       chart.setOption(option);
-      
-      // 监听窗口大小变化，自适应图表
-      window.addEventListener('resize', () => {
-        chart.resize();
-      });
+      window.addEventListener('resize', () => chart.resize());
     };
-    
-    // 返回上一页
-    
-    
-    
-    
-    
-    
+
     return {
       communityInfo,
-      chartContainer,
       announcements,
       activities,
       loadingAnnouncements,
       loadingActivities,
+      actionLoading,
+      signupStatus,
+      currentPage,
+      pageSize,
+      totalActivities,
       detailDialog,
-      formatDateTime,
+      handleSignup,
+      handleCancel,
+      handlePageChange,
+      formatTimeRange,
+      formatDate,
+      getMonth,
+      getDay,
+      truncate,
       getActivityStatusText,
       getActivityStatusType,
       showAnnouncement,
-      showActivity
+      chartContainer
     };
   }
 };
 </script>
 
 <style scoped>
-.community {
-  padding: 20px;
-  background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
+.community-container {
   min-height: 100vh;
+  background-color: #f0f7f4;
+  padding-bottom: 40px;
 }
 
-.community-info-card,
-.stats-history-card {
-  margin-top: 20px;
-  border-radius: 12px;
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
-}
-.extra-info-card { margin-top: 20px; border-radius: 12px; }
-.extra-block { background: #fff; border-radius: 8px; padding: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
-.header-row { display: flex; justify-content: space-between; align-items: center; }
-.title { font-size: 20px; font-weight: 600; }
-
-.community-info-card :deep(.el-card__header),
-.stats-history-card :deep(.el-card__header) {
-  border-bottom: 1px solid #ebeef5;
-  padding: 15px 20px;
+/* Header */
+.community-header {
+  position: relative;
+  height: 200px;
+  background: linear-gradient(135deg, #4caf50 0%, #81c784 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  margin-bottom: 30px;
+  box-shadow: 0 4px 12px rgba(76, 175, 80, 0.2);
 }
 
-.community-info-card :deep(.el-card__header) h3,
-.stats-history-card :deep(.el-card__header) h3 {
-  margin: 0;
-  color: #303133;
-  display: inline-block;
+.header-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1200px;
+}
+
+.community-header h1 {
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+  font-weight: 600;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.slogan {
+  font-size: 1.1rem;
+  opacity: 0.9;
+  margin-bottom: 25px;
+}
+
+.header-stats {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(5px);
+  padding: 15px 30px;
+  border-radius: 50px;
+  display: inline-flex;
 }
 
 .stat-item {
-  text-align: center;
-  padding: 20px;
-  background: linear-gradient(135deg, #ecf5ff 0%, #d9ecff 100%);
-  border-radius: 8px;
-  margin-bottom: 15px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  transition: transform 0.3s ease;
+  padding: 0 20px;
 }
 
-.stat-item:hover {
-  transform: translateY(-5px);
+.stat-num {
+  font-size: 1.5rem;
+  font-weight: bold;
 }
 
 .stat-label {
-  font-size: 14px;
-  color: #606266;
-  margin-bottom: 5px;
+  font-size: 0.8rem;
+  opacity: 0.9;
 }
 
-.stat-value {
-  font-size: 24px;
+.stat-divider {
+  width: 1px;
+  height: 30px;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* Main Content */
+.main-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.section-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Activity Card */
+.activity-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.activity-card {
+  border-radius: 12px;
+  border: none;
+  overflow: hidden;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.activity-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+}
+
+.card-content {
+  display: flex;
+  padding: 20px;
+  position: relative;
+}
+
+.activity-date-badge {
+  background: #e8f5e9;
+  color: #2e7d32;
+  padding: 10px 15px;
+  border-radius: 8px;
+  text-align: center;
+  margin-right: 20px;
+  height: fit-content;
+  min-width: 60px;
+}
+
+.activity-date-badge .month {
+  font-size: 0.9rem;
   font-weight: bold;
-  color: #409eff;
 }
 
-.contact-info {
+.activity-date-badge .day {
+  font-size: 1.8rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.activity-main {
+  flex: 1;
+}
+
+.activity-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+
+.activity-header .title {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #333;
+}
+
+.activity-info p {
+  margin: 5px 0;
+  color: #666;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.activity-info .desc {
+  color: #999;
+  margin-top: 8px;
+}
+
+.activity-footer {
+  margin-top: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #eee;
+  padding-top: 12px;
+}
+
+.participants {
+  font-size: 0.9rem;
+  color: #666;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.participants .highlight {
+  color: #4caf50;
+  font-weight: bold;
+}
+
+/* Side Cards */
+.side-card {
+  margin-bottom: 20px;
+  border-radius: 12px;
+  border: none;
+  background: white;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+}
+
+.announcement-item {
+  display: flex;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-bottom: 1px solid #f5f5f5;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.announcement-item:hover {
+  background: #f9f9f9;
+}
+
+.announcement-item:last-child {
+  border-bottom: none;
+}
+
+.anno-icon {
+  margin-right: 10px;
+  margin-top: 2px;
+}
+
+.anno-content {
+  flex: 1;
+}
+
+.anno-title {
+  font-size: 0.95rem;
+  color: #333;
+  margin-bottom: 4px;
+}
+
+.anno-title.is-top {
+  color: #f56c6c;
+  font-weight: bold;
+}
+
+.anno-time {
+  font-size: 0.8rem;
+  color: #999;
+}
+
+.chart-box {
+  height: 250px;
+}
+
+.contact-body {
+  color: #666;
+  line-height: 1.6;
+}
+
+.contact-body .address {
+  margin-top: 10px;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+/* Pagination */
+.pagination-wrapper {
   margin-top: 20px;
-  padding-top: 20px;
-  border-top: 1px solid #ebeef5;
+  display: flex;
+  justify-content: center;
 }
 
-.contact-info p {
-  font-size: 16px;
-  color: #606266;
+/* Responsive */
+@media (max-width: 768px) {
+  .card-content {
+    flex-direction: column;
+  }
+  
+  .activity-date-badge {
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+  }
+  
+  .activity-date-badge .day {
+    font-size: 1.2rem;
+  }
+  
+  .community-header h1 {
+    font-size: 1.8rem;
+  }
 }
 
-.chart-container {
-  margin: 20px 0;
+/* 简单动画补充 */
+.animate__animated {
+  animation-duration: 1s;
+  animation-fill-mode: both;
 }
-
-.chart-wrapper {
-  width: 100%;
-  height: 400px;
+.animate__fadeIn {
+  animation-name: fadeIn;
 }
-
-.updates-row { margin-top: 20px; }
-.update-card { height: 100%; border-radius: 12px; }
-.card-header { display: flex; align-items: center; font-size: 16px; font-weight: bold; }
-.card-header .el-icon { margin-right: 8px; font-size: 18px; color: #409EFF; }
-.list-content { min-height: 200px; }
-.list-item { 
-  display: flex; justify-content: space-between; align-items: center; 
-  padding: 10px 0; border-bottom: 1px solid #f0f2f5; cursor: pointer;
-  transition: background 0.3s;
+.animate__fadeInDown {
+  animation-name: fadeInDown;
 }
-.list-item:hover { background-color: #f9fafc; padding-left: 5px; padding-right: 5px; }
-.list-item:last-child { border-bottom: none; }
-.item-title { display: flex; align-items: center; gap: 8px; flex: 1; overflow: hidden; }
-.item-title .text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.item-time { color: #909399; font-size: 12px; margin-left: 10px; }
-.detail-meta { margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px dashed #ebeef5; display: flex; justify-content: space-between; align-items: center; color: #909399; font-size: 13px; }
-.detail-body { line-height: 1.6; font-size: 15px; color: #303133; min-height: 100px; }
-.activity-info { margin-top: 20px; background: #f4f4f5; padding: 10px; border-radius: 4px; font-size: 13px; color: #606266; }
-.activity-info p { margin: 5px 0; display: flex; align-items: center; gap: 5px; }
-
+.animate__fadeInUp {
+  animation-name: fadeInUp;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translate3d(0, -20px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translate3d(0, 20px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
 </style>

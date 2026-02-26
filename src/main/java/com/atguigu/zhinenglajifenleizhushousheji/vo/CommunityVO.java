@@ -7,6 +7,7 @@ import java.util.List;
 public class CommunityVO {
     private Boolean success;
     private String errorMsg;
+    private Long id;
     private String communityName;
     private String address;
     private String contactInfo;
@@ -31,6 +32,14 @@ public class CommunityVO {
     
     public void setErrorMsg(String errorMsg) {
         this.errorMsg = errorMsg;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
     
     public String getCommunityName() {

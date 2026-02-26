@@ -1,201 +1,206 @@
 <template>
-  <div class="garbage-throw">
-    <el-page-header @back="goBack" content="垃圾投掷游戏" />
-    
-    <el-card class="game-card">
-      <div class="game-container">
-        
-        
-        <div class="game-info" v-if="currentGarbage">
-          <el-alert 
-            :title="`当前垃圾: ${currentGarbage.name} ${currentGarbage.emoji}`" 
-            type="info" 
-            show-icon
-            :closable="false"
-          />
+  <div class="garbage-game-container">
+    <!-- 顶部状态栏 -->
+    <div class="game-header">
+      <div class="header-left">
+        <el-button circle plain @click="goBack" class="back-btn">
+          <el-icon><Back /></el-icon>
+        </el-button>
+        <div class="level-badge">
+          <span class="level-icon">🏆</span>
+          <span class="level-text">Lv.{{ level }} {{ levelTitle }}</span>
         </div>
-        
-        <div class="score-board">
-          <el-row :gutter="20">
-            <el-col :span="8">
-              <div class="score-item">
-                <div class="score-label">得分</div>
-                <div class="score-value">{{ score }}</div>
-              </div>
-            </el-col>
-            <el-col :span="8">
-              <div class="score-item">
-                <div class="score-label">准确率</div>
-                <div class="score-value">{{ accuracy }}%</div>
-              </div>
-            </el-col>
-            <el-col :span="8">
-              <div class="score-item">
-                <div class="score-label">连击</div>
-                <div class="score-value">{{ streakCount }}</div>
-              </div>
-            </el-col>
-          </el-row>
+      </div>
+      
+      <div class="header-center">
+        <div class="score-panel">
+          <div class="score-label">SCORE</div>
+          <div class="score-number" :class="{ 'score-pop': scorePop }">{{ score }}</div>
         </div>
-        
-        <div class="game-area">
-          <div class="bin-container">
-            <div 
-              class="bin" 
-              :class="[bin.category, { 'highlight': highlightedBin === bin.category }]"
-              v-for="bin in bins" 
-              :key="bin.category"
-              @dragover.prevent
-              @drop="onBinDrop(bin.category)"
-            >
-              <div class="bin-label">{{ bin.name }}</div>
-              <div class="bin-icon">{{ bin.icon }}</div>
-            </div>
-          </div>
-          
-          <div class="throw-area">
-            <div 
-              class="garbage-item" 
-              :class="{ throwing: isThrowing, 'dragging': isDragging }"
-              :style="{ left: garbagePosition + 'px' }"
-              v-if="currentGarbage"
-              draggable="true"
-              @dragstart="onDragStart"
-              @dragend="onDragEnd"
-            >
-              {{ currentGarbage.emoji }}
-            </div>
-          </div>
-        </div>
-        
-        <div class="controls">
-          <el-button 
-            type="success" 
-            @click="generateGarbage"
-            size="large"
-            round
-          >
-            <el-icon><Refresh /></el-icon>
-            换一个垃圾
+      </div>
+      
+      <div class="header-right">
+        <el-tooltip content="游戏说明" placement="bottom">
+          <el-button circle plain @click="showGuide = true">
+            <el-icon><QuestionFilled /></el-icon>
           </el-button>
-          <el-popover placement="top" width="320" trigger="click">
-            <template #reference>
-              <el-button text type="info" size="small">游戏说明</el-button>
-            </template>
-            <ul class="guide-list">
-              <li>数字键 1/2/3/4 投掷到 可回收/有害/厨余/其他</li>
-              <li>点击“换一个垃圾”更换当前垃圾</li>
-              <li>正确 +10 分，同时 +10 环保币</li>
-            </ul>
-          </el-popover>
+        </el-tooltip>
+      </div>
+    </div>
+
+    <!-- 连击显示 -->
+    <div class="combo-container" v-if="streakCount > 1">
+      <div class="combo-text" :class="{ 'combo-pulse': comboPulse }">
+        <span class="combo-count">{{ streakCount }}</span>
+        <span class="combo-label">COMBO!</span>
+      </div>
+    </div>
+
+    <!-- 游戏主区域 -->
+    <div class="game-main-area" ref="gameArea">
+      <!-- 垃圾桶区域 -->
+      <div class="bins-wrapper">
+        <div 
+          class="bin-item" 
+          v-for="bin in bins" 
+          :key="bin.category"
+          :class="[
+            bin.category, 
+            { 'bin-active': activeBin === bin.category },
+            { 'bin-shake': shakeBin === bin.category },
+            { 'bin-eat': eatBin === bin.category }
+          ]"
+          ref="binRefs"
+          :data-category="bin.category"
+        >
+          <div class="bin-lid"></div>
+          <div class="bin-body">
+            <div class="bin-icon">{{ bin.icon }}</div>
+            <div class="bin-name">{{ bin.name }}</div>
+          </div>
+          <div class="bin-particle" v-if="eatBin === bin.category">✨</div>
         </div>
       </div>
-    </el-card>
-    
-    <el-card class="result-card" v-if="recognitionResult || lastThrowResult">
-      <div class="result-section">
-        <h3>识别结果</h3>
-        <div v-if="recognitionResult && recognitionResult.success">
-          <el-table :data="recognitionResult.results" style="width: 100%" stripe>
-            <el-table-column prop="name" label="垃圾名称" width="180" />
-            <el-table-column prop="category" label="分类" width="180" />
-            <el-table-column prop="confidence" label="置信度">
-              <template #default="scope">
-                <el-progress 
-                  :percentage="Number((scope.row.confidence * 100).toFixed(0))" 
-                  :status="scope.row.confidence > 0.9 ? 'success' : 'warning'"
-                />
-              </template>
-            </el-table-column>
-            <el-table-column prop="suggestion" label="处理建议" />
-          </el-table>
-        </div>
-        <div v-else-if="recognitionResult && !recognitionResult.success">
-          <el-alert
-            :title="recognitionResult.errorMsg"
-            type="error"
-            show-icon
-          />
+
+      <!-- 投掷区域 & 垃圾生成 -->
+      <div class="throw-zone">
+        <div class="garbage-spawner" v-if="currentGarbage">
+          <div 
+            class="garbage-draggable"
+            :class="{ 
+              'is-dragging': isDragging,
+              'garbage-appear': !isDragging && !isThrowing
+            }"
+            :style="garbageStyle"
+            @mousedown="startDrag"
+            @touchstart.prevent="startDrag"
+          >
+            <div class="garbage-emoji">{{ currentGarbage.emoji }}</div>
+            <div class="garbage-name">{{ currentGarbage.name }}</div>
+          </div>
+          <div class="spawn-platform"></div>
         </div>
         
-        <div class="result-feedback" v-if="lastThrowResult">
-          <el-alert 
-            :title="lastThrowResult.message" 
-            :type="lastThrowResult.isCorrect ? 'success' : 'error'" 
-            show-icon
-            style="margin-top: 15px;"
-            :closable="false"
-          />
+        <div class="empty-state" v-else>
+          <el-button type="primary" round size="large" @click="generateGarbage" :loading="loading">
+            <el-icon><Refresh /></el-icon> 下一个垃圾
+          </el-button>
         </div>
       </div>
-    </el-card>
-    
-    <el-card class="tips-card">
-      <div class="game-tips">
-        <h3>
-          <el-icon><Lightning /></el-icon>
-          垃圾分类小贴士
-        </h3>
-        <ul>
-          <li v-for="(tip, index) in tips" :key="index">{{ tip }}</li>
-        </ul>
+    </div>
+
+    <!-- 反馈提示弹窗 -->
+    <div class="feedback-toast" :class="feedback.type" v-if="feedback.show">
+      <div class="feedback-icon">{{ feedback.icon }}</div>
+      <div class="feedback-text">{{ feedback.message }}</div>
+    </div>
+
+    <!-- 游戏说明弹窗 -->
+    <el-dialog v-model="showGuide" title="游戏说明" width="90%" class="game-guide-dialog">
+      <div class="guide-content">
+        <div class="guide-item">
+          <div class="guide-icon">👆</div>
+          <p>拖动垃圾到对应的垃圾桶</p>
+        </div>
+        <div class="guide-item">
+          <div class="guide-icon">🔥</div>
+          <p>连续答对获得连击分数加成</p>
+        </div>
+        <div class="guide-item">
+          <div class="guide-icon">💰</div>
+          <p>每次正确分类 +10 环保币</p>
+        </div>
       </div>
-    </el-card>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import { throwAPI, recordAPI, virtualWalletAPI } from '@/api/garbage'
-import { Refresh, Lightning } from '@element-plus/icons-vue'
+import { Back, QuestionFilled, Refresh } from '@element-plus/icons-vue'
 
 export default {
   name: 'GarbageThrow',
   components: {
-    Refresh,
-    Lightning
+    Back,
+    QuestionFilled,
+    Refresh
   },
   data() {
     return {
-      bins: [
-        { category: 'recyclable', name: '可回收垃圾', icon: '♻️' },
-        { category: 'hazardous', name: '有害垃圾', icon: '☠️' },
-        { category: 'kitchen', name: '厨余垃圾', icon: '🍎' },
-        { category: 'other', name: '其他垃圾', icon: '🗑️' }
-      ],
-      garbages: [],
-      tips: [
-        '可回收垃圾应保持清洁干燥，避免污染',
-        '有害垃圾要轻投轻放，注意防破损',
-        '厨余垃圾应沥干水分，纯流质食物垃圾应直接倒进下水口',
-        '其他垃圾应尽量沥干水分，难以辨识类别的生活垃圾投入其他垃圾桶',
-        '废纸类垃圾应折好压平，避免污染',
-        '玻璃类物品应小心轻放，避免破损'
-      ],
-      currentGarbage: null,
-      garbagePosition: 50,
-      isThrowing: false,
-      isDragging: false,
-      recognitionResult: null,
+      // 游戏状态
       score: 0,
+      streakCount: 0,
+      level: 1,
       correctCount: 0,
       throwCount: 0,
-      streakCount: 0,
-      lastThrowResult: null,
-      highlightedBin: null,
-      showGameGuide: false
+      
+      // 数据
+      bins: [
+        { category: 'recyclable', name: '可回收', icon: '♻️' },
+        { category: 'hazardous', name: '有害', icon: '☠️' },
+        { category: 'kitchen', name: '厨余', icon: '🍎' },
+        { category: 'other', name: '其他', icon: '🗑️' }
+      ],
+      garbages: [],
+      currentGarbage: null,
+      
+      // 交互状态
+      isDragging: false,
+      isThrowing: false,
+      dragOffset: { x: 0, y: 0 },
+      dragPosition: { x: 0, y: 0 },
+      startPosition: { x: 0, y: 0 },
+      activeBin: null, // 当前悬停的垃圾桶
+      
+      // 动画状态
+      scorePop: false,
+      comboPulse: false,
+      shakeBin: null,
+      eatBin: null,
+      loading: false,
+      
+      // UI控制
+      showGuide: false,
+      feedback: {
+        show: false,
+        type: '',
+        message: '',
+        icon: ''
+      }
     }
   },
   computed: {
-    accuracy() {
-      return this.throwCount > 0 ? Math.round((this.correctCount / this.throwCount) * 100) : 0
+    levelTitle() {
+      if (this.level < 3) return '新手'
+      if (this.level < 5) return '熟练工'
+      if (this.level < 10) return '环保达人'
+      return '分类大师'
+    },
+    garbageStyle() {
+      if (this.isDragging) {
+        return {
+          transform: `translate(${this.dragPosition.x - this.startPosition.x}px, ${this.dragPosition.y - this.startPosition.y}px) scale(1.2) rotate(5deg)`,
+          cursor: 'grabbing',
+          zIndex: 100,
+          transition: 'none'
+        }
+      }
+      return {}
     }
   },
   mounted() {
-    window.addEventListener('keydown', this.handleKeyDown)
     this.loadGarbageItems()
+    window.addEventListener('mouseup', this.endDrag)
+    window.addEventListener('touchend', this.endDrag)
+    window.addEventListener('mousemove', this.onDragMove)
+    window.addEventListener('touchmove', this.onDragMove, { passive: false })
   },
   beforeUnmount() {
-    window.removeEventListener('keydown', this.handleKeyDown)
+    window.removeEventListener('mouseup', this.endDrag)
+    window.removeEventListener('touchend', this.endDrag)
+    window.removeEventListener('mousemove', this.onDragMove)
+    window.removeEventListener('touchmove', this.onDragMove)
   },
   methods: {
     goBack() {
@@ -203,535 +208,560 @@ export default {
     },
     
     async loadGarbageItems() {
+      this.loading = true
       try {
         const response = await throwAPI.getAllGarbageItems()
         this.garbages = response.data.map(item => ({
           name: item.name,
-          category: this.mapCategoryToBin(item.category), // 映射为英文分类
+          category: this.mapCategoryToBin(item.category),
           emoji: this.getEmojiForGarbage(item.name),
           suggestion: item.suggestion
         }))
         this.generateGarbage()
       } catch (error) {
         console.error('加载垃圾数据失败:', error)
-        // 使用默认数据
+        // 备用数据
         this.garbages = [
           { name: '塑料瓶', category: 'recyclable', emoji: '🥤' },
           { name: '电池', category: 'hazardous', emoji: '🔋' },
           { name: '苹果皮', category: 'kitchen', emoji: '🍎' },
           { name: '纸巾', category: 'other', emoji: '🧻' },
           { name: '易拉罐', category: 'recyclable', emoji: '🥫' },
-          { name: '温度计', category: 'hazardous', emoji: '🌡️' },
-          { name: '鱼骨', category: 'kitchen', emoji: '🐟' },
-          { name: '烟蒂', category: 'other', emoji: '🚬' }
+          { name: '快递盒', category: 'recyclable', emoji: '📦' },
+          { name: '剩菜', category: 'kitchen', emoji: '🍲' },
+          { name: '过期药', category: 'hazardous', emoji: '💊' }
         ]
         this.generateGarbage()
-      }
-    },
-    
-    // 将后端返回的中文分类映射为前端使用的英文分类
-    mapCategoryToBin(category) {
-      const categoryMap = {
-        '可回收垃圾': 'recyclable',
-        '有害垃圾': 'hazardous',
-        '厨余垃圾': 'kitchen',
-        '其他垃圾': 'other'
-      }
-      return categoryMap[category] || 'other'
-    },
-    
-    getEmojiForGarbage(garbageName) {
-      const emojiMap = {
-        '塑料瓶': '🥤',
-        '电池': '🔋',
-        '苹果皮': '🍎',
-        '纸巾': '🧻',
-        '易拉罐': '🥫',
-        '温度计': '🌡️',
-        '鱼骨': '🐟',
-        '烟蒂': '🚬',
-        '废灯管': '💡',
-        '剩菜': '🍛',
-        '报纸': '📰',
-        '陶瓷': '🍵'
-      }
-      return emojiMap[garbageName] || '🗑️'
-    },
-      showEcoToast(amount) {
-        const container = this.$el.querySelector('.eco-toast-container') || document.body
-        const toast = document.createElement('div')
-        toast.className = 'eco-toast'
-        toast.innerHTML = `+${amount} 环保币`
-        container.appendChild(toast)
-        setTimeout(() => {
-          if (toast.parentNode) toast.parentNode.removeChild(toast)
-        }, 3000)
-      },
-    
-    handleKeyDown(event) {
-      if (event.code === 'Space' && !this.isThrowing) {
-        event.preventDefault()
-        this.throwGarbage()
-      } else if (!this.isThrowing && this.currentGarbage) {
-        // 数字键快速投掷到对应垃圾桶
-        const keyMap = {
-          'Digit1': 'recyclable',
-          'Digit2': 'hazardous',
-          'Digit3': 'kitchen',
-          'Digit4': 'other'
-        }
-        const target = keyMap[event.code]
-        if (target) {
-          event.preventDefault()
-          this.onBinDrop(target)
-        }
+      } finally {
+        this.loading = false
       }
     },
     
     generateGarbage() {
       if (this.garbages.length === 0) return
-      const randomIndex = Math.floor(Math.random() * this.garbages.length)
-      this.currentGarbage = { ...this.garbages[randomIndex] }
-      this.garbagePosition = 50
+      
+      // 简单的随机算法，尽量不重复上一个
+      let nextGarbage
+      do {
+        const index = Math.floor(Math.random() * this.garbages.length)
+        nextGarbage = this.garbages[index]
+      } while (this.currentGarbage && nextGarbage.name === this.currentGarbage.name && this.garbages.length > 1)
+      
+      this.currentGarbage = { ...nextGarbage }
+      
+      // 重置位置
+      this.dragPosition = { x: 0, y: 0 }
+      this.startPosition = { x: 0, y: 0 }
     },
     
-    throwGarbage() {
-      if (this.isThrowing || !this.currentGarbage) return
+    // 拖拽逻辑
+    startDrag(event) {
+      if (this.isThrowing) return
       
-      this.isThrowing = true
-      this.garbagePosition = 300
-      
-      setTimeout(() => {
-        this.recognizeGarbage()
-        setTimeout(() => {
-          this.isThrowing = false
-          this.generateGarbage()
-        }, 2000)
-      }, 1000)
-    },
-    
-    async recognizeGarbage() {
-      if (!this.currentGarbage) return
-      
-      try {
-        // 获取当前登录用户的ID
-        const userId = localStorage.getItem('userId') || 'anonymous';
-        const response = await throwAPI.recognizeThrownGarbage(this.currentGarbage.name, userId)
-        this.recognitionResult = response.data
-        
-        if (response.data.success) {
-          // 自动判断投放是否正确（仅用于按键投掷的情况）
-          this.throwCount++
-          const result = response.data.results[0]
-          const isCorrect = this.mapCategoryToBin(result.category) === this.currentGarbage.category
-          
-          if (isCorrect) {
-            this.correctCount++
-            this.score += 10
-            this.streakCount++
-            try {
-              await virtualWalletAPI.addBalance(10)
-              this.$message.success('正确投掷奖励：+10环保币已入账')
-              this.showEcoToast(10)
-            } catch (e) {
-              this.$message.warning('环保币发放失败，请稍后重试')
-            }
-            this.lastThrowResult = {
-              isCorrect: true,
-              message: `正确！${this.currentGarbage.name} 属于${this.getBinName(this.currentGarbage.category)}，获得10分！`
-            }
-          } else {
-            this.streakCount = 0
-            this.lastThrowResult = {
-              isCorrect: false,
-              message: `错误！${this.currentGarbage.name} 应该属于${this.getBinName(this.currentGarbage.category)}，但被识别为${result.category}`
-            }
-          }
-          
-          this.$message.success('垃圾识别完成！')
-        } else {
-          this.$message.error('识别失败: ' + response.data.errorMsg)
-        }
-      } catch (error) {
-        this.$message.error('识别失败: ' + error.message)
-        this.recognitionResult = {
-          success: false,
-          errorMsg: error.message
-        }
-      }
-    },
-    
-    onDragStart() {
       this.isDragging = true
-      this.highlightedBin = this.currentGarbage.category
-    },
-    
-    onDragEnd() {
-      this.isDragging = false
-      this.highlightedBin = null
-    },
-    
-    onBinDrop(binCategory) {
-      this.isDragging = false
-      this.highlightedBin = null
       
+      const clientX = event.clientX || event.touches[0].clientX
+      const clientY = event.clientY || event.touches[0].clientY
+      
+      // 记录初始点击位置
+      this.startPosition = { x: clientX, y: clientY }
+      this.dragPosition = { x: clientX, y: clientY }
+      
+      // 获取元素相对于点击位置的偏移（为了保持抓取点不变，暂时简化为中心抓取）
+    },
+    
+    onDragMove(event) {
+      if (!this.isDragging) return
+      
+      event.preventDefault() // 防止滚动
+      
+      const clientX = event.clientX || (event.touches ? event.touches[0].clientX : 0)
+      const clientY = event.clientY || (event.touches ? event.touches[0].clientY : 0)
+      
+      this.dragPosition = { x: clientX, y: clientY }
+      
+      // 检测碰撞
+      this.checkCollision(clientX, clientY)
+    },
+    
+    endDrag() {
+      if (!this.isDragging) return
+      this.isDragging = false
+      
+      if (this.activeBin) {
+        this.handleThrow(this.activeBin)
+      } else {
+        // 回弹效果由 CSS transition 处理（移除 transform 即可）
+        this.activeBin = null
+      }
+    },
+    
+    checkCollision(x, y) {
+      // 获取所有垃圾桶的位置
+      const binElements = document.querySelectorAll('.bin-item')
+      let found = null
+      
+      binElements.forEach(el => {
+        const rect = el.getBoundingClientRect()
+        // 简单的矩形碰撞检测
+        if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
+          found = el.getAttribute('data-category')
+        }
+      })
+      
+      this.activeBin = found
+    },
+    
+    async handleThrow(targetBinCategory) {
       if (this.isThrowing || !this.currentGarbage) return
-      
       this.isThrowing = true
-      this.garbagePosition = 300
       
-      // 判断投放是否正确
-      const isCorrect = binCategory === this.currentGarbage.category
+      const isCorrect = targetBinCategory === this.currentGarbage.category
       
+      // 动画反馈
+      if (isCorrect) {
+        this.handleCorrectThrow(targetBinCategory)
+      } else {
+        this.handleWrongThrow(targetBinCategory)
+      }
+      
+      // 记录数据
+      this.throwCount++
+      this.recordThrow(isCorrect)
+      
+      // 延迟后生成下一个
       setTimeout(() => {
-        // 显示投放反馈
-        if (isCorrect) {
-          this.correctCount++
-          this.score += 10
-          this.streakCount++
-          ;(async () => {
-            try {
-              await virtualWalletAPI.addBalance(10)
-              this.$message.success('正确投掷奖励：+10环保币已入账')
-              this.showEcoToast(10)
-            } catch (e) {
-              this.$message.warning('环保币发放失败，请稍后重试')
-            }
-          })()
-          this.$message.success(`正确投放！${this.currentGarbage.name} 属于${this.getBinName(this.currentGarbage.category)}`)
-          this.lastThrowResult = {
-            isCorrect: true,
-            message: `正确投放！${this.currentGarbage.name} 属于${this.getBinName(this.currentGarbage.category)}，获得10分！`
-          }
-        } else {
-          this.streakCount = 0
-          this.$message.error(`投放错误！${this.currentGarbage.name} 应该属于${this.getBinName(this.currentGarbage.category)}，而不是${this.getBinName(binCategory)}`)
-          this.lastThrowResult = {
-            isCorrect: false,
-            message: `投放错误！${this.currentGarbage.name} 应该属于${this.getBinName(this.currentGarbage.category)}，而不是${this.getBinName(binCategory)}`
-          }
-        }
-        
-        this.throwCount++
-        
-        // 显示识别结果
-        this.recognizeGarbageWithoutScoring()
-        
-        setTimeout(() => {
-          this.isThrowing = false
-          this.generateGarbage()
-        }, 2000)
-      }, 1000)
+        this.isThrowing = false
+        this.generateGarbage()
+        this.eatBin = null
+        this.shakeBin = null
+        this.activeBin = null
+      }, 1500)
     },
     
-    async recognizeGarbageWithoutScoring() {
-      if (!this.currentGarbage) return
+    handleCorrectThrow(category) {
+      this.eatBin = category
+      this.score += 10 + (this.streakCount * 2) // 连击加分
+      this.streakCount++
+      this.correctCount++
       
-      try {
-        // 获取当前登录用户的ID
-        const userId = localStorage.getItem('userId') || 'anonymous';
-        const response = await throwAPI.recognizeThrownGarbage(this.currentGarbage.name, userId)
-        this.recognitionResult = response.data
-        
-        // 保存记录到服务器（如果用户已登录）
-        if (userId && userId !== 'anonymous') {
-          const record = {
-            userId,
-            garbageName: this.currentGarbage.name,
-            category: this.getBinName(this.currentGarbage.category),
-            confidence: 1.0,
-            description: '',
-            processingMethod: '',
-            carbonReduction: 0.1,
-            recyclingValue: 0,
-            carbonReductionCoefficient: 0.1,
-            degradationTime: null,
-            environmentalTip: ''
-          }
-          
-          try {
-            await recordAPI.saveRecord(record)
-            console.log('记录保存成功')
-          } catch (error) {
-            console.error('记录保存失败:', error)
-          }
-        }
-        
-        if (!response.data.success) {
-          this.$message.error('识别失败: ' + response.data.errorMsg)
-        }
-      } catch (error) {
-        this.$message.error('识别失败: ' + error.message)
-        this.recognitionResult = {
-          success: false,
-          errorMsg: error.message
+      // 升级检测
+      if (this.score > this.level * 100) {
+        this.level++
+        this.showFeedback('success', '升级啦！', '🎉')
+      } else {
+        // 连击特效
+        if (this.streakCount > 1) {
+          this.comboPulse = true
+          setTimeout(() => { this.comboPulse = false }, 300)
         }
       }
+      
+      // 分数跳动动画
+      this.scorePop = true
+      setTimeout(() => { this.scorePop = false }, 300)
+      
+      // 奖励环保币
+      virtualWalletAPI.addBalance(10).catch(() => {})
+    },
+    
+    handleWrongThrow(category) {
+      this.shakeBin = category
+      this.streakCount = 0
+      this.showFeedback('error', '分类错误', '❌')
+      
+      // 错误提示
+      const correctBinName = this.getBinName(this.currentGarbage.category)
+      setTimeout(() => {
+         this.$message.warning({
+           message: `${this.currentGarbage.name} 属于 ${correctBinName}`,
+           duration: 2000
+         })
+      }, 500)
+    },
+    
+    showFeedback(type, message, icon) {
+      this.feedback = { show: true, type, message, icon }
+      setTimeout(() => {
+        this.feedback.show = false
+      }, 1500)
+    },
+    
+    async recordThrow(isCorrect) {
+      const userId = localStorage.getItem('userId') || 'anonymous'
+      if (userId === 'anonymous') return
+      
+      try {
+        await throwAPI.recognizeThrownGarbage(this.currentGarbage.name, userId)
+      } catch (e) {
+        console.error('记录失败', e)
+      }
+    },
+    
+    // 辅助方法
+    mapCategoryToBin(category) {
+      const map = {
+        '可回收垃圾': 'recyclable',
+        '有害垃圾': 'hazardous',
+        '厨余垃圾': 'kitchen',
+        '其他垃圾': 'other'
+      }
+      return map[category] || 'other'
+    },
+    
+    getEmojiForGarbage(name) {
+      const emojiMap = {
+        '塑料瓶': '🥤', '电池': '🔋', '苹果皮': '🍎', '纸巾': '🧻',
+        '易拉罐': '🥫', '温度计': '🌡️', '鱼骨': '🐟', '烟蒂': '🚬',
+        '废灯管': '💡', '剩菜': '🍛', '报纸': '📰', '陶瓷': '🍵',
+        '纸箱': '📦', '西瓜皮': '🍉', '过期药': '💊'
+      }
+      return emojiMap[name] || '🗑️'
     },
     
     getBinName(category) {
-      const binMap = {
+      const map = {
         'recyclable': '可回收垃圾',
         'hazardous': '有害垃圾',
         'kitchen': '厨余垃圾',
         'other': '其他垃圾'
       }
-      return binMap[category] || category
+      return map[category] || category
     }
   }
 }
 </script>
 
 <style scoped>
-.garbage-throw {
-  padding: 20px;
-  background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
-  min-height: 100vh;
-}
-
-.game-card, .result-card, .tips-card {
-  margin-top: 20px;
-  border-radius: 12px;
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
-}
-
-.game-container {
-  text-align: center;
-}
-
-.hud {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 15px;
-  border-bottom: 1px solid #ebeef5;
-}
-
-.hud-label {
-  font-size: 12px;
-  color: #606266;
-  margin-right: 6px;
-}
-
-.hud-value {
-  font-weight: 700;
-  color: #303133;
-}
-
-.hud-center {
-  display: flex;
-  gap: 20px;
-  justify-content: center;
-}
-
-.hud-metric { display: flex; gap: 6px; align-items: baseline; }
-
-.eco-toast-container {
+/* 全局容器 */
+.garbage-game-container {
   position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 600px;
+  /* 绿色环保主题渐变 */
+  background: linear-gradient(180deg, #a8e6cf 0%, #dcedc1 100%);
+  overflow: hidden;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  user-select: none;
 }
 
-.eco-toast {
+/* 顶部栏 */
+.game-header {
   position: absolute;
   top: 0;
-  right: 0;
-  background: linear-gradient(135deg, #67C23A, #95de64);
-  color: #fff;
-  padding: 6px 10px;
-  border-radius: 12px;
-  box-shadow: 0 2px 12px rgba(103, 194, 58, 0.3);
-  font-weight: 700;
+  left: 0;
+  width: 100%;
+  height: 80px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
+  box-sizing: border-box;
+  z-index: 10;
 }
 
-/* 游戏说明相关样式移除 */
-
-.game-info {
-  margin-bottom: 20px;
+.header-left, .header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
-.score-board {
-  margin-bottom: 20px;
+.level-badge {
+  background: rgba(255, 255, 255, 0.9);
+  padding: 6px 12px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  font-weight: bold;
+  color: #333;
 }
 
-.score-item {
-  background: linear-gradient(135deg, #ecf5ff 0%, #d9ecff 100%);
-  border-radius: 8px;
-  padding: 15px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+.score-panel {
+  background: #fff;
+  padding: 5px 20px;
+  border-radius: 15px;
+  text-align: center;
+  box-shadow: 0 4px 0 #ddd;
+  min-width: 100px;
 }
 
 .score-label {
-  font-size: 14px;
-  color: #606266;
+  font-size: 10px;
+  color: #999;
+  letter-spacing: 1px;
+}
+
+.score-number {
+  font-size: 24px;
+  font-weight: 800;
+  color: #409EFF;
+  transition: transform 0.1s;
+}
+
+.score-pop {
+  transform: scale(1.5);
+  color: #FF9800;
+}
+
+/* 连击特效 */
+.combo-container {
+  position: absolute;
+  top: 100px;
+  right: 20px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.combo-text {
+  font-size: 20px;
+  color: #FF5722;
+  font-weight: 900;
+  text-shadow: 2px 2px 0 #fff;
+  transform: rotate(-10deg);
+  transition: transform 0.1s;
+}
+
+.combo-count {
+  font-size: 40px;
+  margin-right: 5px;
+}
+
+.combo-pulse {
+  transform: rotate(-10deg) scale(1.3);
+}
+
+/* 游戏主区域 */
+.game-main-area {
+  position: absolute;
+  top: 80px;
+  bottom: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-bottom: 40px;
+  box-sizing: border-box;
+}
+
+/* 垃圾桶区域 */
+.bins-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 15px;
+  height: 50%;
+  padding: 0 10px;
+}
+
+.bin-item {
+  position: relative;
+  width: 22%;
+  max-width: 120px;
+  height: 140px;
+  background: #fff;
+  border-radius: 10px 10px 5px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 10px;
+  transition: transform 0.2s, filter 0.2s;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.bin-lid {
+  position: absolute;
+  top: -10px;
+  left: -5%;
+  width: 110%;
+  height: 20px;
+  background: inherit;
+  border-radius: 10px;
+  transform-origin: left bottom;
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  z-index: 2;
+  box-shadow: 0 -2px 5px rgba(0,0,0,0.1);
+}
+
+.bin-body {
+  text-align: center;
+  z-index: 1;
+}
+
+.bin-icon {
+  font-size: 40px;
   margin-bottom: 5px;
 }
 
-.score-value {
-  font-size: 24px;
+.bin-name {
+  font-size: 12px;
   font-weight: bold;
-  color: #409eff;
+  color: #fff;
+  background: rgba(0,0,0,0.2);
+  padding: 2px 8px;
+  border-radius: 10px;
 }
 
-.bin-container {
+/* 垃圾桶颜色与状态 */
+.bin-item.recyclable { background: #409EFF; border-bottom: 5px solid #2b7bc4; }
+.bin-item.recyclable .bin-lid { background: #409EFF; }
+
+.bin-item.hazardous { background: #F56C6C; border-bottom: 5px solid #c74646; }
+.bin-item.hazardous .bin-lid { background: #F56C6C; }
+
+.bin-item.kitchen { background: #67C23A; border-bottom: 5px solid #488f24; }
+.bin-item.kitchen .bin-lid { background: #67C23A; }
+
+.bin-item.other { background: #909399; border-bottom: 5px solid #66686d; }
+.bin-item.other .bin-lid { background: #909399; }
+
+/* 交互状态样式 */
+.bin-active {
+  transform: scale(1.05);
+  filter: brightness(1.1);
+}
+
+.bin-active .bin-lid {
+  transform: rotate(-45deg);
+}
+
+.bin-shake {
+  animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+.bin-eat {
+  animation: rubberBand 0.6s;
+}
+
+.bin-eat .bin-lid {
+  animation: openClose 0.6s;
+}
+
+/* 投掷区域 */
+.throw-zone {
+  height: 40%;
   display: flex;
   justify-content: center;
-  gap: 20px;
-  margin-bottom: 50px;
-  flex-wrap: wrap;
+  align-items: center;
+  position: relative;
 }
 
-.bin {
-  width: 120px;
-  height: 120px;
+.garbage-spawner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.spawn-platform {
+  position: absolute;
+  bottom: 20px;
+  width: 100px;
+  height: 10px;
+  background: rgba(0,0,0,0.1);
+  border-radius: 50%;
+  filter: blur(2px);
+}
+
+.garbage-draggable {
+  position: relative; /* 初始相对定位，拖拽时通过 transform 移动 */
+  width: 80px;
+  height: 80px;
+  background: #fff;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+  cursor: grab;
+  touch-action: none; /* 防止触摸滚动 */
+}
+
+.garbage-emoji {
+  font-size: 40px;
+  pointer-events: none;
+}
+
+.garbage-name {
+  font-size: 12px;
+  color: #666;
+  pointer-events: none;
+}
+
+.garbage-appear {
+  animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* 动画定义 */
+@keyframes shake {
+  10%, 90% { transform: translate3d(-1px, 0, 0); }
+  20%, 80% { transform: translate3d(2px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+  40%, 60% { transform: translate3d(4px, 0, 0); }
+}
+
+@keyframes popIn {
+  0% { opacity: 0; transform: scale(0); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes rubberBand {
+  0% { transform: scale3d(1, 1, 1); }
+  30% { transform: scale3d(1.25, 0.75, 1); }
+  40% { transform: scale3d(0.75, 1.25, 1); }
+  50% { transform: scale3d(1.15, 0.85, 1); }
+  65% { transform: scale3d(0.95, 1.05, 1); }
+  75% { transform: scale3d(1.05, 0.95, 1); }
+  100% { transform: scale3d(1, 1, 1); }
+}
+
+@keyframes openClose {
+  0% { transform: rotate(0); }
+  20% { transform: rotate(-60deg); }
+  100% { transform: rotate(0); }
+}
+
+/* 反馈 Toast */
+.feedback-toast {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 20px 40px;
   border-radius: 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  font-size: 24px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  transition: all 0.3s ease;
-  cursor: pointer;
+  gap: 10px;
+  z-index: 1000;
+  animation: fadeInOut 1.5s forwards;
 }
 
-.bin:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+.feedback-toast.success { background: rgba(103, 194, 58, 0.9); }
+.feedback-toast.error { background: rgba(245, 108, 108, 0.9); }
+
+.feedback-icon { font-size: 40px; }
+.feedback-text { font-size: 18px; font-weight: bold; }
+
+@keyframes fadeInOut {
+  0% { opacity: 0; transform: translate(-50%, -40%); }
+  20% { opacity: 1; transform: translate(-50%, -50%); }
+  80% { opacity: 1; transform: translate(-50%, -50%); }
+  100% { opacity: 0; transform: translate(-50%, -60%); }
 }
 
-.bin.highlight {
-  transform: scale(1.1);
-  box-shadow: 0 0 20px rgba(64, 158, 255, 0.5);
-}
-
-.bin.recyclable {
-  background: linear-gradient(135deg, #67c23a 0%, #95de64 100%);
-  color: white;
-}
-
-.bin.hazardous {
-  background: linear-gradient(135deg, #f56c6c 0%, #fab6b6 100%);
-  color: white;
-}
-
-.bin.kitchen {
-  background: linear-gradient(135deg, #ff9800 0%, #ffc947 100%);
-  color: white;
-}
-
-.bin.other {
-  background: linear-gradient(135deg, #909399 0%, #c0c4cc 100%);
-  color: white;
-}
-
-.bin-label {
-  font-size: 14px;
-  margin-bottom: 5px;
-  font-weight: bold;
-}
-
-.throw-area {
-  position: relative;
-  height: 200px;
-  border: 2px dashed #c0c4cc;
-  margin: 20px 0;
-  border-radius: 12px;
-  background-color: #f4f4f5;
-  background-image: radial-gradient(circle, #e9e9eb 1px, transparent 1px);
-  background-size: 20px 20px;
-}
-
-.garbage-item {
-  position: absolute;
-  font-size: 40px;
-  top: 50%;
-  transform: translateY(-50%);
-  transition: left 1s ease-in-out;
-  cursor: grab;
-  user-select: none;
-}
-
-.garbage-item:active {
-  cursor: grabbing;
-}
-
-.garbage-item.dragging {
-  opacity: 0.8;
-  transform: translateY(-50%) scale(1.2);
-}
-
-.garbage-item.throwing {
-  animation: throwAnimation 1s ease-in-out;
-}
-
-@keyframes throwAnimation {
-  0% {
-    transform: translateY(-50%) scale(1);
-  }
-  50% {
-    transform: translateY(-100%) scale(1.2);
-  }
-  100% {
-    transform: translateY(-50%) scale(1);
-  }
-}
-
-.controls {
-  margin-top: 30px;
-  display: flex;
-  justify-content: center;
-  gap: 20px;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.throwing-text {
-  color: #409eff;
-  font-weight: bold;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.result-section h3 {
-  color: #303133;
-  margin-bottom: 15px;
-}
-
-.game-tips h3 {
-  color: #303133;
-  margin-bottom: 15px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.game-tips ul {
-  padding-left: 20px;
-}
-
-.game-tips li {
-  margin-bottom: 10px;
-  color: #606266;
-}
-
-@media (max-width: 768px) {
-  .bin-container {
-    gap: 10px;
-  }
-  
-  .bin {
-    width: 100px;
-    height: 100px;
-    font-size: 20px;
-  }
-  
-  .controls {
-    flex-direction: column;
-  }
-  
-  .controls .el-button {
-    width: 100%;
-  }
+/* 适配移动端 */
+@media (max-width: 480px) {
+  .bin-item { height: 100px; }
+  .bin-icon { font-size: 30px; }
+  .garbage-draggable { width: 70px; height: 70px; }
 }
 </style>

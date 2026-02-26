@@ -7,6 +7,27 @@ const request = axios.create({
   withCredentials: true // 添加这一行以携带cookie
 })
 
+// 添加响应拦截器
+request.interceptors.response.use(
+  response => response,
+  error => {
+    if (error.response && error.response.status === 401) {
+      console.warn('登录已过期，请重新登录');
+      localStorage.removeItem('isLoggedIn');
+      localStorage.removeItem('username');
+      localStorage.removeItem('userId');
+      localStorage.removeItem('role');
+      localStorage.removeItem('communityId');
+      
+      // 如果当前不在登录页，则跳转到登录页
+      if (!window.location.hash.includes('#/login')) {
+        window.location.href = '/#/login';
+      }
+    }
+    return Promise.reject(error);
+  }
+)
+
 // 图像识别相关API
 export const imageAPI = {
   // 上传图片进行识别
@@ -219,8 +240,8 @@ export const userAPI = {
   },
 
   // 申请加入社区
-  applyJoinCommunity(communityId) {
-    return request.post('/user/apply-community', { communityId })
+  applyJoinCommunity(data) {
+    return request.post('/user/apply-community', data)
   },
 
   // 查询用户社区状态
@@ -231,6 +252,16 @@ export const userAPI = {
   // 退出社区
   leaveCommunity() {
     return request.post('/user/leave-community')
+  },
+
+  // 创建家庭
+  createFamily(data) {
+    return request.post('/user/family/create', data)
+  },
+
+  // 加入家庭
+  joinFamily(data) {
+    return request.post('/user/family/join', data)
   }
 }
 
@@ -290,6 +321,30 @@ export const communityAPI = {
   // 获取社区排名
   getCommunityRanking(month) {
     return request.get('/community/ranking', { params: { month } })
+  },
+
+  getActivities(communityId, page = 0, size = 10) {
+    return request.get('/community/activities', { params: { communityId, page, size } })
+  },
+
+  getAnnouncements(communityId, page = 0, size = 10) {
+    return request.get('/community/announcements', { params: { communityId, page, size } })
+  },
+
+  signupActivity(activityId) {
+    return request.post('/community/activity/signup', null, { params: { activityId } })
+  },
+
+  cancelSignup(activityId) {
+    return request.delete(`/community/activity/signup/${activityId}`)
+  },
+
+  getSignupStatus(activityId) {
+    return request.get('/community/activity/signup-status', { params: { activityId } })
+  },
+  
+  checkInActivity(activityId, proofUrl) {
+    return request.post('/community/activity/check-in', null, { params: { activityId, proofUrl } })
   }
 }
 
@@ -360,6 +415,28 @@ export const communityAdminAPI = {
   getActivities(communityId, page = 0, size = 10) {
     return request.get('/community/admin/activities', {
       params: { communityId, page, size }
+    })
+  },
+
+  updateActivity(id, activity) {
+    return request.put(`/community/admin/activity/${id}`, activity)
+  },
+
+  deleteActivity(activityId, communityId) {
+    return request.delete(`/community/admin/activity/${activityId}`, {
+      params: { communityId }
+    })
+  },
+  
+  // 获取待审核的活动打卡
+  getPendingActivityCheckIns(communityId) {
+    return request.get('/community/admin/activity/check-ins', { params: { communityId } })
+  },
+  
+  // 审核活动打卡
+  auditActivityCheckIn(signupId, approved, rejectReason = '') {
+    return request.post('/community/admin/activity/check-in/audit', {
+      signupId, approved, rejectReason
     })
   },
 
@@ -561,6 +638,11 @@ export const virtualWalletAPI = {
   // 获取用户总减碳量
   getTotalCarbonReduction() {
     return request.get('/virtual-wallet/total-carbon-reduction')
+  },
+  
+  // 积分兑换环保币
+  exchangePoints(points) {
+    return request.post('/virtual-wallet/exchange-points', null, { params: { points } })
   }
 }
 
@@ -625,3 +707,63 @@ export const upcycleAPI = {
     return request.delete(`/upcycle/projects/${id}/collect`);
   }
 }
+
+// 人员审核与管理API
+export const personAPI = {
+  // 获取待审核列表
+  getPendingMembers(communityId, params = {}) {
+    return request.get('/person/audit/pending', { params: { communityId, ...params } })
+  },
+  
+  // 审核成员
+  auditMember(data) {
+    return request.post('/person/audit', data)
+  },
+  
+  // 获取成员列表
+  getMembers(communityId, params = {}) {
+    return request.get('/person/members', { params: { communityId, ...params } })
+  },
+  
+  // 更新成员信息
+  updateMember(data) {
+    return request.put('/person/member', data)
+  },
+  
+  // 换房
+  changeRoom(data) {
+    return request.post('/person/member/change-room', data)
+  },
+  
+  // 退房
+  checkOut(data) {
+    return request.post('/person/member/check-out', data)
+  },
+  
+  // 冻结/解冻
+  freezeMember(data) {
+    return request.post('/person/member/freeze', data)
+  },
+  
+  // 获取房间列表
+  getRooms(communityId, status) {
+    return request.get('/person/rooms', { params: { communityId, status } })
+  },
+  
+  // 初始化房间
+  initRooms(communityId) {
+    return request.post('/person/rooms/init', null, { params: { communityId } })
+  }
+}
+
+// 社区设置API
+export const communitySettingsAPI = {
+  getSettings(communityId) {
+    return request.get('/community/settings', { params: { communityId } })
+  },
+  saveSettings(data) {
+    return request.post('/community/settings', data)
+  }
+}
+
+export default request;

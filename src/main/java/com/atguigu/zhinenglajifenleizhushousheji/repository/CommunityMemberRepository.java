@@ -18,6 +18,14 @@ import java.util.Optional;
 public interface CommunityMemberRepository extends JpaRepository<CommunityMember, Long> {
 
     /**
+     * 根据社区ID查询成员列表（不分页）
+     *
+     * @param communityId 社区ID
+     * @return 成员列表
+     */
+    List<CommunityMember> findByCommunityId(Long communityId);
+
+    /**
      * 根据社区ID查询成员列表（分页）
      *
      * @param communityId 社区ID

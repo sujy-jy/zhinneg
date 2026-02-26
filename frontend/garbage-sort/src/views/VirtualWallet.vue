@@ -8,7 +8,12 @@
         <div class="wallet-info">
           <h3>我的环保钱包</h3>
           <p class="balance">环保币余额: <span class="amount">{{ walletInfo.balance || 0 }}</span></p>
-          <p class="points">累计获得积分: <span class="amount">{{ totalPoints || 0 }}</span></p>
+          <div class="points-row">
+            <p class="points">积分余额: <span class="amount">{{ totalPoints || 0 }}</span></p>
+            <el-button type="primary" size="small" round @click="showExchangeDialog = true" style="margin-left: 10px;">
+              积分兑换
+            </el-button>
+          </div>
           <p class="carbon">累计减碳量: <span class="amount">{{ formatCarbonReduction(totalCarbonReduction) }} kg</span></p>
         </div>
         <div class="wallet-icon">
@@ -17,6 +22,41 @@
       </div>
     </el-card>
     
+    <!-- 积分兑换对话框 -->
+    <el-dialog v-model="showExchangeDialog" title="积分兑换环保币" width="400px" align-center>
+      <div class="exchange-dialog-content">
+        <div class="exchange-info">
+          <p>当前积分余额: <span class="amount">{{ totalPoints || 0 }}</span></p>
+          <p class="exchange-rate">兑换比例: <span class="highlight">10</span> 积分 = <span class="highlight">1</span> 环保币</p>
+        </div>
+        
+        <el-form label-position="top">
+          <el-form-item label="请输入要兑换的积分数量">
+            <el-input-number 
+              v-model="exchangePointsValue" 
+              :min="10" 
+              :step="10" 
+              :max="totalPoints" 
+              style="width: 100%"
+              controls-position="right"
+            />
+          </el-form-item>
+        </el-form>
+        
+        <div class="exchange-result">
+          <p>预计获得环保币: <span class="amount gain">+{{ Math.floor(exchangePointsValue / 10) }}</span></p>
+        </div>
+      </div>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="showExchangeDialog = false">取消</el-button>
+          <el-button type="primary" @click="confirmExchange" :disabled="exchangePointsValue > totalPoints || exchangePointsValue < 10">
+            确认兑换
+          </el-button>
+        </span>
+      </template>
+    </el-dialog>
+
     <!-- 绿色消费排行榜 -->
     <el-card class="ranking-card" v-if="!onlyWalletView">
       <template #header>
@@ -201,6 +241,8 @@ export default {
     const showProductDialog = ref(false)
     const showPurchaseDialog = ref(false)
     const showSuccessDialog = ref(false)
+    const showExchangeDialog = ref(false)
+    const exchangePointsValue = ref(10)
     
     // 当前选中商品
     const selectedProduct = ref(null)
@@ -388,6 +430,30 @@ export default {
         ElMessage.error('购买失败: ' + (error.response?.data?.errorMsg || error.message))
       }
     }
+
+    // 确认兑换
+    const confirmExchange = async () => {
+      if (exchangePointsValue.value > (totalPoints.value || 0)) {
+        ElMessage.warning('积分不足')
+        return
+      }
+      if (exchangePointsValue.value < 10) {
+        ElMessage.warning('最少兑换10积分')
+        return
+      }
+      
+      try {
+        await virtualWalletAPI.exchangePoints(exchangePointsValue.value)
+        ElMessage.success('兑换成功')
+        showExchangeDialog.value = false
+        // 刷新数据
+        await loadWalletInfo()
+        await loadTotalPoints()
+      } catch (error) {
+        console.error('兑换失败:', error)
+        ElMessage.error('兑换失败: ' + (error.response?.data?.errorMsg || error.message))
+      }
+    }
     
     // 初始化数据
     onMounted(async () => {
@@ -433,7 +499,10 @@ export default {
       onlyWalletView,
       formatCarbonReduction,
       searchProducts,
-      resetSearch
+      resetSearch,
+      showExchangeDialog,
+      exchangePointsValue,
+      confirmExchange
     }
   }
 }
@@ -638,5 +707,46 @@ export default {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
+}
+
+.points-row {
+  display: flex;
+  align-items: center;
+  margin: 8px 0;
+}
+
+.exchange-dialog-content {
+  padding: 10px;
+}
+
+.exchange-info {
+  margin-bottom: 20px;
+  background: #f0f9eb;
+  padding: 15px;
+  border-radius: 8px;
+}
+
+.exchange-info p {
+  margin: 5px 0;
+  font-size: 14px;
+  color: #606266;
+}
+
+.exchange-rate .highlight {
+  color: #67C23A;
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.exchange-result {
+  margin-top: 20px;
+  text-align: right;
+  font-size: 16px;
+}
+
+.exchange-result .gain {
+  color: #67C23A;
+  font-weight: bold;
+  font-size: 20px;
 }
 </style>

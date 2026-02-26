@@ -1,4 +1,4 @@
-# 智能垃圾分类助手部署指南 (Windows/Linux)
+# 绿源智分部署指南 (Windows/Linux)
 
 本指南介绍如何在 Windows 环境下原生部署本项目，以及如何配置 Gitee 自动化构建。
 

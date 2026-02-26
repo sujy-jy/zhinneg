@@ -151,4 +151,20 @@ public class VirtualWalletController {
         
         return virtualTransactionService.getTotalCarbonReductionByUserId(userId);
     }
+
+    /**
+     * 积分兑换环保币
+     * @param points 消耗的积分
+     * @param session HTTP会话
+     * @return 交易结果
+     */
+    @PostMapping("/exchange-points")
+    public VirtualTransaction exchangePoints(@RequestParam Integer points, HttpSession session) {
+        Long userId = (Long) session.getAttribute("userId");
+        if (userId == null) {
+            throw new IllegalStateException("用户未登录");
+        }
+        
+        return virtualTransactionService.exchangePointsToCoins(userId, points);
+    }
 }
