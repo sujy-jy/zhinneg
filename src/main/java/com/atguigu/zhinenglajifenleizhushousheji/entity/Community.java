@@ -22,10 +22,29 @@ public class Community {
     @Column(name = "contact_info")
     private String contactInfo; // 联系信息
     
+    @Column(name = "manager_name")
+    private String managerName; // 负责人姓名
+
+    @Column(name = "manager_phone")
+    private String managerPhone; // 负责人电话
+
+    @Column(name = "max_households")
+    private Integer maxHouseholds; // 最大户数
+
+    @Column(name = "status")
+    private String status; // 状态：已入住、建设中等
+    
     @Column(name = "created_at")
     private LocalDateTime createdAt;
     
+    @Transient
+    private String adminUsername; // 社区管理员用户名
+    
+    @Transient
+    private String adminPassword; // 社区管理员初始密码（仅用于新建时展示）
+
     // Constructors
+
     public Community() {}
     
     public Community(String communityName, String address) {
@@ -74,6 +93,38 @@ public class Community {
     public void setContactInfo(String contactInfo) {
         this.contactInfo = contactInfo;
     }
+
+    public String getManagerName() {
+        return managerName;
+    }
+
+    public void setManagerName(String managerName) {
+        this.managerName = managerName;
+    }
+
+    public String getManagerPhone() {
+        return managerPhone;
+    }
+
+    public void setManagerPhone(String managerPhone) {
+        this.managerPhone = managerPhone;
+    }
+
+    public Integer getMaxHouseholds() {
+        return maxHouseholds;
+    }
+
+    public void setMaxHouseholds(Integer maxHouseholds) {
+        this.maxHouseholds = maxHouseholds;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
     
     public LocalDateTime getCreatedAt() {
         return createdAt;
@@ -81,5 +132,21 @@ public class Community {
     
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+    
+    public String getAdminUsername() {
+        return adminUsername;
+    }
+    
+    public void setAdminUsername(String adminUsername) {
+        this.adminUsername = adminUsername;
+    }
+    
+    public String getAdminPassword() {
+        return adminPassword;
+    }
+    
+    public void setAdminPassword(String adminPassword) {
+        this.adminPassword = adminPassword;
     }
 }

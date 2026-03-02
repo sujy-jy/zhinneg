@@ -20,35 +20,36 @@ public class SuperAdminController {
     @Autowired
     private SuperAdminService superAdminService;
 
-    // 检查是否为超级管理员
+    // 检查是否为超级管理员 (已废弃，改用JWT拦截器)
     private void checkSuperAdmin(HttpSession session) {
-        String role = (String) session.getAttribute("role");
-        if (!"SUPER_ADMIN".equals(role)) {
-            throw new RuntimeException("无权访问");
-        }
+        // Interceptor handles auth
     }
 
     // 获取社区列表
     @GetMapping("/communities")
     public Page<Community> getCommunities(
+            @RequestParam(required = false) String name,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            HttpSession session) {
-        checkSuperAdmin(session);
-        return superAdminService.getCommunities(page, size);
+            @RequestParam(defaultValue = "10") int size) {
+        return superAdminService.getCommunities(name, page, size);
     }
 
     // 创建/更新社区
     @PostMapping("/community")
-    public Community saveCommunity(@RequestBody Community community, HttpSession session) {
-        checkSuperAdmin(session);
+    public Community saveCommunity(@RequestBody Community community) {
         return superAdminService.saveCommunity(community);
+    }
+
+    // 批量重置五个社区密码为明文
+    @PostMapping("/reset-target-passwords")
+    public ResponseEntity<?> resetTargetPasswords() {
+        superAdminService.resetAllCommunityPasswordsToPlaintext();
+        return ResponseEntity.ok(Map.of("success", true, "message", "已重置铜锣湾等五个社区密码为明文"));
     }
 
     // 分配社区管理员
     @PostMapping("/assign-admin")
-    public ResponseEntity<?> assignCommunityAdmin(@RequestBody Map<String, Object> body, HttpSession session) {
-        checkSuperAdmin(session);
+    public ResponseEntity<?> assignCommunityAdmin(@RequestBody Map<String, Object> body) {
         Long communityId = Long.valueOf(body.get("communityId").toString());
         String username = (String) body.get("username");
         String password = (String) body.get("password");
@@ -66,44 +67,37 @@ public class SuperAdminController {
     @GetMapping("/standards")
     public Page<GarbageInfo> getGarbageStandards(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            HttpSession session) {
-        checkSuperAdmin(session);
+            @RequestParam(defaultValue = "10") int size) {
         return superAdminService.getGarbageStandards(page, size);
     }
 
     // 保存垃圾分类标准
     @PostMapping("/standard")
-    public GarbageInfo saveGarbageStandard(@RequestBody GarbageInfo info, HttpSession session) {
-        checkSuperAdmin(session);
+    public GarbageInfo saveGarbageStandard(@RequestBody GarbageInfo info) {
         return superAdminService.saveGarbageStandard(info);
     }
 
     // 删除垃圾分类标准
     @DeleteMapping("/standard/{id}")
-    public void deleteGarbageStandard(@PathVariable Long id, HttpSession session) {
-        checkSuperAdmin(session);
+    public void deleteGarbageStandard(@PathVariable Long id) {
         superAdminService.deleteGarbageStandard(id);
     }
 
     // 获取全局统计
     @GetMapping("/stats")
-    public Map<String, Object> getGlobalStats(HttpSession session) {
-        checkSuperAdmin(session);
+    public Map<String, Object> getGlobalStats() {
         return superAdminService.getGlobalStats();
     }
 
     // 获取AI模型配置
     @GetMapping("/ai-config")
-    public Map<String, Object> getAiConfig(HttpSession session) {
-        checkSuperAdmin(session);
+    public Map<String, Object> getAiConfig() {
         return superAdminService.getAiConfig();
     }
 
     // 更新AI模型配置
     @PostMapping("/ai-config")
-    public ResponseEntity<?> updateAiConfig(@RequestBody Map<String, Object> config, HttpSession session) {
-        checkSuperAdmin(session);
+    public ResponseEntity<?> updateAiConfig(@RequestBody Map<String, Object> config) {
         try {
             Double threshold = config.get("threshold") != null ? Double.valueOf(config.get("threshold").toString()) : null;
             Integer maxResults = config.get("maxResults") != null ? Integer.valueOf(config.get("maxResults").toString()) : null;
@@ -118,9 +112,43 @@ public class SuperAdminController {
 
     // 获取热力图数据
     @GetMapping("/heatmap-data")
-    public Map<String, Object> getHeatmapData(HttpSession session) {
-        checkSuperAdmin(session);
+    public Map<String, Object> getHeatmapData() {
         return superAdminService.getHeatmapData();
+    }
+    
+    // 初始化特定社区管理员
+    @PostMapping("/init-admins")
+    public Map<String, String> initCommunityAdmins() {
+        return superAdminService.initCommunityAdmins();
+    }
+    
+    // 获取图表数据
+    @GetMapping("/stats/chart")
+    public Map<String, Object> getGarbageRecordChartData(@RequestParam(defaultValue = "day") String type) {
+        return superAdminService.getGarbageRecordChartData(type);
+    }
+    
+    // 重置密码
+    @PostMapping("/admin/reset-password")
+    public Map<String, Object> resetPassword(@RequestBody Map<String, Long> body) {
+        String newPassword = superAdminService.resetPassword(body.get("userId"));
+        return Map.of("success", true, "newPassword", newPassword);
+    }
+
+    // 更新状态
+    @PostMapping("/admin/status")
+    public ResponseEntity<?> updateUserStatus(@RequestBody Map<String, Object> body) {
+        Long userId = Long.valueOf(body.get("userId").toString());
+        Integer status = Integer.valueOf(body.get("status").toString());
+        superAdminService.updateUserStatus(userId, status);
+        return ResponseEntity.ok(Map.of("success", true));
+    }
+
+    // 解绑社区
+    @PostMapping("/admin/unbind")
+    public ResponseEntity<?> unbindCommunity(@RequestBody Map<String, Long> body) {
+        superAdminService.unbindCommunity(body.get("userId"));
+        return ResponseEntity.ok(Map.of("success", true));
     }
 
     // ==================== 社区成员统计 ====================
@@ -132,9 +160,7 @@ public class SuperAdminController {
     public ResponseEntity<?> getCommunityMembers(
             @PathVariable Long communityId,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            HttpSession session) {
-        checkSuperAdmin(session);
+            @RequestParam(defaultValue = "10") int size) {
         try {
             return ResponseEntity.ok(superAdminService.getCommunityMembers(communityId, page, size));
         } catch (Exception e) {
@@ -146,8 +172,7 @@ public class SuperAdminController {
      * 获取所有社区的成员统计
      */
     @GetMapping("/community/member-stats")
-    public ResponseEntity<?> getCommunityMemberStats(HttpSession session) {
-        checkSuperAdmin(session);
+    public ResponseEntity<?> getCommunityMemberStats() {
         try {
             return ResponseEntity.ok(superAdminService.getAllCommunityMemberStats());
         } catch (Exception e) {

@@ -29,7 +29,10 @@ public class CommunityController {
      */
     @GetMapping("/list")
     public List<Community> getAllCommunities() {
-        return communityService.getAllCommunities();
+        System.out.println("[CommunityController] Received request for /api/community/list");
+        List<Community> communities = communityService.getAllCommunities();
+        System.out.println("[CommunityController] Returning " + (communities != null ? communities.size() : 0) + " communities");
+        return communities;
     }
     
     /**

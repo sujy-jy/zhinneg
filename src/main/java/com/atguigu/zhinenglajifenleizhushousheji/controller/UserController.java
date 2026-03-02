@@ -14,6 +14,8 @@ import jakarta.servlet.http.HttpSession;
 import java.util.Map;
 import java.util.Optional;
 
+import com.atguigu.zhinenglajifenleizhushousheji.utils.JwtUtil;
+
 @RestController
 @RequestMapping("/api/user")
 @CrossOrigin
@@ -24,6 +26,9 @@ public class UserController {
 
     @Autowired
     private CommunityAdminService communityAdminService;
+
+    @Autowired
+    private JwtUtil jwtUtil;
     
     /**
      * 用户注册
@@ -39,6 +44,11 @@ public class UserController {
             userVO.setUserId(user.getId());
             userVO.setRole(user.getRole());
             userVO.setCommunityId(user.getCommunityId());
+            
+            // 生成JWT Token
+            String token = jwtUtil.generateToken(user.getId(), user.getUsername(), user.getRole());
+            userVO.setToken(token);
+
             userVO.setErrorMsg(null);
             return userVO;
         } catch (Exception e) {
@@ -70,6 +80,11 @@ public class UserController {
             userVO.setUserId(user.getId());
             userVO.setRole(user.getRole());
             userVO.setCommunityId(user.getCommunityId());
+
+            // 生成JWT Token
+            String token = jwtUtil.generateToken(user.getId(), user.getUsername(), user.getRole());
+            userVO.setToken(token);
+
             userVO.setErrorMsg(null);
             return userVO;
         } catch (Exception e) {

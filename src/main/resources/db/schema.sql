@@ -200,6 +200,19 @@ CREATE TABLE IF NOT EXISTS virtual_wallet (
     INDEX idx_user_id (user_id)
 );
 
+-- 操作日志表
+CREATE TABLE IF NOT EXISTS operation_log (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT,
+    username VARCHAR(100),
+    community_id BIGINT,
+    module VARCHAR(50),
+    operation VARCHAR(100),
+    content TEXT,
+    ip_address VARCHAR(50),
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
 -- 创建绿色商品表
 CREATE TABLE IF NOT EXISTS green_products (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,

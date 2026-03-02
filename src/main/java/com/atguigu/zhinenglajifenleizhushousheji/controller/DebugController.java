@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.Optional;
 
 @RestController
@@ -37,6 +38,9 @@ public class DebugController {
     
     @Autowired
     private PersonService personService;
+
+    @Autowired
+    private javax.sql.DataSource dataSource;
 
     // 简单的密码加密模拟，如果项目用了Spring Security需注入PasswordEncoder
     // 这里假设项目中有 PasswordEncoder bean
@@ -67,6 +71,7 @@ public class DebugController {
         } else {
             logs.append("社区已存在: ").append(community.getCommunityName()).append("\n");
         }
+
         Long communityId = community.getId();
 
         // 2. 初始化房间
@@ -157,4 +162,59 @@ public class DebugController {
             return user;
         }
     }
+
+    @GetMapping("/fix-db")
+    public ResponseEntity<?> fixDb() {
+        StringBuilder logs = new StringBuilder();
+        try (java.sql.Connection conn = dataSource.getConnection();
+             java.sql.Statement stmt = conn.createStatement()) {
+            
+            String[] columns = {
+                "manager_name VARCHAR(255)",
+                "manager_phone VARCHAR(255)",
+                "max_households INT",
+                "status VARCHAR(50)",
+                "contact_info VARCHAR(255)",
+                "region_id BIGINT"
+            };
+
+            for (String col : columns) {
+                try {
+                    stmt.execute("ALTER TABLE communities ADD COLUMN " + col);
+                    logs.append("Added column: ").append(col).append("\n");
+                } catch (Exception e) {
+                    logs.append("Failed to add column ").append(col).append(": ").append(e.getMessage()).append("\n");
+                }
+            }
+            
+            return ResponseEntity.ok(logs.toString());
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body("Error: " + e.getMessage());
+        }
+    }
+
+    @GetMapping("/inspect-db")
+    public ResponseEntity<?> inspectDb() {
+        try (java.sql.Connection conn = dataSource.getConnection();
+             java.sql.Statement stmt = conn.createStatement()) {
+            
+            java.sql.ResultSet rs = stmt.executeQuery("DESCRIBE communities");
+            java.util.List<Map<String, Object>> columns = new java.util.ArrayList<>();
+            while (rs.next()) {
+                columns.add(Map.of(
+                    "Field", rs.getString("Field"),
+                    "Type", rs.getString("Type"),
+                    "Null", rs.getString("Null"),
+                    "Key", rs.getString("Key"),
+                    "Default", rs.getString("Default") == null ? "NULL" : rs.getString("Default"),
+                    "Extra", rs.getString("Extra")
+                ));
+            }
+            return ResponseEntity.ok(columns);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body("Error: " + e.getMessage());
+        }
+    }
+
+
 }

@@ -66,4 +66,18 @@ public interface GarbageRecordRepository extends JpaRepository<GarbageRecord, Lo
   List<Object[]> aggregateByCommunityAndMonthRange(@Param("communityId") Long communityId,
                                                    @Param("start") LocalDateTime start,
                                                    @Param("end") LocalDateTime end);
+
+    long countByStatus(Integer status);
+
+    @Query("SELECT SUM(g.carbonReduction) FROM GarbageRecord g")
+    Double sumTotalCarbonReduction();
+
+    @Query("SELECT COUNT(g) FROM GarbageRecord g WHERE g.status = :status AND g.createTime BETWEEN :start AND :end")
+    Long countByStatusAndCreateTimeBetween(@Param("status") Integer status, @Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
+
+    @Query("SELECT FUNCTION('DATE', g.createTime) as date, COUNT(g) FROM GarbageRecord g WHERE g.status = :status AND g.createTime >= :start GROUP BY FUNCTION('DATE', g.createTime)")
+    List<Object[]> countDailyByStatus(@Param("status") Integer status, @Param("start") LocalDateTime start);
+
+    @Query("SELECT FUNCTION('DATE', g.createTime) as date, COUNT(g) FROM GarbageRecord g WHERE g.createTime >= :start GROUP BY FUNCTION('DATE', g.createTime)")
+    List<Object[]> countDailyAll(@Param("start") LocalDateTime start);
 }

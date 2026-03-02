@@ -7,22 +7,40 @@ const request = axios.create({
   withCredentials: true // 添加这一行以携带cookie
 })
 
+// 添加请求拦截器
+request.interceptors.request.use(
+  config => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      config.headers['Authorization'] = 'Bearer ' + token;
+    }
+    return config;
+  },
+  error => {
+    return Promise.reject(error);
+  }
+)
+
 // 添加响应拦截器
 request.interceptors.response.use(
   response => response,
   error => {
     if (error.response && error.response.status === 401) {
-      console.warn('登录已过期，请重新登录');
+      console.warn('登录已过期或未授权，请重新登录');
       localStorage.removeItem('isLoggedIn');
       localStorage.removeItem('username');
       localStorage.removeItem('userId');
       localStorage.removeItem('role');
       localStorage.removeItem('communityId');
+      localStorage.removeItem('token');
       
       // 如果当前不在登录页，则跳转到登录页
       if (!window.location.hash.includes('#/login')) {
         window.location.href = '/#/login';
       }
+    } else if (error.response && error.response.status === 403) {
+      console.warn('无权访问该资源');
+      // 可以选择提示或跳转
     }
     return Promise.reject(error);
   }
@@ -546,6 +564,21 @@ export const superAdminAPI = {
     return request.get(`/super/admin/community/${communityId}/members`, {
       params: { page, size }
     })
+  },
+  
+  // 获取图表数据
+  getChartData(type = 'day') {
+    return request.get('/super/admin/stats/chart', { params: { type } })
+  },
+  
+  // 初始化管理员
+  initAdmins() {
+    return request.post('/super/admin/init-admins')
+  },
+  
+  // 分配管理员 (兼容)
+  assignAdmin(data) {
+    return request.post('/super/admin/assign-admin', data)
   }
 }
 

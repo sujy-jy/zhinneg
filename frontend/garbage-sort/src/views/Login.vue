@@ -129,6 +129,9 @@ export default {
               if (response.data.communityId) {
                 localStorage.setItem('communityId', response.data.communityId)
               }
+              if (response.data.token) {
+                localStorage.setItem('token', response.data.token)
+              }
               // 延迟跳转以显示动画
               setTimeout(() => {
                 const role = localStorage.getItem('role')

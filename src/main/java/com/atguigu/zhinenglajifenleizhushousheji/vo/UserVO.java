@@ -10,6 +10,7 @@ public class UserVO {
     private String familyName;
     private String role;
     private Long communityId;
+    private String token;
     
     // Constructors
     public UserVO() {}
@@ -85,5 +86,13 @@ public class UserVO {
     
     public void setCommunityId(Long communityId) {
         this.communityId = communityId;
+    }
+
+    public String getToken() {
+        return token;
+    }
+
+    public void setToken(String token) {
+        this.token = token;
     }
 }
