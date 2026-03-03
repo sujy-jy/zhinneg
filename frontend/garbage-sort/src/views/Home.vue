@@ -107,18 +107,42 @@
           </div>
 
           <!-- 已加入 -->
-          <div v-else class="status-content joined">
-            <div class="community-badge">
-              <el-icon><HomeFilled /></el-icon>
-              <span>{{ communityInfo.communityName || '我的社区' }}</span>
-            </div>
-            <div class="community-stats">
-              <div class="stat-item" v-if="latestAnnouncements.length > 0" @click="showAnnouncementDetail(latestAnnouncements[0])">
-                <el-tag size="small" effect="dark">最新公告</el-tag>
-                <span class="announcement-text">{{ latestAnnouncements[0].title }}</span>
+          <div v-else class="community-dashboard-grid">
+            <!-- 公告信息卡片 (上方) -->
+            <div class="dashboard-card announcement-card-home fixed-height-anno">
+              <div class="card-header">
+                <span class="card-title"><el-icon><Bell /></el-icon> 社区公告</span>
+                <!-- 更多链接可以指向社区页面 -->
               </div>
-              <div class="stat-item" v-else>
-                <span>暂无最新公告</span>
+              <div v-loading="loadingLatestAnno" class="anno-content-box">
+                <div v-if="latestAnnouncement" class="latest-anno">
+                   <div class="anno-title">{{ latestAnnouncement.title }}</div>
+                   <div class="anno-meta">
+                      <span class="anno-publisher"><el-icon><User /></el-icon> {{ latestAnnouncement.publisher || '管理员' }}</span>
+                      <span class="anno-time"><el-icon><Clock /></el-icon> {{ formatDateTime(latestAnnouncement.publishTime) }}</span>
+                   </div>
+                </div>
+                <div v-else class="empty-anno">
+                  <span class="empty-text">暂无公告</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 社区信息卡片 (下方) -->
+            <div class="dashboard-card community-info-card">
+              <div class="card-header">
+                <span class="card-title"><el-icon><HomeFilled /></el-icon> 我的社区</span>
+                <div class="header-actions">
+                  <el-button link type="danger" @click="leaveCommunity">退出社区</el-button>
+                  <el-button link type="primary" @click="goToCommunity">进入社区 <el-icon><ArrowRight /></el-icon></el-button>
+                </div>
+              </div>
+              <div class="community-badge-large">
+                <div class="badge-icon"><el-icon><OfficeBuilding /></el-icon></div>
+                <div class="badge-info">
+                  <h4>{{ communityInfo.communityName || '我的社区' }}</h4>
+                  <p>已加入成员</p>
+                </div>
               </div>
             </div>
           </div>
@@ -127,6 +151,16 @@
 
       <!-- 功能导航网格 -->
       <section class="features-grid">
+        <!-- 社区活动 -->
+        <div class="feature-card activity-card" @click="goToActivities">
+          <div class="card-bg-icon"><el-icon><Flag /></el-icon></div>
+          <div class="card-content">
+            <h4>社区活动</h4>
+            <p>参与活动赢积分</p>
+            <el-tag size="small" type="success" effect="dark">NEW</el-tag>
+          </div>
+        </div>
+
         <!-- 互动游戏 -->
         <div class="feature-card game-card" @click="goToGarbageThrow">
           <div class="card-bg-icon"><el-icon><Basketball /></el-icon></div>
@@ -304,10 +338,11 @@ import {
   Picture, Document, Position, DataAnalysis, Tickets, Help, MagicStick,
   Location, User, Coin, Search, Refresh, ShoppingBag, Setting,
   SwitchButton, Check, Camera, Close, List, ChatDotRound, Avatar,
-  More, Loading, ArrowRight, Flag, Present, Basketball, OfficeBuilding, Timer, Plus,
+  More, Loading, ArrowRight, Flag, Present, Basketball, OfficeBuilding, Timer, Plus, Bell,
   Promotion, UserFilled, Microphone, FullScreen, HomeFilled, CaretRight, DataLine,
   Reading, Shop, Trophy, Service, CircleCheckFilled, ArrowDown
 } from '@element-plus/icons-vue'
+import axios from 'axios'
 
 // 导入AI聊天API
 import { aiChatAPI, communityAdminAPI, userAPI, superAdminAPI, communityAPI } from '@/api/garbage'
@@ -318,7 +353,7 @@ export default {
     Picture, Document, Position, DataAnalysis, Tickets, Help, MagicStick,
     Location, User, Coin, Search, Refresh, ShoppingBag, Setting,
     SwitchButton, Check, Camera, Close, List, ChatDotRound, Avatar,
-    More, Loading, ArrowRight, Flag, Present, Basketball, OfficeBuilding, Timer, Plus,
+    More, Loading, ArrowRight, Flag, Present, Basketball, OfficeBuilding, Timer, Plus, Bell,
     Promotion, UserFilled, Microphone, FullScreen, HomeFilled, CaretRight, DataLine,
     Reading, Shop, Trophy, Service, CircleCheckFilled, ArrowDown
   },
@@ -329,7 +364,8 @@ export default {
     const isLoggedIn = ref(!!localStorage.getItem('isLoggedIn'))
 
     // 公告和活动
-    const latestAnnouncements = ref([])
+    const latestAnnouncement = ref(null)
+    const loadingLatestAnno = ref(false)
     const latestActivity = ref(null)
     const announcementDialogVisible = ref(false)
     const currentAnnouncement = ref({})
@@ -442,19 +478,29 @@ export default {
       }
     }
 
-    // 加载公告
-    const loadAnnouncements = async () => {
+    // 加载最新公告
+    const fetchLatestAnnouncement = async () => {
+      if (!communityStatus.value.hasCommunity) return
+      loadingLatestAnno.value = true
       try {
-        const communityId = localStorage.getItem('communityId')
-        if (communityId) {
-          const res = await communityAdminAPI.getAnnouncements(communityId, 0, 5)
-          latestAnnouncements.value = (res.data && res.data.content) ? res.data.content : []
+        // 调用新接口
+        const res = await axios.get('/api/community/latest-announcement')
+        if (res.data.success) {
+          latestAnnouncement.value = res.data.data
         }
       } catch (error) {
-        console.error('加载公告失败', error)
-        latestAnnouncements.value = []
+        console.error('获取最新公告失败', error)
+      } finally {
+        loadingLatestAnno.value = false
       }
     }
+
+    // 监听社区状态变化，加载公告
+    watch(() => communityStatus.value.hasCommunity, (newVal) => {
+      if (newVal) {
+        fetchLatestAnnouncement()
+      }
+    })
     
     // 加载最新活动
     const loadLatestActivity = async () => {
@@ -480,8 +526,8 @@ export default {
     const goToActivities = () => router.push('/community')
     
     onMounted(() => {
-      loadAnnouncements()
-      loadLatestActivity()
+      // fetchLatestAnnouncement() // 由 watch 触发
+      // loadLatestActivity() // 暂时注释掉，如果不需要
       loadCommunityStatus()
       loadAllCommunities()
     })
@@ -824,7 +870,9 @@ export default {
       openFeedbackDialog,
       selectQuickQuestion,
       sendAIQuestion,
-      latestAnnouncements,
+      // latestAnnouncements, // 已被 latestAnnouncement 替代
+      latestAnnouncement,
+      loadingLatestAnno,
       latestActivity,
       announcementDialogVisible,
       currentAnnouncement,
@@ -1385,5 +1433,133 @@ export default {
   .features-grid {
     grid-template-columns: repeat(4, 1fr);
   }
+}
+
+/* Dashboard Card Styles */
+.community-dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+@media (max-width: 768px) {
+  .community-dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dashboard-card {
+  background: #f9f9f9;
+  border-radius: 12px;
+  padding: 16px;
+  transition: all 0.2s;
+}
+
+.dashboard-card:hover {
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.community-info-card .card-header,
+.announcement-card-home .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.card-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #333;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.community-badge-large {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.badge-icon {
+  width: 56px;
+  height: 56px;
+  background: #E8F5E9;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  color: #4CAF50;
+}
+
+.badge-info h4 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  color: #333;
+}
+
+.badge-info p {
+  margin: 0;
+  font-size: 13px;
+  color: #888;
+}
+
+.anno-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.anno-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  padding: 8px;
+  background: #fff;
+  border-radius: 8px;
+  transition: background 0.2s;
+}
+
+.anno-item:hover {
+  background: #f0f0f0;
+}
+
+.anno-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  overflow: hidden;
+}
+
+.anno-text {
+  font-size: 14px;
+  color: #333;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.anno-date {
+  font-size: 12px;
+  color: #999;
+  margin-left: 8px;
+  flex-shrink: 0;
+}
+
+.empty-anno {
+  display: flex;
+  justify-content: center;
+  padding: 20px 0;
+}
+
+/* Activity Card */
+.activity-card .card-bg-icon {
+  color: #E91E63;
 }
 </style>

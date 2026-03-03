@@ -131,11 +131,16 @@ public class CommunityAdminService {
      * @param memberId 成员记录ID
      * @param approved 是否通过
      * @param remark   审核备注
+     * @param adminCommunityId 管理员所属社区ID
      */
     @Transactional
-    public void auditMember(Long memberId, boolean approved, String remark) {
+    public void auditMember(Long memberId, boolean approved, String remark, Long adminCommunityId) {
         CommunityMember member = communityMemberRepository.findById(memberId)
                 .orElseThrow(() -> new RuntimeException("成员记录不存在"));
+
+        if (!member.getCommunityId().equals(adminCommunityId)) {
+            throw new RuntimeException("无权审核其他社区的成员");
+        }
 
         if (member.getStatus() != CommunityMember.STATUS_PENDING) {
             throw new RuntimeException("该申请已审核");
@@ -196,9 +201,27 @@ public class CommunityAdminService {
      */
     @Transactional
     public void applyJoinCommunity(Long userId, Long communityId, String remark) {
-        // 检查是否已申请
-        if (communityMemberRepository.existsByUserIdAndCommunityId(userId, communityId)) {
-            throw new RuntimeException("您已申请加入该社区，请勿重复申请");
+        // 1. 检查是否存在任何状态的申请记录（包括待审核、已通过、已拒绝）
+        Optional<CommunityMember> existingMemberOpt = communityMemberRepository.findByUserIdAndCommunityId(userId, communityId);
+        
+        if (existingMemberOpt.isPresent()) {
+            CommunityMember member = existingMemberOpt.get();
+            // 如果是待审核或已通过，不允许重复申请
+            if (member.getStatus() == CommunityMember.STATUS_PENDING) {
+                throw new RuntimeException("您已申请加入该社区，请勿重复申请");
+            }
+            if (member.getStatus() == CommunityMember.STATUS_APPROVED) {
+                throw new RuntimeException("您已是该社区成员，请勿重复申请");
+            }
+            // 如果是已拒绝 (STATUS_REJECTED)，允许重新申请 -> 更新状态为待审核
+            if (member.getStatus() == CommunityMember.STATUS_REJECTED) {
+                member.setStatus(CommunityMember.STATUS_PENDING);
+                member.setApplyRemark(remark);
+                member.setApplyTime(LocalDateTime.now());
+                member.setAuditRemark(null); // 清空之前的审核备注
+                communityMemberRepository.save(member);
+                return;
+            }
         }
 
         // 检查用户是否已加入其他社区
@@ -208,7 +231,7 @@ public class CommunityAdminService {
             throw new RuntimeException("您已加入其他社区，请先退出当前社区");
         }
 
-        // 创建申请记录
+        // 创建新的申请记录
         CommunityMember member = new CommunityMember(userId, communityId);
         member.setApplyRemark(remark);
         communityMemberRepository.save(member);
@@ -234,6 +257,36 @@ public class CommunityAdminService {
     public Optional<CommunityMember> findPendingMemberByUserId(Long userId) {
         List<CommunityMember> members = communityMemberRepository.findByUserIdAndStatus(userId, CommunityMember.STATUS_PENDING);
         return members.isEmpty() ? Optional.empty() : Optional.of(members.get(0));
+    }
+
+    /**
+     * 查询用户已通过审核的成员记录
+     *
+     * @param userId 用户ID
+     * @return 已通过成员记录
+     */
+    public Optional<CommunityMember> findApprovedMemberByUserId(Long userId) {
+        List<CommunityMember> members = communityMemberRepository.findByUserIdAndStatus(userId, CommunityMember.STATUS_APPROVED);
+        return members.isEmpty() ? Optional.empty() : Optional.of(members.get(0));
+    }
+
+    /**
+     * 查询用户的所有申请记录（用于排查状态）
+     */
+    public Optional<CommunityMember> findAnyMemberByUserId(Long userId) {
+        // 获取所有记录，按申请时间倒序，取第一条
+        List<CommunityMember> members = communityMemberRepository.findByUserId(userId);
+        if (members.isEmpty()) {
+            return Optional.empty();
+        }
+        // 简单排序，或者依赖数据库排序如果 Repository 支持
+        // 这里假设列表顺序不确定，手动排序
+        members.sort((a, b) -> {
+            if (b.getApplyTime() == null) return -1;
+            if (a.getApplyTime() == null) return 1;
+            return b.getApplyTime().compareTo(a.getApplyTime());
+        });
+        return Optional.of(members.get(0));
     }
 
     // ==================== 投放记录审核 ====================

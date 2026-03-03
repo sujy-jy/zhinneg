@@ -20,4 +20,9 @@ public interface AnnouncementRepository extends JpaRepository<Announcement, Long
      * 查询社区最新公告（用于轮播）
      */
     List<Announcement> findByCommunityIdAndIsTopTrueOrderByPublishTimeDesc(Long communityId);
+
+    /**
+     * 查询社区最新一条公告
+     */
+    Announcement findFirstByCommunityIdOrderByPublishTimeDesc(Long communityId);
 }

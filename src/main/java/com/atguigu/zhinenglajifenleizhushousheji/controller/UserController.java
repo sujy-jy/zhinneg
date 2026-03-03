@@ -221,7 +221,7 @@ public class UserController {
         
         if (realName != null || phone != null) {
             User user = userService.getUserById(userId);
-            if (realName != null) user.setUsername(realName); // 这里暂时用username存真实姓名，或者应该区分
+            if (realName != null) user.setRealName(realName);
             if (phone != null) user.setPhoneNumber(phone);
             userService.updateProfile(userId, user);
         }
@@ -264,9 +264,35 @@ public class UserController {
                         "communityId", user.getCommunityId(),
                         "status", member.getStatus(),
                         "statusText", member.getStatusText(),
-                        "auditRemark", member.getAuditRemark()
+                        "auditRemark", member.getAuditRemark() != null ? member.getAuditRemark() : ""
                     ));
+                } else {
+                    // 数据不一致：用户表有ID但成员表无记录
+                    // 自动修复：清除用户表的 communityId
+                    user.setCommunityId(null);
+                    userService.updateProfile(userId, user);
+                    session.setAttribute("communityId", null);
+                    // 继续向下执行，视为未加入
                 }
+            }
+
+            // 自动修复：检查是否有已通过的社区成员记录
+            Optional<CommunityMember> approvedMember = communityAdminService.findApprovedMemberByUserId(userId);
+            if (approvedMember.isPresent()) {
+                CommunityMember member = approvedMember.get();
+                // 同步用户信息
+                userService.updateUserCommunity(userId, member.getCommunityId());
+                // 更新session
+                session.setAttribute("communityId", member.getCommunityId());
+                
+                return ResponseEntity.ok(Map.of(
+                    "success", true,
+                    "hasCommunity", true,
+                    "communityId", member.getCommunityId(),
+                    "status", member.getStatus(),
+                    "statusText", member.getStatusText(),
+                    "auditRemark", member.getAuditRemark() != null ? member.getAuditRemark() : ""
+                ));
             }
 
             // 查询是否有待审核的申请
@@ -280,6 +306,22 @@ public class UserController {
                     "status", member.getStatus(),
                     "statusText", member.getStatusText()
                 ));
+            }
+
+            // 查询是否有其他状态的记录（如已拒绝）
+            Optional<CommunityMember> anyMember = communityAdminService.findAnyMemberByUserId(userId);
+            if (anyMember.isPresent()) {
+                CommunityMember member = anyMember.get();
+                // 如果是已拒绝，返回状态让前端显示
+                if (member.getStatus() == CommunityMember.STATUS_REJECTED) {
+                     return ResponseEntity.ok(Map.of(
+                        "success", true,
+                        "hasCommunity", false,
+                        "status", member.getStatus(),
+                        "statusText", member.getStatusText(), // "审核未通过" or similar
+                        "auditRemark", member.getAuditRemark() != null ? member.getAuditRemark() : "您的申请未通过"
+                    ));
+                }
             }
 
             // 没有社区关联

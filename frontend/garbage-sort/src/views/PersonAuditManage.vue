@@ -90,11 +90,6 @@
     <!-- 审核通过弹窗 -->
     <el-dialog v-model="passDialogVisible" title="审核通过" width="400px">
       <el-form :model="passForm">
-        <el-form-item label="分配房间" required>
-           <el-select v-model="passForm.roomId" placeholder="请选择房间" filterable>
-             <el-option v-for="room in availableRooms" :key="room.id" :label="`${room.building}-${room.unit}-${room.roomNumber}`" :value="room.id" />
-           </el-select>
-        </el-form-item>
         <el-form-item label="备注">
           <el-input v-model="passForm.remark" type="textarea" />
         </el-form-item>
@@ -216,9 +211,7 @@ export default {
     const handlePass = (row) => {
       currentResident.value = row
       passForm.memberId = row.id
-      passForm.roomId = null
       passDialogVisible.value = true
-      fetchRooms() // Refresh rooms
     }
 
     const submitLimit = reactive({ count: 0, lastTime: 0 })
@@ -239,14 +232,7 @@ export default {
 
     const submitPass = async () => {
       if (!checkRateLimit()) return
-      if (!passForm.roomId) {
-          ElMessage.warning('请选择房间')
-          return
-      }
-      await store.dispatch('personAudit/auditMember', {
-        data: { memberId: passForm.memberId, approved: true, roomId: passForm.roomId, remark: passForm.remark },
-        communityId
-      })
+      await store.dispatch('personAudit/auditMember', { data: { memberId: passForm.memberId, approved: true, remark: passForm.remark }, communityId })
       passDialogVisible.value = false
       fetchManageList() // Update manage list too
     }

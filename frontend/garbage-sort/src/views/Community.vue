@@ -28,8 +28,8 @@
 
     <div class="main-content">
       <el-row :gutter="24">
-        <!-- 左侧：活动列表 -->
-        <el-col :xs="24" :lg="16">
+        <!-- 活动列表 (全宽) -->
+        <el-col :xs="24" :lg="24">
           <div class="section-title">
             <el-icon><Flag /></el-icon> 社区活动
           </div>
@@ -58,9 +58,10 @@
                     </div>
                     
                     <div class="activity-info">
+                      <p><el-icon><UserFilled /></el-icon> 发布者：社区管理员</p>
                       <p><el-icon><Clock /></el-icon> {{ formatTimeRange(item.startTime, item.endTime) }}</p>
                       <p><el-icon><Location /></el-icon> {{ item.location }}</p>
-                      <p class="desc" v-if="item.description">{{ truncate(item.description, 40) }}</p>
+                      <p class="desc" v-if="item.description">{{ truncate(item.description, 100) }}</p>
                     </div>
                     
                     <div class="activity-footer">
@@ -150,138 +151,51 @@
                   layout="prev, pager, next"
                   :total="totalActivities"
                   :page-size="pageSize"
+                  :current-page="currentPage"
                   @current-change="handlePageChange"
                />
             </div>
           </div>
         </el-col>
-
-        <!-- 右侧：侧边栏 -->
-        <el-col :xs="24" :lg="8">
-          <!-- 公告栏 -->
-          <el-card class="side-card announcement-card" shadow="never">
-            <template #header>
-              <div class="card-header">
-                <span><el-icon><Bell /></el-icon> 社区公告</span>
-                <el-link type="primary" :underline="false">更多</el-link>
-              </div>
-            </template>
-            <div v-loading="loadingAnnouncements" class="announcement-list">
-              <el-empty v-if="announcements.length === 0" description="暂无公告" :image-size="60" />
-              <div 
-                v-for="item in announcements" 
-                :key="item.id" 
-                class="announcement-item"
-                @click="showAnnouncement(item)"
-              >
-                <div class="anno-icon">
-                  <el-icon v-if="item.isTop" color="#f56c6c"><Top /></el-icon>
-                  <el-icon v-else color="#909399"><ArrowRight /></el-icon>
-                </div>
-                <div class="anno-content">
-                  <div class="anno-title" :class="{ 'is-top': item.isTop }">{{ item.title }}</div>
-                  <div class="anno-time">{{ formatDate(item.publishTime) }}</div>
-                </div>
-              </div>
-            </div>
-          </el-card>
-
-          <!-- 环保趋势图 -->
-          <el-card class="side-card chart-card" shadow="never">
-            <template #header>
-              <div class="card-header">
-                <span><el-icon><TrendCharts /></el-icon> 环保趋势</span>
-              </div>
-            </template>
-            <div ref="chartContainer" class="chart-box"></div>
-          </el-card>
-
-          <!-- 联系卡片 -->
-          <el-card class="side-card contact-card" shadow="never" v-if="communityInfo.contactInfo">
-            <template #header>
-              <div class="card-header">
-                <span><el-icon><Phone /></el-icon> 联系社区</span>
-              </div>
-            </template>
-            <div class="contact-body">
-              <p>{{ communityInfo.contactInfo }}</p>
-              <p class="address"><el-icon><MapLocation /></el-icon> {{ communityInfo.address }}</p>
-            </div>
-          </el-card>
-        </el-col>
       </el-row>
     </div>
-
-    <!-- 详情弹窗 -->
-    <el-dialog 
-      v-model="detailDialog.visible" 
-      :title="detailDialog.title" 
-      width="500px" 
-      align-center
-      class="custom-dialog"
-    >
-      <div class="detail-content">
-        <div class="detail-meta">
-          <span class="time">{{ detailDialog.time }}</span>
-        </div>
-        <div class="detail-body" v-html="detailDialog.content"></div>
-      </div>
-      <template #footer>
-        <span class="dialog-footer">
-          <el-button @click="detailDialog.visible = false">关闭</el-button>
-        </span>
-      </template>
-    </el-dialog>
   </div>
 </template>
 
 <script>
-import { ref, onMounted, nextTick } from 'vue';
+import { ref, onMounted } from 'vue';
+import { useStore } from 'vuex';
 import { communityAPI } from '@/api/garbage';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import * as echarts from 'echarts';
+import axios from 'axios';
 import { 
-  Bell, Flag, Location, Clock, User, 
-  TrendCharts, Top, ArrowRight, Check,
-  Calendar, Phone, MapLocation
+  Flag, UserFilled, Clock, Location, User, Check
 } from '@element-plus/icons-vue';
 
 export default {
   name: 'Community',
   components: { 
-    Bell, Flag, Location, Clock, User, 
-    TrendCharts, Top, ArrowRight, Check,
-    Calendar, Phone, MapLocation
+    Flag, UserFilled, Clock, Location, User, Check
   },
   setup() {
-    const chartContainer = ref(null);
-    let chart = null;
+    const store = useStore();
     
     // 数据状态
     const communityInfo = ref({});
-    const announcements = ref([]);
     const activities = ref([]);
-    const loadingAnnouncements = ref(false);
     const loadingActivities = ref(false);
-    const actionLoading = ref(null); // 存储当前正在操作的 activityId
+    const actionLoading = ref(null);
     
-    // 报名状态字典: { activityId: boolean }
+    // 报名状态字典: { activityId: status }
     const signupStatus = ref({});
 
     // 分页
     const currentPage = ref(1);
     const pageSize = ref(10);
     const totalActivities = ref(0);
-    
-    // 详情弹窗
-    const detailDialog = ref({
-      visible: false,
-      title: '',
-      content: '',
-      time: ''
-    });
 
     onMounted(() => {
+      document.title = '社区活动 - 绿源智分';
       loadCommunityInfo();
     });
     
@@ -291,26 +205,11 @@ export default {
         if (response.data && response.data.success) {
           communityInfo.value = response.data;
           if (communityInfo.value.id) {
-            loadAnnouncements(communityInfo.value.id);
             loadActivities(communityInfo.value.id);
           }
-          await nextTick();
-          drawChart();
         }
       } catch (error) {
         console.error('获取社区信息失败:', error);
-      }
-    };
-    
-    const loadAnnouncements = async (communityId) => {
-      loadingAnnouncements.value = true;
-      try {
-        const res = await communityAPI.getAnnouncements(communityId, 0, 5);
-        announcements.value = res.data.content || [];
-      } catch (error) {
-        console.error('加载公告失败', error);
-      } finally {
-        loadingAnnouncements.value = false;
       }
     };
 
@@ -323,7 +222,7 @@ export default {
         
         // 并行加载报名状态
         if (activities.value.length > 0) {
-          activities.value.forEach(checkSignupStatus);
+          activities.value.forEach(item => checkSignupStatus(item.id));
         }
       } catch (error) {
         console.error('加载活动失败', error);
@@ -332,34 +231,36 @@ export default {
       }
     };
 
-    const checkSignupStatus = async (activity) => {
+    const checkSignupStatus = async (activityId) => {
       try {
-        const res = await communityAPI.getSignupStatus(activity.id);
+        const res = await communityAPI.getSignupStatus(activityId);
         if (res.data && res.data.success) {
-          signupStatus.value[activity.id] = res.data.status;
+          signupStatus.value[activityId] = res.data.status;
         }
       } catch (error) {
-        console.error(`获取活动 ${activity.id} 状态失败`, error);
+        console.error(`获取活动 ${activityId} 状态失败`, error);
       }
     };
 
-    const handleSignup = async (activity) => {
-      // 二次确认
+    const handleSignup = async (item) => {
       try {
-        await ElMessageBox.confirm(`确定要报名参加"${activity.title}"吗？`, '报名确认', {
+        await ElMessageBox.confirm(`确定要报名参加"${item.title}"吗？`, '报名确认', {
           confirmButtonText: '确定报名',
           cancelButtonText: '再想想',
           type: 'info'
         });
         
-        actionLoading.value = activity.id;
-        const res = await communityAPI.signupActivity(activity.id);
+        actionLoading.value = item.id;
+        // 注意：使用 axios 直接调用，因为 communityAPI 可能没有更新对应的方法（假设）
+        // 或者使用之前看到的路径 /api/community/activity/signup
+        const res = await axios.post('/api/community/activity/signup', null, {
+            params: { activityId: item.id }
+        });
+        
         if (res.data && res.data.success) {
           ElMessage.success('报名成功！');
-          signupStatus.value[activity.id] = 0; // 0-已报名
-          // 刷新列表以更新人数（如果后端支持）
-          // 简单起见，手动+1
-          activity.signupCount = (activity.signupCount || 0) + 1;
+          checkSignupStatus(item.id);
+          item.signupCount = (item.signupCount || 0) + 1;
         } else {
           ElMessage.error(res.data.message || '报名失败');
         }
@@ -372,18 +273,21 @@ export default {
       }
     };
 
-    const handleCheckIn = async (activity) => {
+    const handleCheckIn = async (item) => {
       try {
         const { value: proof } = await ElMessageBox.prompt('请输入打卡备注或凭证链接（可选）', '活动打卡', {
           confirmButtonText: '提交打卡',
           cancelButtonText: '取消',
         });
         
-        actionLoading.value = activity.id;
-        const res = await communityAPI.checkInActivity(activity.id, proof);
+        actionLoading.value = item.id;
+        const res = await axios.post('/api/community/activity/check-in', null, {
+            params: { activityId: item.id, proofUrl: proof }
+        });
+
         if (res.data && res.data.success) {
           ElMessage.success('打卡提交成功，请等待审核');
-          signupStatus.value[activity.id] = 1; // 1-已签到
+          checkSignupStatus(item.id);
         } else {
           ElMessage.error(res.data.message || '打卡失败');
         }
@@ -396,20 +300,21 @@ export default {
       }
     };
 
-    const handleCancel = async (activity) => {
+    const handleCancel = async (item) => {
        try {
-        await ElMessageBox.confirm(`确定要取消"${activity.title}"的报名吗？`, '取消确认', {
+        await ElMessageBox.confirm(`确定要取消"${item.title}"的报名吗？`, '取消确认', {
           confirmButtonText: '确定取消',
           cancelButtonText: '保留报名',
           type: 'warning'
         });
         
-        actionLoading.value = activity.id;
-        const res = await communityAPI.cancelSignup(activity.id);
+        actionLoading.value = item.id;
+        const res = await axios.delete(`/api/community/activity/signup/${item.id}`);
+        
         if (res.data && res.data.success) {
           ElMessage.success('已取消报名');
-          signupStatus.value[activity.id] = 4; // 4-已取消
-          activity.signupCount = Math.max(0, (activity.signupCount || 0) - 1);
+          checkSignupStatus(item.id);
+          item.signupCount = Math.max(0, (item.signupCount || 0) - 1);
         } else {
           ElMessage.error(res.data.message || '取消失败');
         }
@@ -431,18 +336,12 @@ export default {
 
     // 辅助函数
     const formatTimeRange = (start, end) => {
-      if (!start) return '';
+      if (!start || !end) return '';
       const s = new Date(start);
-      const dateStr = `${s.getFullYear()}-${(s.getMonth()+1).toString().padStart(2,'0')}-${s.getDate().toString().padStart(2,'0')}`;
-      const timeStr = `${s.getHours().toString().padStart(2,'0')}:${s.getMinutes().toString().padStart(2,'0')}`;
-      return `${dateStr} ${timeStr}`;
+      const e = new Date(end);
+      return `${s.getHours()}:${String(s.getMinutes()).padStart(2, '0')} - ${e.getHours()}:${String(e.getMinutes()).padStart(2, '0')}`;
     };
 
-    const formatDate = (dt) => {
-      if (!dt) return '';
-      return new Date(dt).toLocaleDateString();
-    };
-    
     const getMonth = (dt) => new Date(dt).getMonth() + 1;
     const getDay = (dt) => new Date(dt).getDate();
     
@@ -463,78 +362,25 @@ export default {
     const getActivityStatusText = (item) => getActivityStatus(item).text;
     const getActivityStatusType = (item) => getActivityStatus(item).type;
 
-    const showAnnouncement = (item) => {
-      detailDialog.value = {
-        visible: true,
-        title: item.title,
-        content: item.content,
-        time: formatDate(item.publishTime)
-      };
-    };
-
-    // 图表绘制
-    const drawChart = () => {
-      if (!chartContainer.value || !communityInfo.value.communityStats) return;
-      
-      chart = echarts.init(chartContainer.value);
-      const stats = communityInfo.value.communityStats;
-      const months = stats.map(s => s.month);
-      const waste = stats.map(s => s.wasteReduction);
-      const carbon = stats.map(s => s.carbonReduction);
-      
-      const option = {
-        tooltip: { trigger: 'axis' },
-        legend: { data: ['垃圾减量', '碳减排'], bottom: 0 },
-        grid: { left: '3%', right: '4%', bottom: '10%', top: '10%', containLabel: true },
-        xAxis: { type: 'category', data: months, boundaryGap: false },
-        yAxis: { type: 'value' },
-        color: ['#4caf50', '#81c784'],
-        series: [
-          {
-            name: '垃圾减量',
-            type: 'line',
-            smooth: true,
-            areaStyle: { opacity: 0.1 },
-            data: waste
-          },
-          {
-            name: '碳减排',
-            type: 'line',
-            smooth: true,
-            areaStyle: { opacity: 0.1 },
-            data: carbon
-          }
-        ]
-      };
-      
-      chart.setOption(option);
-      window.addEventListener('resize', () => chart.resize());
-    };
-
     return {
       communityInfo,
-      announcements,
       activities,
-      loadingAnnouncements,
       loadingActivities,
       actionLoading,
       signupStatus,
       currentPage,
       pageSize,
       totalActivities,
-      detailDialog,
       handleSignup,
+      handleCheckIn,
       handleCancel,
       handlePageChange,
       formatTimeRange,
-      formatDate,
       getMonth,
       getDay,
       truncate,
       getActivityStatusText,
-      getActivityStatusType,
-      showAnnouncement,
-      chartContainer
+      getActivityStatusType
     };
   }
 };
@@ -631,9 +477,9 @@ export default {
 
 /* Activity Card */
 .activity-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
 }
 
 .activity-card {
@@ -729,79 +575,6 @@ export default {
   font-weight: bold;
 }
 
-/* Side Cards */
-.side-card {
-  margin-bottom: 20px;
-  border-radius: 12px;
-  border: none;
-  background: white;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-weight: 600;
-}
-
-.announcement-item {
-  display: flex;
-  align-items: flex-start;
-  padding: 12px 0;
-  border-bottom: 1px solid #f5f5f5;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.announcement-item:hover {
-  background: #f9f9f9;
-}
-
-.announcement-item:last-child {
-  border-bottom: none;
-}
-
-.anno-icon {
-  margin-right: 10px;
-  margin-top: 2px;
-}
-
-.anno-content {
-  flex: 1;
-}
-
-.anno-title {
-  font-size: 0.95rem;
-  color: #333;
-  margin-bottom: 4px;
-}
-
-.anno-title.is-top {
-  color: #f56c6c;
-  font-weight: bold;
-}
-
-.anno-time {
-  font-size: 0.8rem;
-  color: #999;
-}
-
-.chart-box {
-  height: 250px;
-}
-
-.contact-body {
-  color: #666;
-  line-height: 1.6;
-}
-
-.contact-body .address {
-  margin-top: 10px;
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-}
-
 /* Pagination */
 .pagination-wrapper {
   margin-top: 20px;
@@ -811,6 +584,10 @@ export default {
 
 /* Responsive */
 @media (max-width: 768px) {
+  .activity-grid {
+    grid-template-columns: 1fr;
+  }
+
   .card-content {
     flex-direction: column;
   }

@@ -125,13 +125,32 @@ public class UserService {
             throw new RuntimeException("用户不存在");
         }
 
-        if (updatedUser.getUsername() != null) {
-            user.setUsername(updatedUser.getUsername());
+        // Only update username if explicitly intended and safe (usually not recommended to change username easily)
+        // Here we assume username changes are allowed but should be careful.
+        // The previous code allowed username change via "realName" parameter which was wrong.
+        if (updatedUser.getUsername() != null && !updatedUser.getUsername().equals(user.getUsername())) {
+             if (userRepository.existsByUsername(updatedUser.getUsername())) {
+                 throw new RuntimeException("用户名已存在");
+             }
+             user.setUsername(updatedUser.getUsername());
         }
+        
+        if (updatedUser.getRealName() != null) {
+            user.setRealName(updatedUser.getRealName());
+        }
+        
         if (updatedUser.getPhoneNumber() != null) {
             user.setPhoneNumber(updatedUser.getPhoneNumber());
         }
 
         return userRepository.save(user);
+    }
+
+    public void updateUserCommunity(Long userId, Long communityId) {
+        User user = getUserById(userId);
+        if (user != null) {
+            user.setCommunityId(communityId);
+            userRepository.save(user);
+        }
     }
 }

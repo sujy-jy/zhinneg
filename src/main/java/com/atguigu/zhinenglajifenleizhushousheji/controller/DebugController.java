@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -41,6 +42,85 @@ public class DebugController {
 
     @Autowired
     private javax.sql.DataSource dataSource;
+
+    @Autowired
+    private org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
+
+    @GetMapping("/fix-consistency")
+    public ResponseEntity<?> fixConsistency() {
+        Map<String, Object> result = new java.util.HashMap<>();
+        
+        try {
+            // 1. 验证用户是否存在
+            // 移除 real_name，因为可能不存在
+            String sql1 = "SELECT id, username, community_id FROM users WHERE username = 'xiaoming'";
+            List<Map<String, Object>> users = jdbcTemplate.queryForList(sql1);
+            result.put("1_user_xiaoming", users);
+            
+            if (!users.isEmpty()) {
+                Long userId = (Long) users.get(0).get("id");
+                // 2. 验证成员表
+                String sql2 = "SELECT * FROM community_members WHERE user_id = ?";
+                List<Map<String, Object>> members = jdbcTemplate.queryForList(sql2, userId);
+                result.put("2_members", members);
+                
+                // 3. 修复
+                // 先尝试添加列（如果不存在）
+                try {
+                    jdbcTemplate.execute("ALTER TABLE users ADD COLUMN real_name VARCHAR(255)");
+                    result.put("3_add_column_result", "Added real_name column");
+                } catch (Exception e) {
+                    result.put("3_add_column_result", "Column might already exist: " + e.getMessage());
+                }
+                
+                String fixSql = "UPDATE users SET community_id = (" +
+                        "SELECT community_id FROM community_members " +
+                        "WHERE user_id = users.id AND status = 1 " +
+                        "ORDER BY apply_time DESC LIMIT 1) " +
+                        "WHERE username = 'xiaoming' AND community_id IS NULL";
+                int updated = jdbcTemplate.update(fixSql);
+                result.put("3_fixed_rows", updated);
+                
+                // 4. 再次验证用户
+                users = jdbcTemplate.queryForList(sql1);
+                result.put("4_user_xiaoming_after", users);
+            }
+            
+            // 5. 验证公告 (如果有 announcement 表)
+             try {
+                 String sql5 = "SELECT * FROM announcements WHERE community_id IN (1, 2, 3, 4, 5) ORDER BY is_top DESC, publish_time DESC LIMIT 5";
+                 List<Map<String, Object>> announcements = jdbcTemplate.queryForList(sql5);
+                 result.put("5_announcements", announcements);
+             } catch (Exception e) {
+                 result.put("5_announcements_error", "Table 'announcements' might not exist or other error: " + e.getMessage());
+             }
+
+             // 6. 查询 xiaoming 所在社区名称
+             if (!users.isEmpty()) {
+                 Long commId = (Long) users.get(0).get("community_id");
+                 if (commId != null) {
+                     // 使用 communities 表名
+                     String sql6 = "SELECT * FROM communities WHERE id = ?";
+                     List<Map<String, Object>> comms = jdbcTemplate.queryForList(sql6, commId);
+                     result.put("6_xiaoming_community", comms);
+                 } else {
+                     result.put("6_xiaoming_community", "No community_id set in users table");
+                 }
+             }
+             
+             // 7. 列出所有社区供参考
+             try {
+                 result.put("7_all_communities", jdbcTemplate.queryForList("SELECT id, community_name FROM communities"));
+             } catch (Exception e) {
+                 result.put("7_error", e.getMessage());
+             }
+             
+             return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.internalServerError().body(Map.of("error", e.getMessage(), "stack", e.getStackTrace()));
+        }
+    }
 
     // 简单的密码加密模拟，如果项目用了Spring Security需注入PasswordEncoder
     // 这里假设项目中有 PasswordEncoder bean
@@ -193,28 +273,31 @@ public class DebugController {
         }
     }
 
-    @GetMapping("/inspect-db")
-    public ResponseEntity<?> inspectDb() {
-        try (java.sql.Connection conn = dataSource.getConnection();
-             java.sql.Statement stmt = conn.createStatement()) {
-            
-            java.sql.ResultSet rs = stmt.executeQuery("DESCRIBE communities");
-            java.util.List<Map<String, Object>> columns = new java.util.ArrayList<>();
-            while (rs.next()) {
-                columns.add(Map.of(
-                    "Field", rs.getString("Field"),
-                    "Type", rs.getString("Type"),
-                    "Null", rs.getString("Null"),
-                    "Key", rs.getString("Key"),
-                    "Default", rs.getString("Default") == null ? "NULL" : rs.getString("Default"),
-                    "Extra", rs.getString("Extra")
-                ));
+    @GetMapping("/inspect-wangwu")
+    public ResponseEntity<?> inspectWangwu() {
+        Map<String, Object> result = new java.util.HashMap<>();
+        try {
+            Optional<User> userOpt = userRepository.findByUsername("wangwu");
+            if (userOpt.isPresent()) {
+                User user = userOpt.get();
+                result.put("user", user);
+                result.put("communityId", user.getCommunityId());
+                
+                List<CommunityMember> members = memberRepository.findByUserId(user.getId());
+                result.put("members", members);
+            } else {
+                result.put("error", "User wangwu not found");
+                // Try to find by realName? No method for that easily available here unless custom query.
+                // But let's check all users to see if anyone has realName="wangwu" or similar
+                List<User> allUsers = userRepository.findAll();
+                List<User> suspicious = allUsers.stream()
+                    .filter(u -> "wangwu".equals(u.getRealName()) || (u.getUsername() != null && u.getUsername().contains("wangwu")))
+                    .collect(java.util.stream.Collectors.toList());
+                result.put("suspiciousUsers", suspicious);
             }
-            return ResponseEntity.ok(columns);
         } catch (Exception e) {
-            return ResponseEntity.status(500).body("Error: " + e.getMessage());
+            result.put("exception", e.getMessage());
         }
+        return ResponseEntity.ok(result);
     }
-
-
 }

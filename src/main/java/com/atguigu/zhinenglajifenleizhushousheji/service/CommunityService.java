@@ -367,6 +367,13 @@ public class CommunityService {
         return Map.of("success", true, "signed", signed, "status", status);
     }
 
+    /**
+     * 获取社区最新公告
+     */
+    public Announcement getLatestAnnouncement(Long communityId) {
+        return announcementRepository.findFirstByCommunityIdOrderByPublishTimeDesc(communityId);
+    }
+
     private void refreshActivityStatus(Activity activity) {
         LocalDateTime now = LocalDateTime.now();
         Integer newStatus;
