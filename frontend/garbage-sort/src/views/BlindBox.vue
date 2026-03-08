@@ -274,7 +274,7 @@
 <script>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { blindBoxAPI } from '@/api/garbage'
+import { blindBoxAPI, virtualWalletAPI } from '@/api/garbage'
 import { Back, Coin, Timer, Select, CloseBold, Search, InfoFilled } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 
@@ -486,17 +486,48 @@ export default {
     const finishGame = () => {
       gameStarted.value = true
       showResult.value = true
-      
+
       // 计算奖励
       let base = Math.floor(score.value * 2 * (selectedDifficulty.value * 0.5 + 0.5))
       ecoCoinsEarned.value = base + Math.floor(maxStreak.value / 2)
       userEcoCoins.value += ecoCoinsEarned.value
-      
+
       // 模拟徽章
       if (score.value === totalQuestions.value) {
           newBadges.value = [{ id: 1, badgeName: '全对大神' }]
       } else {
           newBadges.value = []
+      }
+
+      // 发放环保币和积分奖励
+      rewardUser(ecoCoinsEarned.value, score.value * 5, '知识盲盒游戏')
+    }
+
+    // 发放奖励（环保币 + 积分）
+    const rewardUser = async (coins, points, source) => {
+      const userId = localStorage.getItem('userId')
+      if (!userId || userId === 'anonymous') {
+        console.log('[BlindBox] 未登录用户，跳过奖励发放')
+        return
+      }
+
+      try {
+        // 发放环保币
+        const coinRes = await virtualWalletAPI.addBalance(coins)
+        console.log(`[BlindBox] 发放 ${coins} 环保币成功:`, coinRes.data)
+
+        // 发放积分
+        const pointRes = await virtualWalletAPI.addPoints(points, source)
+        console.log(`[BlindBox] 发放 ${points} 积分成功:`, pointRes.data)
+
+        // 触发钱包更新事件
+        window.dispatchEvent(new CustomEvent('ecoCoinUpdate', {
+          detail: { coins, points, source, timestamp: Date.now() }
+        }))
+
+        ElMessage.success(`获得 ${coins} 环保币和 ${points} 积分！`)
+      } catch (error) {
+        console.error('[BlindBox] 奖励发放失败:', error)
       }
     }
 

@@ -1,7 +1,9 @@
 package com.atguigu.zhinenglajifenleizhushousheji.service;
 
 import com.atguigu.zhinenglajifenleizhushousheji.entity.GarbageRecord;
+import com.atguigu.zhinenglajifenleizhushousheji.entity.VirtualTransaction;
 import com.atguigu.zhinenglajifenleizhushousheji.repository.GarbageRecordRepository;
+import com.atguigu.zhinenglajifenleizhushousheji.repository.VirtualTransactionRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,11 +17,14 @@ import java.util.List;
 
 @Service
 public class RecordService {
-    
+
     private static final Logger log = LoggerFactory.getLogger(RecordService.class);
-    
+
     @Autowired
     private GarbageRecordRepository garbageRecordRepository;
+
+    @Autowired
+    private VirtualTransactionRepository virtualTransactionRepository;
     
     /**
      * 保存垃圾分类记录
@@ -40,25 +45,26 @@ public class RecordService {
     
     /**
      * 为用户增加积分
-     * 
+     *
      * @param userId 用户ID
      * @param points 积分数量
      */
     public void addPointsToUser(Long userId, Integer points) {
         try {
-            // 创建一个虚拟的垃圾记录来增加积分
-            GarbageRecord record = new GarbageRecord();
-            record.setUserId(userId.toString());
-            record.setGarbageName("绿色商品购买奖励");
-            record.setCategory("奖励");
-            record.setMethod("virtual_purchase");
-            record.setCreateTime(LocalDateTime.now());
-            record.setWeight(0.0);
-            record.setCarbonReduction(0.0);
-            
-            // 保存记录
-            garbageRecordRepository.save(record);
-            
+            // 创建虚拟交易记录来增加积分
+            VirtualTransaction transaction = new VirtualTransaction();
+            transaction.setUserId(userId);
+            transaction.setProductId(0L); // 系统奖励，使用0作为产品ID
+            transaction.setProductName("游戏/活动奖励");
+            transaction.setAmount(0); // 不消耗环保币
+            transaction.setPointsEarned(points);
+            transaction.setCarbonReduction(0.0);
+            transaction.setTransactionTime(LocalDateTime.now());
+            transaction.setStatus("SUCCESS");
+
+            // 保存交易记录
+            virtualTransactionRepository.save(transaction);
+
             log.info("为用户 {} 增加 {} 积分", userId, points);
         } catch (Exception e) {
             log.error("为用户 {} 增加积分失败", userId, e);

@@ -638,9 +638,14 @@ export const virtualWalletAPI = {
     return request.get('/virtual-wallet/wallet')
   },
   
-  // 增加钱包积分
+  // 增加钱包环保币
   addBalance(amount) {
     return request.post('/virtual-wallet/add-balance', null, { params: { amount } })
+  },
+
+  // 增加用户环保积分
+  addPoints(points, source = '游戏奖励') {
+    return request.post('/records/add-points', null, { params: { points, source } })
   },
   
   // 获取所有绿色商品

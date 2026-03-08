@@ -20,6 +20,9 @@
               <template #dropdown>
                 <el-dropdown-menu>
                   <el-dropdown-item command="profile" :icon="User">个人资料</el-dropdown-item>
+                  <el-dropdown-item command="records">
+                    <el-icon style="margin-right: 6px;"><Tickets /></el-icon>识别记录
+                  </el-dropdown-item>
                   <el-dropdown-item command="settings" :icon="Setting">系统设置</el-dropdown-item>
                   <el-dropdown-item divided command="logout" :icon="SwitchButton" style="color: #F56C6C;">退出登录</el-dropdown-item>
                 </el-dropdown-menu>
@@ -187,20 +190,13 @@
           <div class="card-content">
             <h4>碳足迹</h4>
             <p>记录环保贡献</p>
+            <el-tag size="small" type="success" effect="dark">环保</el-tag>
             <div class="mini-progress" v-if="isLoggedIn">
               <div class="bar" style="width: 60%"></div>
             </div>
           </div>
         </div>
 
-        <!-- 再生工坊 -->
-        <div class="feature-card upcycle-card" @click="goToUpcycle">
-          <div class="card-bg-icon"><el-icon><MagicStick /></el-icon></div>
-          <div class="card-content">
-            <h4>再生工坊</h4>
-            <p>变废为宝创意</p>
-          </div>
-        </div>
       </section>
 
       <!-- 更多服务 -->
@@ -222,6 +218,10 @@
           <div class="service-item" @click="goToRegional">
             <div class="s-icon purple"><el-icon><Location /></el-icon></div>
             <span>区域政策</span>
+          </div>
+          <div class="service-item" @click="goToUpcycle">
+            <div class="s-icon pink"><el-icon><MagicStick /></el-icon></div>
+            <span>再生工坊</span>
           </div>
         </div>
       </section>
@@ -340,7 +340,7 @@ import {
   SwitchButton, Check, Camera, Close, List, ChatDotRound, Avatar,
   More, Loading, ArrowRight, Flag, Present, Basketball, OfficeBuilding, Timer, Plus, Bell,
   Promotion, UserFilled, Microphone, FullScreen, HomeFilled, CaretRight, DataLine,
-  Reading, Shop, Trophy, Service, CircleCheckFilled, ArrowDown
+  Reading, Shop, Trophy, Service, CircleCheckFilled, ArrowDown, Clock
 } from '@element-plus/icons-vue'
 import axios from 'axios'
 
@@ -355,7 +355,7 @@ export default {
     SwitchButton, Check, Camera, Close, List, ChatDotRound, Avatar,
     More, Loading, ArrowRight, Flag, Present, Basketball, OfficeBuilding, Timer, Plus, Bell,
     Promotion, UserFilled, Microphone, FullScreen, HomeFilled, CaretRight, DataLine,
-    Reading, Shop, Trophy, Service, CircleCheckFilled, ArrowDown
+    Reading, Shop, Trophy, Service, CircleCheckFilled, ArrowDown, Clock
   },
   setup() {
     const router = useRouter()
@@ -676,6 +676,8 @@ export default {
     const handleCommand = (command) => {
       if (command === 'profile') {
         router.push('/profile')
+      } else if (command === 'records') {
+        goToRecords()
       } else if (command === 'settings') {
         goToSettings()
       } else if (command === 'logout') {
@@ -1235,7 +1237,11 @@ export default {
 
 .game-card .card-bg-icon { color: #FF9800; }
 .blindbox-card .card-bg-icon { color: #F44336; }
-.carbon-card .card-bg-icon { color: #4CAF50; }
+.carbon-card .card-bg-icon {
+  color: #43A047;
+  opacity: 0.4;
+  font-size: 75px;
+}
 .upcycle-card .card-bg-icon { color: #2196F3; }
 
 /* Services List */
@@ -1275,6 +1281,7 @@ export default {
 .s-icon.green { background: #66BB6A; }
 .s-icon.orange { background: #FFA726; }
 .s-icon.purple { background: #AB47BC; }
+.s-icon.pink { background: #F06292; }
 
 .service-item span {
   font-size: 12px;

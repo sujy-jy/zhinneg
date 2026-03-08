@@ -2,10 +2,12 @@ package com.atguigu.zhinenglajifenleizhushousheji.controller;
 
 import com.atguigu.zhinenglajifenleizhushousheji.entity.GarbageRecord;
 import com.atguigu.zhinenglajifenleizhushousheji.service.RecordService;
+import com.atguigu.zhinenglajifenleizhushousheji.utils.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
 @RestController
@@ -15,6 +17,23 @@ public class RecordController {
 
     @Autowired
     private RecordService recordService;
+
+    @Autowired
+    private JwtUtil jwtUtil;
+
+    /**
+     * 从请求头中获取用户ID
+     */
+    private Long getUserIdFromToken(HttpServletRequest request) {
+        String authHeader = request.getHeader("Authorization");
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            String token = authHeader.substring(7);
+            if (jwtUtil.validateToken(token)) {
+                return jwtUtil.extractUserId(token);
+            }
+        }
+        return null;
+    }
 
     /**
      * 保存垃圾分类记录
@@ -69,5 +88,33 @@ public class RecordController {
     @DeleteMapping("/{recordId}")
     public void deleteRecord(@PathVariable Long recordId) {
         recordService.deleteRecordById(recordId);
+    }
+
+    /**
+     * 为用户增加环保积分
+     *
+     * @param points 积分数量
+     * @param source 积分来源
+     * @param request HTTP请求
+     * @return 操作结果
+     */
+    @PostMapping("/add-points")
+    public String addPoints(
+            @RequestParam Integer points,
+            @RequestParam(defaultValue = "游戏奖励") String source,
+            HttpServletRequest request) {
+        try {
+            Long userId = getUserIdFromToken(request);
+            if (userId == null) {
+                return "用户未登录";
+            }
+
+            recordService.addPointsToUser(userId, points);
+            System.out.println("[RecordController] 为用户 " + userId + " 增加 " + points + " 积分，来源: " + source);
+            return "积分增加成功";
+        } catch (Exception e) {
+            e.printStackTrace();
+            return "积分增加失败: " + e.getMessage();
+        }
     }
 }

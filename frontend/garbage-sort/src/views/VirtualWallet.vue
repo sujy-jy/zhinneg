@@ -222,7 +222,8 @@ export default {
     Coin,
     Trophy,
     ShoppingBag,
-    SuccessFilled
+    SuccessFilled,
+    Document
   },
   setup() {
     const router = useRouter()
@@ -364,18 +365,22 @@ export default {
     const loadTotalPoints = async () => {
       try {
         const response = await virtualWalletAPI.getTotalPoints()
-        totalPoints.value = response.data || response
+        // 处理后端返回的数字类型数据
+        const pointsData = response.data !== undefined ? response.data : response
+        totalPoints.value = typeof pointsData === 'number' ? pointsData : 0
       } catch (error) {
         console.error('获取总积分失败:', error)
         ElMessage.error('获取总积分失败')
       }
     }
-    
+
     // 获取总减碳量
     const loadTotalCarbonReduction = async () => {
       try {
         const response = await virtualWalletAPI.getTotalCarbonReduction()
-        totalCarbonReduction.value = response.data || response
+        // 处理后端返回的数字类型数据
+        const carbonData = response.data !== undefined ? response.data : response
+        totalCarbonReduction.value = typeof carbonData === 'number' ? carbonData : 0
       } catch (error) {
         console.error('获取总减碳量失败:', error)
         ElMessage.error('获取总减碳量失败')

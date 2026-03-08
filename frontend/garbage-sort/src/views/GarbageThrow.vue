@@ -360,9 +360,38 @@ export default {
       // 分数跳动动画
       this.scorePop = true
       setTimeout(() => { this.scorePop = false }, 300)
-      
-      // 奖励环保币
-      virtualWalletAPI.addBalance(10).catch(() => {})
+
+      // 奖励环保币和积分
+      this.rewardUser(10, 5, '垃圾投掷游戏')
+    },
+
+    // 发放奖励（环保币 + 积分）
+    async rewardUser(coins, points, source) {
+      const userId = localStorage.getItem('userId')
+      if (!userId || userId === 'anonymous') {
+        console.log('[GarbageThrow] 未登录用户，跳过奖励发放')
+        return
+      }
+
+      try {
+        // 发放环保币
+        const coinRes = await virtualWalletAPI.addBalance(coins)
+        console.log(`[GarbageThrow] 发放 ${coins} 环保币成功:`, coinRes.data)
+
+        // 发放积分
+        const pointRes = await virtualWalletAPI.addPoints(points, source)
+        console.log(`[GarbageThrow] 发放 ${points} 积分成功:`, pointRes.data)
+
+        // 触发钱包更新事件，通知其他组件刷新
+        window.dispatchEvent(new CustomEvent('ecoCoinUpdate', {
+          detail: { coins, points, source, timestamp: Date.now() }
+        }))
+
+        // 显示奖励提示
+        this.$message.success(`获得 ${coins} 环保币和 ${points} 积分！`)
+      } catch (error) {
+        console.error('[GarbageThrow] 奖励发放失败:', error)
+      }
     },
     
     handleWrongThrow(category) {

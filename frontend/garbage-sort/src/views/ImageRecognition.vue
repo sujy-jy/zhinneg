@@ -278,12 +278,12 @@
 
 <script>
 import { ref, reactive } from 'vue'
-import { imageAPI, recordAPI } from '@/api/garbage'
+import { imageAPI, recordAPI, virtualWalletAPI } from '@/api/garbage'
 import { ElMessage } from 'element-plus'
 import { 
   Camera, Picture, Lightning, UploadFilled, MagicStick, Refresh, 
   InfoFilled, Document, Delete, Warning, Food, Aim, Filter, 
-  List, Sunny, Box, Van
+  List, Sunny, Box, Van, DataAnalysis
 } from '@element-plus/icons-vue'
 import { useRouter } from 'vue-router'
 
@@ -292,7 +292,7 @@ export default {
   components: {
     Camera, Picture, Lightning, UploadFilled, MagicStick, Refresh,
     InfoFilled, Document, Delete, Warning, Food, Aim, Filter,
-    List, Sunny, Box, Van
+    List, Sunny, Box, Van, DataAnalysis
   },
   setup() {
     const router = useRouter()
@@ -398,8 +398,37 @@ export default {
           degradationTime: result.degradationTime,
           environmentalTip: result.environmentalTip
         })
+
+        // 识别成功后发放积分奖励（已登录用户）
+        if (userId && userId !== 'anonymous') {
+          await rewardUser(3, '图像识别')
+        }
       } catch (e) {
         console.error('自动保存记录失败', e)
+      }
+    }
+
+    // 发放奖励（环保币 + 积分）
+    const rewardUser = async (points, source) => {
+      const userId = localStorage.getItem('userId')
+      if (!userId || userId === 'anonymous') {
+        console.log('[ImageRecognition] 未登录用户，跳过奖励发放')
+        return
+      }
+
+      try {
+        // 图像识别发放积分（不发放环保币）
+        const pointRes = await virtualWalletAPI.addPoints(points, source)
+        console.log(`[ImageRecognition] 发放 ${points} 积分成功:`, pointRes.data)
+
+        // 触发钱包更新事件
+        window.dispatchEvent(new CustomEvent('ecoCoinUpdate', {
+          detail: { coins: 0, points, source, timestamp: Date.now() }
+        }))
+
+        ElMessage.success(`识别成功！获得 ${points} 积分！`)
+      } catch (error) {
+        console.error('[ImageRecognition] 奖励发放失败:', error)
       }
     }
     
