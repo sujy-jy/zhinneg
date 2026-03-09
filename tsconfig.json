@@ -7,10 +7,23 @@
         "strictNullChecks": true,
         "strictFunctionTypes": true,
         "strict": true,
-        "sourceMap": true
+        "sourceMap": true,
+        "baseUrl": ".",
+        "paths": {
+            "@/*": ["frontend/garbage-sort/src/*"]
+        }
     },
+    "include": [
+        "frontend/**/*.ts",
+        "frontend/**/*.tsx",
+        "frontend/**/*.vue",
+        "frontend/**/*.js",
+        "frontend/**/*.jsx"
+    ],
     "exclude": [
         "node_modules",
-        "**/node_modules/*"
+        "**/node_modules/*",
+        "dist",
+        "**/dist/*"
     ]
 }

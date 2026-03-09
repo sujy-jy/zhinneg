@@ -1,145 +1,248 @@
 
 <template>
   <div class="upcycle-lab">
-    <div class="header">
-      <el-page-header @back="goBack">
-        <template #content>
-          <span class="header-title">再生工坊</span>
-        </template>
-      </el-page-header>
-      <h1>把垃圾变成好物</h1>
-      <p>浏览创意方案，实践打卡赢生态币</p>
-    </div>
-    <el-card class="filters">
-      <el-row :gutter="12">
-        <el-col :span="6">
-          <el-select v-model="filters.category" placeholder="分类" clearable>
-            <el-option label="全部" value="" />
-            <el-option label="纸类" value="paper" />
-            <el-option label="塑料" value="plastic" />
-            <el-option label="金属" value="metal" />
-            <el-option label="玻璃" value="glass" />
-            <el-option label="纺织" value="textile" />
-            <el-option label="其他" value="other" />
-          </el-select>
-        </el-col>
-        <el-col :span="6">
-          <el-select v-model="filters.difficulty" placeholder="难度" clearable>
-            <el-option label="全部" value="" />
-            <el-option v-for="d in [1,2,3,4,5]" :key="d" :label="`难度${d}`" :value="d" />
-          </el-select>
-        </el-col>
-        <el-col :span="6">
-          <el-input v-model="filters.q" placeholder="搜索标题或标签" clearable />
-        </el-col>
-        <el-col :span="6">
-          <el-select v-model="filters.sort" placeholder="排序">
-            <el-option label="最新" value="latest" />
-            <el-option label="趋势" value="trending" />
-          </el-select>
-        </el-col>
-      </el-row>
-      <div class="actions">
-        <el-button type="primary" @click="load">筛选</el-button>
-        <el-button @click="reset">重置</el-button>
-        <el-button type="primary" @click="goCreate">创建方案</el-button>
+    <div class="page-header">
+      <div class="header-content">
+        <el-button class="back-btn" circle @click="goBack">
+          <el-icon><Back /></el-icon>
+        </el-button>
+        <div class="header-text">
+          <h1>再生工坊</h1>
+          <p>把垃圾变成好物 • 浏览创意方案，实践打卡赢生态币</p>
+        </div>
+        <div class="header-decoration">
+          <div class="leaf leaf-1">♻️</div>
+          <div class="leaf leaf-2">🌱</div>
+          <div class="leaf leaf-3">🌿</div>
+        </div>
       </div>
-    </el-card>
-    <el-row :gutter="16">
-      <el-col :span="12" v-for="item in items" :key="item.id">
-        <el-card class="project-card" @click="openDetail(item)">
-          <div class="card-body">
-            <el-image :src="item.coverImageUrl" fit="cover" class="cover" />
-            <div class="info">
-              <h3>{{ item.title }}</h3>
-              <div class="meta">
-                <el-tag type="success">{{ item.category }}</el-tag>
-                <el-tag type="warning">难度{{ item.difficulty }}</el-tag>
-                <el-tag v-if="item.estimatedCarbonSave">预估减碳 {{ item.estimatedCarbonSave }}kg</el-tag>
+    </div>
+    
+    <div class="page-content">
+      <el-card class="filters-card" shadow="hover">
+        <div class="filters-header">
+          <el-icon><Filter /></el-icon>
+          <span>筛选方案</span>
+        </div>
+        <el-row :gutter="16">
+          <el-col :xs="24" :sm="12" :md="6">
+            <div class="filter-item">
+              <span class="filter-label">分类</span>
+              <el-select v-model="filters.category" placeholder="全部分类" clearable>
+                <el-option label="全部" value="" />
+                <el-option label="纸类" value="paper" />
+                <el-option label="塑料" value="plastic" />
+                <el-option label="金属" value="metal" />
+                <el-option label="玻璃" value="glass" />
+                <el-option label="纺织" value="textile" />
+                <el-option label="其他" value="other" />
+              </el-select>
+            </div>
+          </el-col>
+          <el-col :xs="24" :sm="12" :md="6">
+            <div class="filter-item">
+              <span class="filter-label">难度</span>
+              <el-select v-model="filters.difficulty" placeholder="全部难度" clearable>
+                <el-option label="全部" value="" />
+                <el-option v-for="d in [1,2,3,4,5]" :key="d" :label="`难度${d}`" :value="d" />
+              </el-select>
+            </div>
+          </el-col>
+          <el-col :xs="24" :sm="12" :md="6">
+            <div class="filter-item">
+              <span class="filter-label">搜索</span>
+              <el-input v-model="filters.q" placeholder="标题或标签" clearable />
+            </div>
+          </el-col>
+          <el-col :xs="24" :sm="12" :md="6">
+            <div class="filter-item">
+              <span class="filter-label">排序</span>
+              <el-select v-model="filters.sort" placeholder="排序方式">
+                <el-option label="最新" value="latest" />
+                <el-option label="趋势" value="trending" />
+              </el-select>
+            </div>
+          </el-col>
+        </el-row>
+        <div class="actions">
+          <el-button type="success" @click="load">
+            <el-icon><Search /></el-icon>
+            筛选
+          </el-button>
+          <el-button @click="reset">重置</el-button>
+          <el-button type="primary" @click="goCreate">
+            <el-icon><Plus /></el-icon>
+            创建方案
+          </el-button>
+        </div>
+      </el-card>
+      
+      <div class="projects-grid">
+        <el-row :gutter="20">
+          <el-col :xs="24" :sm="12" :lg="8" :xl="6" v-for="item in items" :key="item.id">
+            <el-card class="project-card" shadow="hover" @click="openDetail(item)">
+              <div class="card-cover">
+                <el-image :src="item.coverImageUrl" fit="cover" class="cover" />
+                <div class="card-badge" v-if="item.estimatedCarbonSave">
+                  <span class="carbon-badge">🌍 减碳 {{ item.estimatedCarbonSave }}kg</span>
+                </div>
               </div>
-              <div class="stats">
-                <span>👍 {{ item.likeCount }}</span>
-                <span>📦 {{ item.collectCount }}</span>
-                <span>✅ {{ item.completedCount }}</span>
+              <div class="card-body">
+                <h3 class="project-title">{{ item.title }}</h3>
+                <div class="meta-tags">
+                  <el-tag size="small" type="success" effect="dark">{{ getCategoryText(item.category) }}</el-tag>
+                  <el-tag size="small" type="warning" effect="dark">难度{{ item.difficulty }}</el-tag>
+                </div>
+                <div class="stats-row">
+                  <span class="stat-item">
+                    <span class="stat-icon">👍</span>
+                    <span class="stat-num">{{ item.likeCount }}</span>
+                  </span>
+                  <span class="stat-item">
+                    <span class="stat-icon">�</span>
+                    <span class="stat-num">{{ item.collectCount }}</span>
+                  </span>
+                  <span class="stat-item">
+                    <span class="stat-icon">✅</span>
+                    <span class="stat-num">{{ item.completedCount }}</span>
+                  </span>
+                </div>
               </div>
+            </el-card>
+          </el-col>
+        </el-row>
+        
+        <el-empty v-if="!items.length" description="暂无再生方案" :image-size="100">
+          <template #image>
+            <div class="empty-icon">♻️</div>
+          </template>
+        </el-empty>
+      </div>
+      
+      <div class="pager" v-if="page.total > 0">
+        <el-pagination
+          background
+          layout="prev, pager, next, total"
+          :page-size="page.size"
+          :total="page.total"
+          :current-page="page.index + 1"
+          @current-change="changePage"
+        />
+      </div>
+    </div>
+    
+    <el-drawer v-model="detailVisible" :with-header="false" size="60%" class="detail-drawer">
+      <div v-if="detail" class="detail-container">
+        <div class="detail-header">
+          <el-image :src="detail.project.coverImageUrl" fit="cover" class="detail-cover" />
+          <div class="detail-header-info">
+            <h2>{{ detail.project.title }}</h2>
+            <div class="detail-tags">
+              <el-tag type="success" effect="dark">{{ getCategoryText(detail.project.category) }}</el-tag>
+              <el-tag type="warning" effect="dark">难度{{ detail.project.difficulty }}</el-tag>
+              <el-tag type="info" effect="plain" v-if="detail.project.estimatedCarbonSave">
+                🌍 预估减碳 {{ detail.project.estimatedCarbonSave }}kg
+              </el-tag>
             </div>
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
-    <div class="pager">
-      <el-pagination
-        background
-        layout="prev, pager, next"
-        :page-size="page.size"
-        :total="page.total"
-        :current-page="page.index + 1"
-        @current-change="changePage"
-      />
-    </div>
-    <el-drawer v-model="detailVisible" :with-header="false" size="50%">
-      <div v-if="detail">
-        <el-image :src="detail.project.coverImageUrl" fit="cover" class="detail-cover" />
-        <div class="detail-info">
-          <h2>{{ detail.project.title }}</h2>
-          <div class="detail-meta">
-            <el-tag type="success">{{ detail.project.category }}</el-tag>
-            <el-tag type="warning">难度{{ detail.project.difficulty }}</el-tag>
-          </div>
-          <el-descriptions :column="1" border>
-            <el-descriptions-item label="工具">{{ detail.project.requiredTools }}</el-descriptions-item>
-            <el-descriptions-item label="标签">{{ detail.project.tags }}</el-descriptions-item>
-            <el-descriptions-item label="预估减碳">{{ detail.project.estimatedCarbonSave }}kg</el-descriptions-item>
+        </div>
+        
+        <el-divider />
+        
+        <div class="detail-content">
+          <el-descriptions :column="1" border class="detail-descriptions">
+            <el-descriptions-item label="所需工具">
+              <el-tag type="info">{{ detail.project.requiredTools || '暂无' }}</el-tag>
+            </el-descriptions-item>
+            <el-descriptions-item label="标签">
+              <el-tag v-for="tag in (detail.project.tags || '').split(',')" :key="tag" size="small" class="tag-item">
+                {{ tag }}
+              </el-tag>
+            </el-descriptions-item>
           </el-descriptions>
-          <h3>步骤</h3>
-          <el-steps direction="vertical" :active="detail.steps.length">
+          
+          <h3 class="section-title">
+            <el-icon><List /></el-icon>
+            制作步骤
+          </h3>
+          <el-steps direction="vertical" :active="detail.steps.length" class="steps-container">
             <el-step v-for="s in detail.steps" :key="s.id" :title="`步骤${s.stepOrder}`" :description="s.description" />
           </el-steps>
+        </div>
+        
         <div class="detail-actions">
-            <el-button type="primary" @click="like(detail.project)">点赞</el-button>
-            <el-button type="success" @click="openSubmit(detail.project)">完成打卡</el-button>
-            <el-button type="warning" @click="toggleCollect(detail.project)">收藏</el-button>
-            <el-button v-if="canSubmit(detail.project)" type="primary" @click="submitProject(detail.project)">提交审核</el-button>
-          </div>
-          <el-divider>评论</el-divider>
-          <div class="comments">
+          <el-button type="success" @click="like(detail.project)">
+            <el-icon><Pointer /></el-icon>
+            点赞 {{ detail.project.likeCount }}
+          </el-button>
+          <el-button type="primary" @click="openSubmit(detail.project)">
+            <el-icon><CircleCheckFilled /></el-icon>
+            完成打卡
+          </el-button>
+          <el-button type="warning" @click="toggleCollect(detail.project)">
+            <el-icon><Star /></el-icon>
+            收藏 {{ detail.project.collectCount }}
+          </el-button>
+          <el-button v-if="canSubmit(detail.project)" type="primary" @click="submitProject(detail.project)">
+            <el-icon><UploadFilled /></el-icon>
+            提交审核
+          </el-button>
+        </div>
+        
+        <el-divider>
+          <span class="divider-text">评论区</span>
+        </el-divider>
+        
+        <div class="comments-section">
+          <div v-if="comments.length" class="comments-list">
             <div v-for="c in comments" :key="c.id" class="comment-item">
               <div class="comment-content">{{ c.content }}</div>
             </div>
-            <div class="comment-input">
-              <el-input v-model="commentText" placeholder="发表你的看法" />
-              <el-button type="primary" @click="addComment(detail.project)">发表</el-button>
-            </div>
+          </div>
+          <div v-else class="no-comments">
+            <span>暂无评论，快来发表看法吧</span>
+          </div>
+          <div class="comment-input">
+            <el-input v-model="commentText" placeholder="发表你的看法" />
+            <el-button type="success" @click="addComment(detail.project)">发表</el-button>
           </div>
         </div>
       </div>
     </el-drawer>
-    <el-dialog v-model="submitVisible" title="完成打卡" width="480px">
-      <el-form label-width="120px">
+    
+    <el-dialog v-model="submitVisible" title="完成打卡" width="500px" class="submit-dialog">
+      <div class="dialog-header-decoration">
+        <span class="deco-icon">🌱</span>
+        <span class="deco-text">打卡记录</span>
+        <span class="deco-icon">🌿</span>
+      </div>
+      <el-form label-width="100px" class="submit-form">
         <el-form-item label="实际减碳(kg)">
-          <el-input v-model.number="submitForm.measuredCarbonSave" placeholder="例如 0.8" />
+          <el-input v-model.number="submitForm.measuredCarbonSave" placeholder="例如 0.8">
+            <template #prefix>⚖️</template>
+          </el-input>
         </el-form-item>
         <el-form-item label="前照片URL">
           <el-input v-model="submitForm.beforeImageUrl" placeholder="可选" />
           <div class="img-preview" v-if="submitForm.beforeImageUrl">
-            <el-image :src="submitForm.beforeImageUrl" fit="cover" style="width:100%;height:160px;border-radius:8px;margin-top:8px" />
+            <el-image :src="submitForm.beforeImageUrl" fit="cover" style="width:100%;height:120px;border-radius:8px;margin-top:8px" />
           </div>
         </el-form-item>
         <el-form-item label="后照片URL">
           <el-input v-model="submitForm.afterImageUrl" placeholder="可选" />
           <div class="img-preview" v-if="submitForm.afterImageUrl">
-            <el-image :src="submitForm.afterImageUrl" fit="cover" style="width:100%;height:160px;border-radius:8px;margin-top:8px" />
+            <el-image :src="submitForm.afterImageUrl" fit="cover" style="width:100%;height:120px;border-radius:8px;margin-top:8px" />
           </div>
         </el-form-item>
         <el-form-item label="心得备注">
-          <el-input type="textarea" v-model="submitForm.note" placeholder="可选" />
+          <el-input type="textarea" v-model="submitForm.note" placeholder="分享你的制作心得" :rows="3" />
         </el-form-item>
       </el-form>
       <template #footer>
-        <span class="dialog-footer">
+        <div class="dialog-footer">
           <el-button @click="submitVisible = false">取消</el-button>
-          <el-button type="primary" @click="submitCompletion">提交</el-button>
-        </span>
+          <el-button type="success" @click="submitCompletion" class="submit-btn">提交打卡</el-button>
+        </div>
       </template>
     </el-dialog>
   </div>
@@ -150,9 +253,32 @@ import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { upcycleAPI, userAPI } from '@/api/garbage'
 import { ElMessage } from 'element-plus'
+import { Back, Filter, Search, Plus, List, Pointer, CircleCheckFilled, Star, UploadFilled } from '@element-plus/icons-vue'
+
+const categoryMap = {
+  paper: '纸类',
+  plastic: '塑料',
+  metal: '金属',
+  glass: '玻璃',
+  textile: '纺织',
+  other: '其他'
+}
+
+const getCategoryText = (category) => categoryMap[category] || category
 
 export default {
   name: 'UpcycleLab',
+  components: {
+    Back,
+    Filter,
+    Search,
+    Plus,
+    List,
+    Pointer,
+    CircleCheckFilled,
+    Star,
+    UploadFilled
+  },
   setup() {
     const router = useRouter()
     const filters = reactive({ category: '', difficulty: '', q: '', sort: 'latest', minCarbon: null })
@@ -258,32 +384,454 @@ export default {
     const goCreate = () => { router.push('/upcycle/editor') }
 
     onMounted(load)
-    return { filters, items, page, detailVisible, detail, submitVisible, submitForm, comments, commentText, load, reset, changePage, goBack, openDetail, openSubmit, submitCompletion, like, toggleCollect, canSubmit, submitProject, addComment, goCreate }
+    return { filters, items, page, detailVisible, detail, submitVisible, submitForm, comments, commentText, load, reset, changePage, goBack, openDetail, openSubmit, submitCompletion, like, toggleCollect, canSubmit, submitProject, addComment, goCreate, getCategoryText }
   }
 }
 </script>
 
 <style scoped>
-.upcycle-lab { padding: 20px; background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%); min-height: 100vh; }
-.header { text-align: center; margin-bottom: 20px; }
-.header h1 { font-size: 18px; margin: 6px 0; }
-.header p { font-size: 13px; color: #606266; }
-.header-title { font-size: 20px; font-weight: bold; }
-.filters { margin-bottom: 16px; border-radius: 12px; }
-.actions { margin-top: 12px; display: flex; gap: 8px; }
-.project-card { margin-bottom: 16px; border-radius: 12px; cursor: pointer; }
-.card-body { display: flex; gap: 12px; }
-.cover { width: 160px; height: 120px; border-radius: 8px; }
-.info { flex: 1; }
-.meta { display: flex; gap: 8px; margin: 6px 0; }
-.stats { display: flex; gap: 12px; color: #606266; font-size: 13px; }
-.pager { display: flex; justify-content: center; margin: 12px 0; }
-.detail-cover { width: 100%; height: 240px; object-fit: cover; border-radius: 8px; }
-.detail-info { padding: 12px; }
-.detail-meta { display: flex; gap: 8px; margin: 8px 0; }
-.detail-actions { margin-top: 10px; }
-.create-row { margin-top: 8px; }
-.comments { margin-top: 12px; }
-.comment-item { padding: 8px 0; border-bottom: 1px solid #ebeef5; }
-.comment-input { display: flex; gap: 8px; margin-top: 8px; }
+.upcycle-lab {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #f0f9f4 0%, #e8f5e9 50%, #c8e6c9 100%);
+}
+
+.page-header {
+  background: linear-gradient(135deg, #2e7d32 0%, #43a047 50%, #66bb6a 100%);
+  padding: 30px 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.header-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  position: relative;
+  z-index: 2;
+}
+
+.back-btn {
+  background: rgba(255, 255, 255, 0.2);
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  color: white;
+  backdrop-filter: blur(10px);
+}
+
+.back-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+  border-color: white;
+}
+
+.header-text h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: white;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.header-text p {
+  margin: 5px 0 0;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.header-decoration {
+  position: absolute;
+  right: 40px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.leaf {
+  position: absolute;
+  font-size: 36px;
+  opacity: 0.3;
+  animation: float 3s ease-in-out infinite;
+}
+
+.leaf-1 {
+  right: 120px;
+  top: -20px;
+  animation-delay: 0s;
+}
+
+.leaf-2 {
+  right: 80px;
+  top: 10px;
+  animation-delay: 0.5s;
+}
+
+.leaf-3 {
+  right: 40px;
+  top: -10px;
+  animation-delay: 1s;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(10deg);
+  }
+}
+
+.page-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 30px 20px;
+}
+
+.filters-card {
+  margin-bottom: 24px;
+  border-radius: 16px;
+  border: none;
+  box-shadow: 0 8px 24px rgba(46, 125, 50, 0.15);
+}
+
+.filters-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #2e7d32;
+}
+
+.filter-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filter-label {
+  font-size: 13px;
+  color: #757575;
+}
+
+.actions {
+  margin-top: 16px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.projects-grid {
+  margin-bottom: 24px;
+}
+
+.project-card {
+  margin-bottom: 20px;
+  border-radius: 16px;
+  border: none;
+  box-shadow: 0 4px 16px rgba(46, 125, 50, 0.12);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.project-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(46, 125, 50, 0.2);
+}
+
+.card-cover {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px 16px 0 0;
+}
+
+.cover {
+  width: 100%;
+  height: 160px;
+  display: block;
+}
+
+.card-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+.carbon-badge {
+  background: rgba(46, 125, 50, 0.9);
+  color: white;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.card-body {
+  padding: 16px;
+}
+
+.project-title {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1b5e20;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta-tags {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.stats-row {
+  display: flex;
+  gap: 16px;
+  padding-top: 12px;
+  border-top: 1px dashed #a5d6a7;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stat-icon {
+  font-size: 14px;
+}
+
+.stat-num {
+  font-size: 13px;
+  color: #757575;
+}
+
+.empty-icon {
+  font-size: 80px;
+  opacity: 0.5;
+}
+
+.pager {
+  display: flex;
+  justify-content: center;
+  margin: 24px 0;
+}
+
+.detail-drawer :deep(.el-drawer__body) {
+  padding: 0;
+  overflow-y: auto;
+}
+
+.detail-container {
+  padding: 24px;
+}
+
+.detail-header {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.detail-cover {
+  width: 300px;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.detail-header-info {
+  flex: 1;
+}
+
+.detail-header-info h2 {
+  margin: 0 0 12px;
+  font-size: 24px;
+  color: #1b5e20;
+}
+
+.detail-tags {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.detail-content {
+  margin-top: 20px;
+}
+
+.detail-descriptions {
+  margin-bottom: 24px;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  color: #2e7d32;
+  margin: 20px 0;
+}
+
+.steps-container {
+  padding: 10px 0;
+}
+
+.detail-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+  padding: 16px;
+  background: #f5f9f5;
+  border-radius: 12px;
+}
+
+.divider-text {
+  color: #2e7d32;
+  font-weight: 500;
+}
+
+.comments-section {
+  margin-top: 16px;
+}
+
+.comments-list {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.comment-item {
+  padding: 12px 0;
+  border-bottom: 1px solid #e8f5e9;
+}
+
+.comment-content {
+  color: #424242;
+  line-height: 1.6;
+}
+
+.no-comments {
+  text-align: center;
+  padding: 30px;
+  color: #9e9e9e;
+}
+
+.comment-input {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e8f5e9;
+}
+
+.submit-dialog :deep(.el-dialog) {
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.submit-dialog :deep(.el-dialog__header) {
+  background: linear-gradient(135deg, #2e7d32, #43a047);
+  padding: 20px;
+  margin: 0;
+}
+
+.submit-dialog :deep(.el-dialog__title) {
+  color: white;
+  font-weight: 600;
+}
+
+.dialog-header-decoration {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.deco-icon {
+  font-size: 24px;
+}
+
+.deco-text {
+  font-size: 18px;
+  font-weight: 600;
+  color: #2e7d32;
+}
+
+.submit-form {
+  padding: 0 20px;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 15px 20px;
+  background: #f5f5f5;
+}
+
+.submit-btn {
+  background: linear-gradient(135deg, #43a047, #66bb6a);
+  border: none;
+}
+
+.submit-btn:hover {
+  background: linear-gradient(135deg, #388e3c, #43a047);
+}
+
+:deep(.el-button--success) {
+  background: linear-gradient(135deg, #43a047, #66bb6a);
+  border: none;
+}
+
+:deep(.el-button--success:hover) {
+  background: linear-gradient(135deg, #388e3c, #43a047);
+}
+
+:deep(.el-button--primary) {
+  background: linear-gradient(135deg, #2e7d32, #43a047);
+  border: none;
+}
+
+:deep(.el-button--primary:hover) {
+  background: linear-gradient(135deg, #1b5e20, #2e7d32);
+}
+
+:deep(.el-button--warning) {
+  background: linear-gradient(135deg, #f57c00, #ff9800);
+  border: none;
+}
+
+@media (max-width: 768px) {
+  .header-text h1 {
+    font-size: 22px;
+  }
+  
+  .header-decoration {
+    display: none;
+  }
+  
+  .page-content {
+    padding: 20px 12px;
+  }
+  
+  .detail-header {
+    flex-direction: column;
+  }
+  
+  .detail-cover {
+    width: 100%;
+    height: 200px;
+  }
+  
+  .detail-actions {
+    flex-direction: column;
+  }
+  
+  .detail-actions .el-button {
+    width: 100%;
+  }
+}
 </style>

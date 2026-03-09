@@ -652,6 +652,11 @@ export const virtualWalletAPI = {
   getAllProducts() {
     return request.get('/virtual-wallet/products')
   },
+
+  // 获取绿色商品（分页）
+  getProductsByPage(page = 0, size = 8) {
+    return request.get('/virtual-wallet/products', { params: { page, size } })
+  },
   
   // 虚拟购买商品
   purchaseProduct(productId) {
@@ -690,6 +695,107 @@ export const aiChatAPI = {
   askQuestion(question, userId = 'anonymous') {
     // AI问答可能需要更长的超时时间
     return request.post('/ai/chat', { question, userId }, { timeout: 30000 });
+  }
+}
+
+// 等级权益相关API
+export const levelAPI = {
+  // 获取所有等级配置
+  getAllLevelConfigs() {
+    return request.get('/level/configs')
+  },
+
+  // 获取用户等级信息
+  getUserLevelInfo() {
+    return request.get('/level/info')
+  },
+
+  // 获取用户等级统计
+  getUserLevelStats() {
+    return request.get('/level/stats')
+  },
+
+  // 获取用户积分记录
+  getUserPointsRecords(page = 0, size = 20) {
+    return request.get('/level/points-records', { params: { page, size } })
+  },
+
+  // 手动触发等级检查
+  checkLevelUpgrade() {
+    return request.post('/level/check-upgrade')
+  },
+
+  // 初始化默认等级配置（管理员）
+  initDefaultLevels() {
+    return request.post('/level/init-defaults')
+  }
+}
+
+// 权益商品相关API
+export const rewardAPI = {
+  // 获取所有可用商品
+  getAllRewards() {
+    return request.get('/rewards/list')
+  },
+
+  // 分页获取所有可用商品
+  getAllRewardsPaged(page = 0, size = 10) {
+    return request.get('/rewards/list/page', { params: { page, size } })
+  },
+
+  // 获取用户可兑换的商品列表
+  getAvailableRewards() {
+    return request.get('/rewards/available')
+  },
+
+  // 分页获取用户可兑换的商品
+  getAvailableRewardsPaged(page = 0, size = 8) {
+    return request.get('/rewards/available/page', { params: { page, size } })
+  },
+
+  // 根据类型获取商品
+  getRewardsByType(type) {
+    return request.get(`/rewards/type/${type}`)
+  },
+
+  // 根据类型获取用户可兑换的商品
+  getRewardsByTypeForUser(type) {
+    return request.get(`/rewards/type/${type}/available`)
+  },
+
+  // 获取商品详情
+  getRewardDetail(rewardId) {
+    return request.get(`/rewards/${rewardId}`)
+  },
+
+  // 获取商品详情（带用户状态）
+  getRewardDetailForUser(rewardId) {
+    return request.get(`/rewards/${rewardId}/detail`)
+  },
+
+  // 兑换商品
+  exchangeReward(rewardId) {
+    return request.post(`/rewards/${rewardId}/exchange`)
+  },
+
+  // 检查是否可以兑换商品
+  checkCanExchange(rewardId) {
+    return request.get(`/rewards/${rewardId}/check`)
+  },
+
+  // 获取用户的兑换记录
+  getUserExchangeRecords() {
+    return request.get('/rewards/exchanges')
+  },
+
+  // 分页获取用户的兑换记录
+  getUserExchangeRecordsPaged(page = 0, size = 10) {
+    return request.get('/rewards/exchanges/page', { params: { page, size } })
+  },
+
+  // 初始化默认商品（管理员）
+  initDefaultRewards() {
+    return request.post('/rewards/init-defaults')
   }
 }
 export const upcycleAPI = {
