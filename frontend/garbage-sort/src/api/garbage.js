@@ -910,4 +910,150 @@ export const communitySettingsAPI = {
   }
 }
 
+// 每日签到API
+export const checkInAPI = {
+  // 用户签到
+  checkIn() {
+    return request.post('/checkin')
+  },
+  
+  // 获取签到状态
+  getStatus() {
+    return request.get('/checkin/status')
+  },
+  
+  // 获取签到历史
+  getHistory() {
+    return request.get('/checkin/history')
+  }
+}
+
+// 区域政策管理API（超级管理员）
+export const adminRegionAPI = {
+  getAllRegions() {
+    return request.get('/admin/regions')
+  },
+  
+  getRegionById(id) {
+    return request.get(`/admin/regions/${id}`)
+  },
+  
+  createRegion(region) {
+    return request.post('/admin/regions', region)
+  },
+  
+  updateRegion(id, region) {
+    return request.put(`/admin/regions/${id}`, region)
+  },
+  
+  deleteRegion(id) {
+    return request.delete(`/admin/regions/${id}`)
+  },
+  
+  updateRegionStatus(id, status) {
+    return request.put(`/admin/regions/${id}/status`, { status })
+  },
+  
+  getRegionPolicies(regionId) {
+    return request.get(`/admin/regions/${regionId}/policies`)
+  },
+  
+  saveRegionPolicies(regionId, policies) {
+    return request.post(`/admin/regions/${regionId}/policies`, policies)
+  },
+  
+  updatePolicyDocument(regionId, policyDocument, policyVersion) {
+    return request.put(`/admin/regions/${regionId}/policy-document`, { policyDocument, policyVersion })
+  }
+}
+
+// 投放点管理API（管理员）
+export const adminDisposalPointAPI = {
+  getAllDisposalPoints(page = 0, size = 10) {
+    return request.get('/admin/disposal-points', { params: { page, size } })
+  },
+  
+  getDisposalPointById(id) {
+    return request.get(`/admin/disposal-points/${id}`)
+  },
+  
+  getDisposalPointsByRegion(regionId) {
+    return request.get(`/admin/disposal-points/region/${regionId}`)
+  },
+  
+  createDisposalPoint(point) {
+    return request.post('/admin/disposal-points', point)
+  },
+  
+  updateDisposalPoint(id, point) {
+    return request.put(`/admin/disposal-points/${id}`, point)
+  },
+  
+  deleteDisposalPoint(id) {
+    return request.delete(`/admin/disposal-points/${id}`)
+  },
+  
+  updateDisposalPointStatus(id, status) {
+    return request.put(`/admin/disposal-points/${id}/status`, { status })
+  },
+  
+  updateDisposalPointTypes(id, types) {
+    return request.post(`/admin/disposal-points/${id}/types`, types)
+  },
+  
+  getDisposalPointLogs(id) {
+    return request.get(`/admin/disposal-points/${id}/logs`)
+  }
+}
+
+// 社区管理员API
+export const communityAdminAPI2 = {
+  getDashboard() {
+    return request.get('/community/dashboard')
+  },
+  
+  getDisposalPoints() {
+    return request.get('/community/disposal-points')
+  },
+  
+  createDisposalPoint(point) {
+    return request.post('/community/disposal-points', point)
+  },
+  
+  getAppointments(page = 0, size = 10, status = null) {
+    return request.get('/community/appointments', { params: { page, size, status } })
+  },
+  
+  confirmAppointment(id) {
+    return request.put(`/community/appointments/${id}/confirm`)
+  },
+  
+  completeAppointment(id, actualWeight) {
+    return request.put(`/community/appointments/${id}/complete`, { actualWeight })
+  },
+  
+  cancelAppointment(id) {
+    return request.put(`/community/appointments/${id}/cancel`)
+  },
+  
+  getStatistics(startDate, endDate) {
+    return request.get('/community/statistics', { params: { startDate, endDate } })
+  },
+  
+  getCommunityInfo() {
+    return request.get('/community/my-community')
+  }
+}
+
+// 区域政策公开API（用户查看）
+export const regionPublicAPI = {
+  getRegionPolicy(regionName) {
+    return request.get(`/regions/${encodeURIComponent(regionName)}/policy`)
+  },
+  
+  getActiveRegions() {
+    return request.get('/regions/active')
+  }
+}
+
 export default request;

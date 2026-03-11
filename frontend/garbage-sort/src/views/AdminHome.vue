@@ -238,6 +238,16 @@
           <PersonAuditManage />
         </div>
 
+        <!-- 投放点管理 -->
+        <div v-if="activeTab === 'disposal-points'" class="disposal-points-view animate__animated animate__fadeIn">
+          <CommunityDisposalPoints />
+        </div>
+
+        <!-- 预约管理 -->
+        <div v-if="activeTab === 'appointments'" class="appointments-view animate__animated animate__fadeIn">
+          <CommunityAppointments />
+        </div>
+
       </div>
     </div>
 
@@ -320,18 +330,52 @@
 import { 
   Odometer, Operation, Finished, SwitchButton, 
   Flag, DataBoard, User, Plus, Notification, 
-  Bell, Setting 
+  Bell, Setting, MapLocation, Calendar
 } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import request, { communitySettingsAPI } from '@/api/garbage'
 import PersonAuditManage from '@/views/PersonAuditManage.vue'
+import CommunityDisposalPoints from '@/views/CommunityDisposalPoints.vue'
+import CommunityAppointments from '@/views/CommunityAppointments.vue'
+
+const unwrapResponseData = (payload) => {
+  if (!payload || typeof payload !== 'object') return payload
+  if (Array.isArray(payload)) return payload
+  if ('content' in payload || 'totalElements' in payload) return payload
+  if ('records' in payload) return payload
+  if ('data' in payload) return payload.data
+  return payload
+}
+
+const normalizeList = (payload) => {
+  const data = unwrapResponseData(payload)
+  if (Array.isArray(data)) return data
+  if (data && Array.isArray(data.content)) return data.content
+  if (data && Array.isArray(data.records)) return data.records
+  return []
+}
+
+const normalizePage = (payload) => {
+  const data = unwrapResponseData(payload)
+  if (Array.isArray(data)) return { content: data, totalElements: data.length }
+  if (data && Array.isArray(data.content)) {
+    const totalElements = Number(data.totalElements ?? data.total ?? data.content.length) || 0
+    return { content: data.content, totalElements }
+  }
+  if (data && Array.isArray(data.records)) {
+    const totalElements = Number(data.total ?? data.totalElements ?? data.records.length) || 0
+    return { content: data.records, totalElements }
+  }
+  return { content: [], totalElements: 0 }
+}
 
 export default {
   name: 'AdminHome',
   components: {
     Odometer, Operation, Finished, SwitchButton,
     Flag, DataBoard, User, Plus, Notification,
-    Bell, Setting, PersonAuditManage
+    Bell, Setting, MapLocation, Calendar,
+    PersonAuditManage, CommunityDisposalPoints, CommunityAppointments
   },
   data() {
     return {
@@ -344,7 +388,9 @@ export default {
         { key: 'dashboard', label: '控制台', icon: 'Odometer' },
         { key: 'operation', label: '运营管理', icon: 'Operation' },
         { key: 'audit', label: '活动审核', icon: 'Finished' },
-        { key: 'person-audit', label: '人员审核和管理', icon: 'User' }
+        { key: 'person-audit', label: '人员审核和管理', icon: 'User' },
+        { key: 'disposal-points', label: '投放点管理', icon: 'MapLocation' },
+        { key: 'appointments', label: '预约管理', icon: 'Calendar' }
       ],
 
       // 数据统计
@@ -457,21 +503,23 @@ export default {
           request.get('/community/admin/activity/check-ins', { params: { communityId: this.communityId } })
         ])
         
-        // 注意：Page对象返回 content 字段
-        this.activities = acts.data.content || acts.data || []
-        this.announcements = anns.data.content || anns.data || []
-        // check-ins 可能返回 list 或 map
-        this.checkIns = Array.isArray(checks.data) ? checks.data : (checks.data.content || [])
+        const activitiesPage = normalizePage(acts.data)
+        const announcementsPage = normalizePage(anns.data)
+        const checkInsList = normalizeList(checks.data)
+
+        this.activities = activitiesPage.content
+        this.announcements = announcementsPage.content
+        this.checkIns = checkInsList
         
         // 更新统计数据
-        this.stats.activityCount = acts.data.totalElements || this.activities.length
-        this.stats.announcementCount = anns.data.totalElements || this.announcements.length
+        this.stats.activityCount = activitiesPage.totalElements || this.activities.length
+        this.stats.announcementCount = announcementsPage.totalElements || this.announcements.length
         // 简单模拟参与人数统计，实际可能需要后端聚合
         this.stats.totalParticipants = this.checkIns.length
         
       } catch (error) {
         console.error('获取数据失败', error)
-        ElMessage.error('获取数据失败')
+        // 不显示错误消息，避免频繁提示
       }
     },
     
@@ -487,7 +535,8 @@ export default {
                 if (typeof this.settings.enableAccessControl === 'string') this.settings.enableAccessControl = this.settings.enableAccessControl === 'true'
             }
         } catch (error) {
-            console.error(error)
+            console.error('获取设置失败', error)
+            // 不显示错误消息，使用默认设置
         } finally {
             this.settingsLoading = false
         }

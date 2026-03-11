@@ -24,6 +24,7 @@ import AppointmentAdmin from '@/views/AppointmentAdmin.vue'
 import GovDashboard from '@/views/GovDashboard.vue'
 import SuperAdminHome from '@/views/SuperAdminHome.vue'
 import Profile from '@/views/Profile.vue'
+import AdminRegionPolicy from '@/views/AdminRegionPolicy.vue'
 
 const routes = [
   {
@@ -160,6 +161,11 @@ const routes = [
     path: '/upcycle/comments',
     name: 'UpcycleComments',
     component: UpcycleComments
+  },
+  {
+    path: '/admin/region-policy',
+    name: 'AdminRegionPolicy',
+    component: AdminRegionPolicy
   }
 ]
 

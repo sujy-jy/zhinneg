@@ -11,33 +11,58 @@ public class DisposalPoint {
     private Long id;
     
     @Column(name = "point_name", nullable = false)
-    private String pointName; // 投放点名称
+    private String pointName;
     
     @Column(name = "address")
-    private String address; // 地址
+    private String address;
     
     @Column(name = "longitude")
-    private Double longitude; // 经度
+    private Double longitude;
     
     @Column(name = "latitude")
-    private Double latitude; // 纬度
+    private Double latitude;
     
     @Column(name = "region_id")
-    private Long regionId; // 关联区域ID
+    private Long regionId;
     
     @Column(name = "community_id")
-    private Long communityId; // 关联社区ID
+    private Long communityId;
     
-    @Column(name = "operating_hours")
-    private String operatingHours; // 营运时间，JSON格式存储不同类型垃圾的时间
+    @Column(name = "operating_hours", columnDefinition = "TEXT")
+    private String operatingHours;
+    
+    @Column(name = "manager_id")
+    private Long managerId;
+    
+    @Column(name = "manager_name", length = 50)
+    private String managerName;
+    
+    @Column(name = "manager_phone", length = 20)
+    private String managerPhone;
+    
+    @Column(name = "status")
+    private Integer status = 1;
+    
+    @Column(name = "capacity")
+    private Double capacity;
+    
+    @Column(name = "current_load")
+    private Double currentLoad = 0.0;
+    
+    @Column(name = "image_url")
+    private String imageUrl;
     
     @Column(name = "created_at")
     private LocalDateTime createdAt;
     
-    // Constructors
+    @Transient
+    private String disposalPointName;
+    
+    @Transient
+    private java.util.List<DisposalPointType> garbageTypes;
+    
     public DisposalPoint() {}
     
-    // Getters and Setters
     public Long getId() {
         return id;
     }
@@ -102,11 +127,83 @@ public class DisposalPoint {
         this.operatingHours = operatingHours;
     }
     
+    public Long getManagerId() {
+        return managerId;
+    }
+    
+    public void setManagerId(Long managerId) {
+        this.managerId = managerId;
+    }
+    
+    public String getManagerName() {
+        return managerName;
+    }
+    
+    public void setManagerName(String managerName) {
+        this.managerName = managerName;
+    }
+    
+    public String getManagerPhone() {
+        return managerPhone;
+    }
+    
+    public void setManagerPhone(String managerPhone) {
+        this.managerPhone = managerPhone;
+    }
+    
+    public Integer getStatus() {
+        return status;
+    }
+    
+    public void setStatus(Integer status) {
+        this.status = status;
+    }
+    
+    public Double getCapacity() {
+        return capacity;
+    }
+    
+    public void setCapacity(Double capacity) {
+        this.capacity = capacity;
+    }
+    
+    public Double getCurrentLoad() {
+        return currentLoad;
+    }
+    
+    public void setCurrentLoad(Double currentLoad) {
+        this.currentLoad = currentLoad;
+    }
+    
+    public String getImageUrl() {
+        return imageUrl;
+    }
+    
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+    
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
     
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+    
+    public String getDisposalPointName() {
+        return disposalPointName;
+    }
+    
+    public void setDisposalPointName(String disposalPointName) {
+        this.disposalPointName = disposalPointName;
+    }
+    
+    public java.util.List<DisposalPointType> getGarbageTypes() {
+        return garbageTypes;
+    }
+    
+    public void setGarbageTypes(java.util.List<DisposalPointType> garbageTypes) {
+        this.garbageTypes = garbageTypes;
     }
 }

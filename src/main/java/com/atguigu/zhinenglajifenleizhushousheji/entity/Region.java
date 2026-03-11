@@ -11,15 +11,29 @@ public class Region {
     private Long id;
     
     @Column(name = "region_name", nullable = false)
-    private String regionName; // 区域名称，如"上海"、"北京"
+    private String regionName;
     
     @Column(name = "classification_rule")
-    private String classificationRule; // 分类规则描述
+    private String classificationRule;
+    
+    @Column(name = "policy_document", columnDefinition = "TEXT")
+    private String policyDocument;
+    
+    @Column(name = "policy_version", length = 20)
+    private String policyVersion;
+    
+    @Column(name = "policy_updated_at")
+    private LocalDateTime policyUpdatedAt;
+    
+    @Column(name = "policy_updated_by")
+    private Long policyUpdatedBy;
+    
+    @Column(name = "status")
+    private Integer status = 1;
     
     @Column(name = "created_at")
     private LocalDateTime createdAt;
     
-    // Constructors
     public Region() {}
     
     public Region(String regionName, String classificationRule) {
@@ -28,7 +42,6 @@ public class Region {
         this.createdAt = LocalDateTime.now();
     }
     
-    // Getters and Setters
     public Long getId() {
         return id;
     }
@@ -51,6 +64,46 @@ public class Region {
     
     public void setClassificationRule(String classificationRule) {
         this.classificationRule = classificationRule;
+    }
+    
+    public String getPolicyDocument() {
+        return policyDocument;
+    }
+    
+    public void setPolicyDocument(String policyDocument) {
+        this.policyDocument = policyDocument;
+    }
+    
+    public String getPolicyVersion() {
+        return policyVersion;
+    }
+    
+    public void setPolicyVersion(String policyVersion) {
+        this.policyVersion = policyVersion;
+    }
+    
+    public LocalDateTime getPolicyUpdatedAt() {
+        return policyUpdatedAt;
+    }
+    
+    public void setPolicyUpdatedAt(LocalDateTime policyUpdatedAt) {
+        this.policyUpdatedAt = policyUpdatedAt;
+    }
+    
+    public Long getPolicyUpdatedBy() {
+        return policyUpdatedBy;
+    }
+    
+    public void setPolicyUpdatedBy(Long policyUpdatedBy) {
+        this.policyUpdatedBy = policyUpdatedBy;
+    }
+    
+    public Integer getStatus() {
+        return status;
+    }
+    
+    public void setStatus(Integer status) {
+        this.status = status;
     }
     
     public LocalDateTime getCreatedAt() {

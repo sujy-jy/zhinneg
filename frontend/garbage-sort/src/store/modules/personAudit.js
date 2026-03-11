@@ -1,6 +1,39 @@
 import { personAPI } from '@/api/garbage'
 import { ElMessage } from 'element-plus'
 
+const unwrapResponseData = (payload) => {
+  if (!payload || typeof payload !== 'object') return payload
+  if (Array.isArray(payload)) return payload
+  if ('content' in payload || 'totalElements' in payload) return payload
+  if ('records' in payload) return payload
+  if ('data' in payload) return payload.data
+  return payload
+}
+
+const normalizeList = (payload) => {
+  const data = unwrapResponseData(payload)
+  if (Array.isArray(data)) return data
+  if (data && Array.isArray(data.content)) return data.content
+  if (data && Array.isArray(data.records)) return data.records
+  return []
+}
+
+const normalizePage = (payload) => {
+  const data = unwrapResponseData(payload)
+  if (Array.isArray(data)) {
+    return { content: data, totalElements: data.length }
+  }
+  if (data && Array.isArray(data.content)) {
+    const totalElements = Number(data.totalElements ?? data.total ?? data.content.length) || 0
+    return { content: data.content, totalElements }
+  }
+  if (data && Array.isArray(data.records)) {
+    const totalElements = Number(data.total ?? data.totalElements ?? data.records.length) || 0
+    return { content: data.records, totalElements }
+  }
+  return { content: [], totalElements: 0 }
+}
+
 const state = {
   pendingList: [],
   memberList: [],
@@ -14,15 +47,16 @@ const state = {
 }
 
 const mutations = {
-  SET_PENDING_LIST(state, list) {
-    state.pendingList = list
+  SET_PENDING_LIST(state, payload) {
+    state.pendingList = normalizeList(payload)
   },
-  SET_MEMBER_LIST(state, { content, totalElements }) {
+  SET_MEMBER_LIST(state, payload) {
+    const { content, totalElements } = normalizePage(payload)
     state.memberList = content
     state.pagination.total = totalElements
   },
-  SET_ROOMS(state, rooms) {
-    state.rooms = rooms
+  SET_ROOMS(state, payload) {
+    state.rooms = normalizeList(payload)
   },
   SET_LOADING(state, loading) {
     state.loading = loading
@@ -37,9 +71,7 @@ const actions = {
     commit('SET_LOADING', true)
     try {
       const res = await personAPI.getPendingMembers(communityId)
-      // Pending list usually not paginated in this simple implementation, or handled separately
-      // The service returned map with content
-      commit('SET_PENDING_LIST', res.data.content || [])
+      commit('SET_PENDING_LIST', res.data)
     } catch (error) {
       console.error(error)
       ElMessage.error('获取待审核列表失败')

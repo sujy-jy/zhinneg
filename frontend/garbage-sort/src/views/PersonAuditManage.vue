@@ -150,11 +150,11 @@ export default {
     const communityId = localStorage.getItem('communityId')
 
     // State
-    const pendingList = computed(() => store.state.personAudit.pendingList)
-    const memberList = computed(() => store.state.personAudit.memberList)
+    const pendingList = computed(() => store.state.personAudit.pendingList || [])
+    const memberList = computed(() => store.state.personAudit.memberList || [])
     const loading = computed(() => store.state.personAudit.loading)
     const pagination = computed(() => store.state.personAudit.pagination)
-    const availableRooms = computed(() => store.state.personAudit.rooms)
+    const availableRooms = computed(() => store.state.personAudit.rooms || [])
 
     // Filters
     const auditKeyword = ref('')

@@ -25,6 +25,14 @@
           <el-icon><OfficeBuilding /></el-icon>
           <span>社区管理</span>
         </el-menu-item>
+        <el-menu-item index="region-policy">
+          <el-icon><MapLocation /></el-icon>
+          <span>区域政策</span>
+        </el-menu-item>
+        <el-menu-item index="disposal-points">
+          <el-icon><Location /></el-icon>
+          <span>投放点管理</span>
+        </el-menu-item>
         <el-menu-item index="stats">
           <el-icon><TrendCharts /></el-icon>
           <span>全局统计</span>
@@ -229,7 +237,17 @@
           </el-card>
         </div>
 
-        <!-- 3. 全局统计 (保持原有逻辑或简化) -->
+        <!-- 3. 区域政策管理 -->
+        <div v-if="activeTab === 'region-policy'" class="view-container animate__animated animate__fadeIn">
+          <AdminRegionPolicy />
+        </div>
+
+        <!-- 4. 投放点管理 -->
+        <div v-if="activeTab === 'disposal-points'" class="view-container animate__animated animate__fadeIn">
+          <SuperAdminDisposalPoints />
+        </div>
+
+        <!-- 5. 全局统计 -->
         <div v-if="activeTab === 'stats'" class="view-container animate__animated animate__fadeIn">
              <el-empty description="更多统计功能开发中..." />
         </div>
@@ -333,8 +351,10 @@ import {
   Setting, StarFilled, HomeFilled, SwitchButton, DataAnalysis,
   OfficeBuilding, UserFilled, DocumentChecked, Coordinate, TrendCharts,
   Tools, Plus, Search, Edit, User, ArrowUp, Location,
-  Goods, Delete, Check, View, Timer, ArrowDown
+  Goods, Delete, Check, View, Timer, ArrowDown, MapLocation
 } from '@element-plus/icons-vue'
+import AdminRegionPolicy from '@/views/AdminRegionPolicy.vue'
+import SuperAdminDisposalPoints from '@/views/SuperAdminDisposalPoints.vue'
 
 export default {
   name: 'SuperAdminHome',
@@ -342,7 +362,8 @@ export default {
     Setting, StarFilled, HomeFilled, SwitchButton, DataAnalysis,
     OfficeBuilding, UserFilled, DocumentChecked, Coordinate, TrendCharts,
     Tools, Plus, Search, Edit, User, ArrowUp, Location,
-    Goods, Delete, Check, View, Timer, ArrowDown
+    Goods, Delete, Check, View, Timer, ArrowDown, MapLocation,
+    AdminRegionPolicy, SuperAdminDisposalPoints
   },
   data() {
     return {
@@ -421,7 +442,7 @@ export default {
   methods: {
     handleMenuSelect(index) { this.activeTab = index },
     getPageTitle() {
-      const titles = { 'dashboard': '工作台', 'community': '社区管理', 'stats': '全局统计', 'config': '基础配置' }
+      const titles = { 'dashboard': '工作台', 'community': '社区管理', 'region-policy': '区域政策', 'disposal-points': '投放点管理', 'stats': '全局统计', 'config': '基础配置' }
       return titles[this.activeTab] || '系统管理'
     },
     formatNumber(num) { return num ? num.toLocaleString() : 0 },

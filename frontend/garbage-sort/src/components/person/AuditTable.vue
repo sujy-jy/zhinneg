@@ -5,7 +5,7 @@
        <el-button type="danger" size="small" @click="$emit('batch-reject', selection)">批量驳回({{ selection.length }})</el-button>
     </div>
     <el-table 
-      :data="data" 
+      :data="Array.isArray(data) ? data : []" 
       v-loading="loading" 
       stripe 
       style="width: 100%" 
@@ -53,6 +53,17 @@ export default {
   data() {
     return {
       selection: []
+    }
+  },
+  watch: {
+    data: {
+      immediate: true,
+      handler(newVal) {
+        // 确保 data 始终是数组
+        if (!Array.isArray(newVal)) {
+          console.warn('AuditTable data prop is not an array:', newVal)
+        }
+      }
     }
   },
   methods: {

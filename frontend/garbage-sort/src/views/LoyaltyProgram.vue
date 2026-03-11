@@ -460,7 +460,7 @@ import {
 } from '@element-plus/icons-vue'
 import QRCode from 'qrcode'
 import { ElMessage } from 'element-plus'
-import { virtualWalletAPI, levelAPI, rewardAPI } from '@/api/garbage'
+import { virtualWalletAPI, levelAPI, rewardAPI, checkInAPI } from '@/api/garbage'
 
 export default {
   name: 'LoyaltyProgram',
@@ -600,7 +600,7 @@ export default {
     const taskList = ref([
       { 
         id: 1, type: 'daily', icon: 'Calendar', title: '每日签到', desc: '连续登录获取更多奖励', 
-        points: 10, btnText: '已签到', action: () => {}, completed: true 
+        points: 10, btnText: '签到', action: () => handleCheckIn(), completed: false 
       },
       { 
         id: 2, type: 'invite', icon: 'UserFilled', title: '邀请好友', desc: '邀请好友注册使用', 
@@ -619,6 +619,54 @@ export default {
         points: 10, btnText: '去识别', action: () => router.push('/image'), completed: false 
       }
     ])
+
+    const checkInStatus = reactive({
+      todayCheckedIn: false,
+      continuousDays: 0,
+      totalCheckIns: 0,
+      totalCheckInPoints: 0
+    })
+
+    const handleCheckIn = async () => {
+      try {
+        const res = await checkInAPI.checkIn()
+        if (res.data.success) {
+          ElMessage.success(`签到成功！获得 ${res.data.points} 积分，已连续签到 ${res.data.continuousDays} 天`)
+          checkInStatus.todayCheckedIn = true
+          checkInStatus.continuousDays = res.data.continuousDays
+          const task = taskList.value.find(t => t.id === 1)
+          if (task) {
+            task.completed = true
+            task.btnText = '已签到'
+          }
+          await loadData()
+        } else {
+          ElMessage.warning(res.data.message || '签到失败')
+        }
+      } catch (error) {
+        console.error('签到失败', error)
+        ElMessage.error('签到失败，请稍后重试')
+      }
+    }
+
+    const loadCheckInStatus = async () => {
+      try {
+        const res = await checkInAPI.getStatus()
+        if (res.data.success) {
+          Object.assign(checkInStatus, res.data)
+          const task = taskList.value.find(t => t.id === 1)
+          if (task) {
+            task.completed = res.data.todayCheckedIn
+            task.btnText = res.data.todayCheckedIn ? '已签到' : '签到'
+            if (res.data.continuousDays > 0) {
+              task.desc = `已连续签到 ${res.data.continuousDays} 天`
+            }
+          }
+        }
+      } catch (error) {
+        console.error('获取签到状态失败', error)
+      }
+    }
 
     const filteredRewards = computed(() => {
       if (rewardCategory.value === 'all') return rewardsList.value
@@ -911,6 +959,7 @@ export default {
 
     onMounted(() => {
       loadData()
+      loadCheckInStatus()
     })
 
     return {
@@ -920,6 +969,7 @@ export default {
       selectedReward, inviteLink, qrcodeCanvas, defaultImage,
       earnMethods, levels, exchangeRules, incentives,
       currentLevel, levelProgress, pointsToNextLevel,
+      checkInStatus, handleCheckIn,
       redeemReward, confirmRedeem, copyInviteLink, handlePageChange,
       goBack, jumpToThrow, jumpToBlindBox, jumpToCarbon, scrollToRewards, scrollToTasks, handleImgError,
       getLevelNameById, getExchangeButtonText, getExchangeTagType, getExchangeTagText
@@ -1642,6 +1692,7 @@ export default {
   overflow: hidden;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
 }
 
