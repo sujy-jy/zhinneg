@@ -9,11 +9,15 @@ import com.atguigu.zhinenglajifenleizhushousheji.vo.GarbageRecognitionVO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 垃圾识别服务类
@@ -22,6 +26,9 @@ import java.util.Optional;
 public class GarbageRecognitionService {
     
     private static final Logger log = LoggerFactory.getLogger(GarbageRecognitionService.class);
+    
+    private static final String CACHE_PREFIX = "garbage:recognition:";
+    private static final long CACHE_EXPIRE_HOURS = 24;
     
     @Autowired
     private DashScopeImageModel aiModel;
@@ -38,6 +45,9 @@ public class GarbageRecognitionService {
     @Autowired
     private GarbageInfoService garbageInfoService;
     
+    @Autowired
+    private RedisTemplate<String, Object> redisTemplate;
+    
     /**
      * 识别垃圾
      * 
@@ -49,14 +59,23 @@ public class GarbageRecognitionService {
         try {
             log.info("用户 {} 开始识别垃圾", userId);
             
-            // 调用AI模型进行识别
+            String imageHash = calculateImageHash(imageBase64);
+            String cacheKey = CACHE_PREFIX + imageHash;
+            
+            GarbageRecognitionVO cachedResult = (GarbageRecognitionVO) redisTemplate.opsForValue().get(cacheKey);
+            if (cachedResult != null) {
+                log.info("用户 {} 从缓存获取识别结果，缓存命中", userId);
+                cachedResult.setFromCache(true);
+                return cachedResult;
+            }
+            
             List<GarbageRecognitionVO.RecognitionResult> results = aiModel.recognize(imageBase64);
             
             GarbageRecognitionVO result = new GarbageRecognitionVO();
             result.setSuccess(true);
             result.setResults(results);
+            result.setFromCache(false);
             
-            // 如果识别成功，获取第一个结果的详细信息作为主要返回信息
             if (results != null && !results.isEmpty()) {
                 GarbageRecognitionVO.RecognitionResult firstResult = results.get(0);
                 result.setGarbageName(firstResult.getName());
@@ -64,7 +83,6 @@ public class GarbageRecognitionService {
                 result.setConfidence(firstResult.getConfidence());
                 result.setProcessingMethod(firstResult.getSuggestion());
                 
-                // 查询数据库获取第一个结果的详细信息
                 Optional<GarbageInfo> garbageInfoOptional = garbageInfoRepository.findByName(firstResult.getName());
                 if (garbageInfoOptional.isPresent()) {
                     GarbageInfo garbageInfo = garbageInfoOptional.get();
@@ -72,42 +90,38 @@ public class GarbageRecognitionService {
                     result.setProcessingMethod(garbageInfo.getProcessingMethod());
                     result.setCarbonReductionCoefficient(garbageInfo.getCarbonReductionCoefficient());
                     result.setUnit(garbageInfo.getUnit());
-                    // 添加回收价值和环保提示信息
                     result.setRecyclingValue(garbageInfo.getRecyclingValue());
                     result.setEnvironmentalTip(garbageInfo.getEnvironmentalTip());
                     result.setDegradationTime(garbageInfo.getDegradationTime());
                 } else {
-                    // 即使数据库中没有该垃圾信息，也要保存识别记录用于碳足迹统计
                     log.info("用户 {} 识别到新垃圾物品: {}", userId, firstResult.getName());
                 }
                 
-                // 为每个识别结果设置数据库中的详细信息，并保存记录
                 for (GarbageRecognitionVO.RecognitionResult recognitionResult : results) {
                     Optional<GarbageInfo> infoOptional = garbageInfoRepository.findByName(recognitionResult.getName());
                     if (infoOptional.isPresent()) {
                         GarbageInfo info = infoOptional.get();
                         recognitionResult.setCarbonReductionCoefficient(info.getCarbonReductionCoefficient());
                         recognitionResult.setUnit(info.getUnit());
-                        // 添加回收价值和环保提示信息
                         recognitionResult.setRecyclingValue(info.getRecyclingValue());
                         recognitionResult.setEnvironmentalTip(info.getEnvironmentalTip());
                         recognitionResult.setDegradationTime(info.getDegradationTime());
-                        // 补充描述与处理方式
                         recognitionResult.setDescription(info.getDescription());
                         recognitionResult.setProcessingMethod(info.getProcessingMethod());
                     } else {
-                        // 对于数据库中不存在的垃圾，尝试估算碳减排系数
                         Double estimatedCoefficient = garbageInfoService.estimateCarbonReductionCoefficient(recognitionResult.getName());
                         if (estimatedCoefficient != null) {
                             recognitionResult.setCarbonReductionCoefficient(estimatedCoefficient);
-                            recognitionResult.setUnit("个"); // 默认单位
+                            recognitionResult.setUnit("个");
                             log.info("为垃圾 {} 估算碳减排系数: {}", recognitionResult.getName(), estimatedCoefficient);
                         }
                     }
                     
-                    // 保存每个识别结果的记录
                     saveIndividualRecognitionRecord(userId, recognitionResult, "image");
                 }
+                
+                redisTemplate.opsForValue().set(cacheKey, result, CACHE_EXPIRE_HOURS, TimeUnit.HOURS);
+                log.info("用户 {} 识别结果已缓存，缓存键: {}", userId, imageHash);
             } else {
                 result.setSuccess(false);
                 result.setErrorMsg("未识别到垃圾物品");
@@ -121,6 +135,27 @@ public class GarbageRecognitionService {
             result.setSuccess(false);
             result.setErrorMsg("识别异常: " + e.getMessage());
             return result;
+        }
+    }
+    
+    /**
+     * 计算图像的MD5哈希值
+     * 
+     * @param imageBase64 图片Base64编码
+     * @return MD5哈希值
+     */
+    private String calculateImageHash(String imageBase64) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("MD5");
+            byte[] digest = md.digest(imageBase64.getBytes(StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder();
+            for (byte b : digest) {
+                sb.append(String.format("%02x", b));
+            }
+            return sb.toString();
+        } catch (Exception e) {
+            log.error("计算图像哈希失败", e);
+            return String.valueOf(imageBase64.hashCode());
         }
     }
     

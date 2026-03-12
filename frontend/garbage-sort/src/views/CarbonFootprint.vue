@@ -254,8 +254,42 @@
     </div>
 
     <!-- 家庭弹窗 -->
-    <el-dialog title="家庭账户管理" v-model="showFamilyDialog" width="400px" align-center class="custom-dialog">
-      <el-tabs v-model="familyForm.action" class="family-tabs">
+    <el-dialog :title="carbonData.familyName ? '我的家庭' : '家庭账户管理'" v-model="showFamilyDialog" width="420px" align-center class="custom-dialog family-dialog">
+      <!-- 已加入家庭：显示家庭详情 -->
+      <div v-if="carbonData.familyName" class="family-detail">
+        <div class="family-header">
+          <el-avatar :size="60" style="background: linear-gradient(135deg, #67c23a 0%, #85ce61 100%); color: white; font-size: 24px;">
+            {{ carbonData.familyName.charAt(0) }}
+          </el-avatar>
+          <div class="family-title">
+            <div class="family-name">{{ carbonData.familyName }}</div>
+            <div class="family-id">家庭ID: {{ carbonData.familyId }}</div>
+          </div>
+        </div>
+        
+        <div class="family-stats-row">
+          <div class="family-stat-box">
+            <div class="fs-value">{{ formatNumber(carbonData.familyTotalCarbonReduction) }}</div>
+            <div class="fs-label">家庭总减排(kg)</div>
+          </div>
+          <div class="family-stat-box">
+            <div class="fs-value">{{ Math.ceil(carbonData.familyTreesEquivalent) }}</div>
+            <div class="fs-label">共植树(棵)</div>
+          </div>
+        </div>
+        
+        <div class="family-actions">
+          <el-button type="primary" plain round @click="shareFamilyInvite">
+            <el-icon><Share /></el-icon> 邀请家人
+          </el-button>
+          <el-button type="danger" plain round @click="confirmLeaveFamily">
+            <el-icon><CircleClose /></el-icon> 退出家庭
+          </el-button>
+        </div>
+      </div>
+      
+      <!-- 未加入家庭：显示创建/加入选项 -->
+      <el-tabs v-else v-model="familyForm.action" class="family-tabs">
         <el-tab-pane label="创建新家庭" name="create">
           <el-form label-position="top">
             <el-form-item label="给家庭起个名字">
@@ -271,10 +305,11 @@
           </el-form>
         </el-tab-pane>
       </el-tabs>
+      
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="showFamilyDialog = false" round>取消</el-button>
-          <el-button type="primary" @click="handleFamilyAction" round>立即执行</el-button>
+          <el-button @click="showFamilyDialog = false" round>关闭</el-button>
+          <el-button v-if="!carbonData.familyName" type="primary" @click="handleFamilyAction" round>立即执行</el-button>
         </div>
       </template>
     </el-dialog>
@@ -337,11 +372,11 @@ import { useRouter } from 'vue-router'
 import * as echarts from 'echarts'
 import QRCode from 'qrcode'
 import html2canvas from 'html2canvas'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { 
   Coin, TrendCharts, User, EditPen, PieChart, Document, Lightning, 
   Timer, Calendar, DataLine, Grape, Share, Van, ShoppingBag, 
-  HomeFilled, Check, Sunny, Opportunity, Key, Download
+  HomeFilled, Check, Sunny, Opportunity, Key, Download, CircleClose
 } from '@element-plus/icons-vue'
 import { carbonAPI, userAPI, virtualWalletAPI } from '@/api/garbage'
 
@@ -350,7 +385,7 @@ export default {
   components: {
     Coin, TrendCharts, User, EditPen, PieChart, Document, Lightning,
     Timer, Calendar, DataLine, Grape, Share, Van, ShoppingBag,
-    HomeFilled, Check, Sunny, Opportunity, Key, Download
+    HomeFilled, Check, Sunny, Opportunity, Key, Download, CircleClose
   },
   setup() {
     const router = useRouter()
@@ -562,6 +597,41 @@ export default {
       }
     }
 
+    const shareFamilyInvite = async () => {
+      if (!carbonData.familyId) {
+        ElMessage.warning('家庭ID不存在')
+        return
+      }
+      try {
+        const inviteLink = `${window.location.origin}/join-family?familyId=${carbonData.familyId}`
+        await navigator.clipboard.writeText(`邀请你加入我的家庭「${carbonData.familyName}」，点击链接加入：${inviteLink}`)
+        ElMessage.success('邀请链接已复制到剪贴板')
+      } catch (e) {
+        ElMessage.error('复制失败，请手动复制家庭ID: ' + carbonData.familyId)
+      }
+    }
+
+    const confirmLeaveFamily = () => {
+      ElMessageBox.confirm(
+        `确定要退出家庭「${carbonData.familyName}」吗？退出后将无法查看家庭碳账户数据。`,
+        '确认退出',
+        {
+          confirmButtonText: '确认退出',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }
+      ).then(async () => {
+        try {
+          await userAPI.leaveFamily()
+          ElMessage.success('已退出家庭')
+          showFamilyDialog.value = false
+          loadCarbonData()
+        } catch (e) {
+          ElMessage.error('退出失败')
+        }
+      }).catch(() => {})
+    }
+
     const shareCarbonFootprint = async () => {
       // 生成二维码
       try {
@@ -643,7 +713,8 @@ export default {
       formatNumber, goalPercent, customColors, commonGarbageOptions,
       goBack, shareCarbonFootprint, goToLoyaltyProgram,
       addManualRecord, handleFamilyAction, updateChart, getCategoryClass,
-      showShareDialog, shareCardRef, generateShareImage, qrCodeUrl
+      showShareDialog, shareCardRef, generateShareImage, qrCodeUrl,
+      shareFamilyInvite, confirmLeaveFamily
     }
   }
 }
@@ -1180,6 +1251,96 @@ export default {
   height: 100px;
   border-radius: 8px;
   display: block;
+}
+
+/* 家庭弹窗详情样式 */
+.family-detail {
+  padding: 10px 0;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.family-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 15px;
+  background: linear-gradient(135deg, #f0f9eb 0%, #e1f3d8 100%);
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+.family-title {
+  flex: 1;
+}
+
+.family-name {
+  font-size: 18px;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 5px;
+}
+
+.family-id {
+  font-size: 13px;
+  color: #67c23a;
+  font-family: monospace;
+  background: rgba(103, 194, 58, 0.1);
+  padding: 2px 8px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.family-stats-row {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.family-stat-box {
+  flex: 1;
+  text-align: center;
+  padding: 15px;
+  background: #f8f8f8;
+  border-radius: 10px;
+  transition: all 0.3s ease;
+}
+
+.family-stat-box:hover {
+  background: #f0f9eb;
+  transform: translateY(-2px);
+}
+
+.fs-value {
+  font-size: 24px;
+  font-weight: bold;
+  color: #67c23a;
+  margin-bottom: 5px;
+}
+
+.fs-label {
+  font-size: 12px;
+  color: #909399;
+}
+
+.family-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.family-actions .el-button {
+  flex: 1;
 }
 
 /* 响应式 */

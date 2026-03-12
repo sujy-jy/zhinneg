@@ -10,12 +10,13 @@ public class GarbageRecognitionVO {
     private String description;
     private String processingMethod;
     private Double confidence;
-    private Double carbonReductionCoefficient; // 碳减排系数
-    private String unit; // 单位
-    private Double recyclingValue; // 回收价值
-    private String environmentalTip; // 环保提示
-    private Integer degradationTime; // 降解时间
-    private List<RecognitionResult> results; // 识别结果列表
+    private Double carbonReductionCoefficient;
+    private String unit;
+    private Double recyclingValue;
+    private String environmentalTip;
+    private Integer degradationTime;
+    private List<RecognitionResult> results;
+    private Boolean fromCache = false;
     
     // Constructors
     public GarbageRecognitionVO() {}
@@ -123,6 +124,14 @@ public class GarbageRecognitionVO {
     
     public void setResults(List<RecognitionResult> results) {
         this.results = results;
+    }
+    
+    public Boolean getFromCache() {
+        return fromCache;
+    }
+    
+    public void setFromCache(Boolean fromCache) {
+        this.fromCache = fromCache;
     }
     
     @Override

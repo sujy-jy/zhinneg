@@ -13,12 +13,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 等级服务
@@ -28,6 +30,11 @@ import java.util.List;
 public class LevelService {
 
     private static final Logger log = LoggerFactory.getLogger(LevelService.class);
+    
+    private static final String LEVEL_CONFIGS_CACHE_KEY = "level:configs:all";
+    private static final long LEVEL_CONFIGS_CACHE_HOURS = 24;
+    private static final String USER_LEVEL_INFO_CACHE_PREFIX = "user:level:info:";
+    private static final long USER_LEVEL_INFO_CACHE_MINUTES = 30;
 
     @Autowired
     private LevelConfigRepository levelConfigRepository;
@@ -43,13 +50,44 @@ public class LevelService {
 
     @Autowired
     private ObjectMapper objectMapper;
+    
+    @Autowired
+    private RedisTemplate<String, Object> redisTemplate;
 
     /**
      * 获取所有启用的等级配置
      * @return 等级配置列表
      */
+    @SuppressWarnings("unchecked")
     public List<LevelConfig> getAllEnabledLevels() {
-        return levelConfigRepository.findAllByIsEnabledTrueOrderByLevelAsc();
+        List<LevelConfig> cached = (List<LevelConfig>) redisTemplate.opsForValue().get(LEVEL_CONFIGS_CACHE_KEY);
+        if (cached != null) {
+            log.debug("从缓存获取等级配置");
+            return cached;
+        }
+        
+        List<LevelConfig> configs = levelConfigRepository.findAllByIsEnabledTrueOrderByLevelAsc();
+        redisTemplate.opsForValue().set(LEVEL_CONFIGS_CACHE_KEY, configs, LEVEL_CONFIGS_CACHE_HOURS, TimeUnit.HOURS);
+        log.debug("等级配置已缓存");
+        return configs;
+    }
+    
+    /**
+     * 清除等级配置缓存
+     */
+    public void clearLevelConfigsCache() {
+        redisTemplate.delete(LEVEL_CONFIGS_CACHE_KEY);
+        log.info("等级配置缓存已清除");
+    }
+    
+    /**
+     * 清除用户等级信息缓存
+     * @param userId 用户ID
+     */
+    public void clearUserLevelInfoCache(Long userId) {
+        String cacheKey = USER_LEVEL_INFO_CACHE_PREFIX + userId;
+        redisTemplate.delete(cacheKey);
+        log.debug("用户等级信息缓存已清除: {}", userId);
     }
 
     /**
@@ -83,6 +121,27 @@ public class LevelService {
      * @return 等级信息VO
      */
     public LevelInfoVO getUserLevelInfo(Long userId) {
+        String cacheKey = USER_LEVEL_INFO_CACHE_PREFIX + userId;
+        LevelInfoVO cached = (LevelInfoVO) redisTemplate.opsForValue().get(cacheKey);
+        if (cached != null) {
+            log.debug("从缓存获取用户等级信息: {}", userId);
+            return cached;
+        }
+        
+        LevelInfoVO levelInfo = calculateUserLevelInfo(userId);
+        if (levelInfo != null) {
+            redisTemplate.opsForValue().set(cacheKey, levelInfo, USER_LEVEL_INFO_CACHE_MINUTES, TimeUnit.MINUTES);
+            log.debug("用户等级信息已缓存: {}", userId);
+        }
+        return levelInfo;
+    }
+    
+    /**
+     * 计算用户的等级信息（内部方法）
+     * @param userId 用户ID
+     * @return 等级信息VO
+     */
+    private LevelInfoVO calculateUserLevelInfo(Long userId) {
         VirtualWallet wallet = virtualWalletService.getOrCreateWallet(userId);
         if (wallet == null) {
             return null;
@@ -234,7 +293,8 @@ public class LevelService {
         log.info("用户 {} 获得积分: 基础{} + 加成{} = 总计{}, 来源: {}",
                 userId, basePoints, bonusPoints, totalPoints, source);
 
-        // 检查是否升级
+        clearUserLevelInfoCache(userId);
+
         checkAndUpdateLevel(userId);
 
         return totalPoints;
@@ -277,6 +337,8 @@ public class LevelService {
         pointsRecordRepository.save(record);
 
         log.info("用户 {} 消耗积分: {}, 来源: {}", userId, points, source);
+
+        clearUserLevelInfoCache(userId);
 
         return true;
     }

@@ -21,6 +21,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,11 +31,17 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 
 @Service
 public class CommunityService {
     
     private static final Logger log = LoggerFactory.getLogger(CommunityService.class);
+    
+    private static final String COMMUNITY_LIST_CACHE_KEY = "community:list:all";
+    private static final long COMMUNITY_LIST_CACHE_HOURS = 1;
+    private static final String COMMUNITY_STATS_CACHE_PREFIX = "community:stats:";
+    private static final long COMMUNITY_STATS_CACHE_MINUTES = 5;
     
     @Autowired
     private CommunityRepository communityRepository;
@@ -56,12 +63,43 @@ public class CommunityService {
 
     @Autowired
     private UserRepository userRepository;
+    
+    @Autowired
+    private RedisTemplate<String, Object> redisTemplate;
 
     /**
      * 获取所有社区
      */
+    @SuppressWarnings("unchecked")
     public List<Community> getAllCommunities() {
-        return communityRepository.findAll();
+        List<Community> cached = (List<Community>) redisTemplate.opsForValue().get(COMMUNITY_LIST_CACHE_KEY);
+        if (cached != null) {
+            log.debug("从缓存获取社区列表");
+            return cached;
+        }
+        
+        List<Community> communities = communityRepository.findAll();
+        redisTemplate.opsForValue().set(COMMUNITY_LIST_CACHE_KEY, communities, COMMUNITY_LIST_CACHE_HOURS, TimeUnit.HOURS);
+        log.debug("社区列表已缓存");
+        return communities;
+    }
+    
+    /**
+     * 清除社区列表缓存
+     */
+    public void clearCommunityListCache() {
+        redisTemplate.delete(COMMUNITY_LIST_CACHE_KEY);
+        log.info("社区列表缓存已清除");
+    }
+    
+    /**
+     * 清除社区统计缓存
+     * @param communityId 社区ID
+     */
+    public void clearCommunityStatsCache(Long communityId) {
+        String cacheKey = COMMUNITY_STATS_CACHE_PREFIX + communityId;
+        redisTemplate.delete(cacheKey);
+        log.debug("社区统计缓存已清除: {}", communityId);
     }
     
     /**
@@ -151,6 +189,25 @@ public class CommunityService {
     }
     
     public CommunityVO getCommunityInfoById(Long communityId) {
+        String cacheKey = COMMUNITY_STATS_CACHE_PREFIX + communityId;
+        CommunityVO cached = (CommunityVO) redisTemplate.opsForValue().get(cacheKey);
+        if (cached != null) {
+            log.debug("从缓存获取社区信息: {}", communityId);
+            return cached;
+        }
+        
+        CommunityVO communityVO = calculateCommunityInfoById(communityId);
+        if (communityVO != null && communityVO.getSuccess()) {
+            redisTemplate.opsForValue().set(cacheKey, communityVO, COMMUNITY_STATS_CACHE_MINUTES, TimeUnit.MINUTES);
+            log.debug("社区信息已缓存: {}", communityId);
+        }
+        return communityVO;
+    }
+    
+    /**
+     * 计算社区信息（内部方法）
+     */
+    private CommunityVO calculateCommunityInfoById(Long communityId) {
         CommunityVO communityVO = new CommunityVO();
         try {
             Optional<Community> opt = communityRepository.findById(communityId);
