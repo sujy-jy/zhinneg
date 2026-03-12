@@ -198,23 +198,27 @@
                       class="main-advice"
                     />
 
-                    <!-- 详细属性网格 -->
-                    <div class="info-grid">
-                      <div class="info-item">
-                        <div class="label">分类说明</div>
-                        <div class="value">{{ getCategoryExplanation(result.category) }}</div>
-                      </div>
-                      <div class="info-item" v-if="result.description">
-                        <div class="label">物品描述</div>
-                        <div class="value">{{ result.description }}</div>
-                      </div>
-                      <div class="info-item" v-if="result.recyclingValue">
-                        <div class="label">回收价值</div>
-                        <div class="value highlight">¥ {{ result.recyclingValue.toFixed(2) }} /个</div>
-                      </div>
-                      <div class="info-item" v-if="result.degradationTime">
-                        <div class="label">自然降解</div>
-                        <div class="value">{{ result.degradationTime }} 年</div>
+                    <!-- 核心信息卡片 -->
+                    <div class="core-info-section">
+                      <div class="info-grid">
+                        <div class="info-card">
+                          <div class="info-icon">
+                            <el-icon><Box /></el-icon>
+                          </div>
+                          <div class="info-content">
+                            <div class="info-label">分类说明</div>
+                            <div class="info-value">{{ getCategoryExplanation(result.category) }}</div>
+                          </div>
+                        </div>
+                        <div class="info-card" v-if="result.recyclingValue">
+                          <div class="info-icon value-icon">
+                            <el-icon><DataAnalysis /></el-icon>
+                          </div>
+                          <div class="info-content">
+                            <div class="info-label">回收价值</div>
+                            <div class="info-value highlight">¥ {{ result.recyclingValue.toFixed(2) }} /个</div>
+                          </div>
+                        </div>
                       </div>
                     </div>
 
@@ -230,25 +234,39 @@
                         </div>
                         <div class="carbon-desc">相当于节约了 {{ (result.carbonReductionCoefficient * 2).toFixed(2) }} 度电</div>
                       </div>
+                      <div class="carbon-progress">
+                        <el-progress 
+                          :percentage="Math.min(result.carbonReductionCoefficient * 100, 100)" 
+                          :color="getCarbonProgressColor(result.carbonReductionCoefficient)"
+                          :format="() => ''"
+                        />
+                      </div>
                     </div>
 
                     <!-- 处理步骤 -->
                     <div class="steps-section" v-if="result.complexProcessingSteps && result.complexProcessingSteps.length">
                       <h4 class="section-title"><el-icon><List /></el-icon> 处理步骤</h4>
-                      <el-steps direction="vertical" :active="1">
-                        <el-step 
+                      <div class="steps-container">
+                        <div 
                           v-for="(step, i) in result.complexProcessingSteps" 
                           :key="i" 
-                          :title="'步骤 ' + (i+1)" 
-                          :description="step" 
-                        />
-                      </el-steps>
+                          class="step-item"
+                        >
+                          <div class="step-number">{{ i+1 }}</div>
+                          <div class="step-content">
+                            <div class="step-title">步骤 {{ i+1 }}</div>
+                            <div class="step-description">{{ step }}</div>
+                          </div>
+                        </div>
+                      </div>
                     </div>
 
                     <!-- 环保小贴士 -->
                     <div class="eco-tip-section" v-if="result.environmentalTip">
                       <h4 class="section-title"><el-icon><Sunny /></el-icon> 环保建议</h4>
-                      <p>{{ result.environmentalTip }}</p>
+                      <div class="eco-tip-content">
+                        <p>{{ result.environmentalTip }}</p>
+                      </div>
                     </div>
                   </div>
                 </el-tab-pane>
@@ -447,6 +465,14 @@ export default {
       return map[category] || ''
     }
 
+    const getCarbonProgressColor = (value) => {
+      if (value < 0.5) return '#4caf50'
+      if (value < 1) return '#8bc34a'
+      if (value < 2) return '#cddc39'
+      if (value < 3) return '#ffeb3b'
+      return '#ff9800'
+    }
+
     const showExampleImages = () => showExampleDialog.value = true
 
     const selectExampleImage = async (image) => {
@@ -471,7 +497,7 @@ export default {
       imageFile, previewImage, recognizing, showResult, recognitionResults, activeTab,
       showExampleDialog, exampleCategories, exampleImages, garbageTips,
       goBack, handleFileChange, recognizeImage, getCategoryType, getCategoryExplanation,
-      showExampleImages, selectExampleImage, fillExample
+      getCarbonProgressColor, showExampleImages, selectExampleImage, fillExample
     }
   }
 }
@@ -1047,6 +1073,162 @@ export default {
   font-size: 14px;
 }
 
+/* 核心信息卡片 */
+.core-info-section {
+  margin-bottom: 25px;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.info-card {
+  background: #f9f9f9;
+  padding: 20px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  transition: all 0.3s ease;
+  border: 1px solid #e0e0e0;
+}
+
+.info-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  border-color: #4caf50;
+}
+
+.info-icon {
+  width: 48px;
+  height: 48px;
+  background: #e8f5e9;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #4caf50;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.info-icon.value-icon {
+  background: #fff3e0;
+  color: #ff9800;
+}
+
+.info-content {
+  flex: 1;
+}
+
+.info-label {
+  font-size: 12px;
+  color: #999;
+  margin-bottom: 4px;
+}
+
+.info-value {
+  font-size: 16px;
+  font-weight: 500;
+  color: #333;
+  line-height: 1.4;
+}
+
+.info-value.highlight {
+  color: #ff9800;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+/* 碳减排卡片增强 */
+.carbon-section {
+  background: linear-gradient(135deg, #f1f8e9 0%, #dcedc8 100%);
+  padding: 25px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 25px;
+  border: 1px solid #c8e6c9;
+}
+
+.carbon-progress {
+  flex: 1;
+  min-width: 100px;
+}
+
+/* 步骤样式优化 */
+.steps-container {
+  background: #f9f9f9;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.step-item {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px dashed #e0e0e0;
+}
+
+.step-item:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.step-number {
+  width: 32px;
+  height: 32px;
+  background: #4caf50;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.step-content {
+  flex: 1;
+}
+
+.step-title {
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 5px;
+  font-size: 14px;
+}
+
+.step-description {
+  color: #666;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* 环保建议样式 */
+.eco-tip-section {
+  background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 25px;
+  border: 1px solid #ffcc80;
+}
+
+.eco-tip-content {
+  color: #e65100;
+  line-height: 1.5;
+}
+
+.eco-tip-content p {
+  margin: 0;
+  font-size: 14px;
+}
+
 /* 响应式适配 */
 @media (max-width: 768px) {
   .full-screen-layout {
@@ -1063,6 +1245,17 @@ export default {
   .left-col {
     height: auto;
     margin-bottom: 20px;
+  }
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+  .carbon-section {
+    flex-direction: column;
+    text-align: center;
+  }
+  .carbon-progress {
+    width: 100%;
+    margin-top: 15px;
   }
 }
 </style>
