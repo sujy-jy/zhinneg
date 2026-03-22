@@ -268,6 +268,40 @@
                         <p>{{ result.environmentalTip }}</p>
                       </div>
                     </div>
+
+                    <!-- 用户反馈区域 -->
+                    <div class="feedback-section">
+                      <el-divider>
+                        <el-icon><Star /></el-icon> 识别反馈
+                      </el-divider>
+                      <div class="feedback-content">
+                        <p class="feedback-hint">识别结果是否正确？您的反馈将帮助我们提升识别准确率</p>
+                        <div class="feedback-buttons">
+                          <el-button 
+                            type="success" 
+                            :plain="!isFeedbackSubmitted(index) || getFeedbackResult(index) !== 'correct'"
+                            @click="submitFeedback(index, true)"
+                            :disabled="isFeedbackSubmitted(index)"
+                          >
+                            <el-icon><CircleCheck /></el-icon> 识别正确
+                          </el-button>
+                          <el-button 
+                            type="danger" 
+                            :plain="!isFeedbackSubmitted(index) || getFeedbackResult(index) !== 'incorrect'"
+                            @click="showFeedbackDialog(index)"
+                            :disabled="isFeedbackSubmitted(index)"
+                          >
+                            <el-icon><CircleClose /></el-icon> 识别有误
+                          </el-button>
+                        </div>
+                        <div v-if="isFeedbackSubmitted(index)" class="feedback-success">
+                          <el-tag type="success" effect="dark">
+                            <el-icon><Check /></el-icon> 感谢您的反馈！
+                            <span v-if="getFeedbackReward(index) > 0">获得 {{ getFeedbackReward(index) }} 积分</span>
+                          </el-tag>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </el-tab-pane>
               </el-tabs>
@@ -291,17 +325,63 @@
         </div>
       </div>
     </el-dialog>
+
+    <!-- 反馈纠错弹窗 -->
+    <el-dialog 
+      v-model="feedbackDialogVisible" 
+      title="纠正识别结果" 
+      width="450px" 
+      align-center 
+      append-to-body
+    >
+      <div class="feedback-dialog-content">
+        <p class="feedback-info">
+          您认为 <strong>{{ currentFeedbackResult?.garbageName }}</strong> 应该属于哪个分类？
+        </p>
+        <div class="category-options">
+          <el-radio-group v-model="correctCategory" class="category-radio-group">
+            <el-radio-button label="可回收垃圾">
+              <el-icon><Box /></el-icon> 可回收垃圾
+            </el-radio-button>
+            <el-radio-button label="有害垃圾">
+              <el-icon><Warning /></el-icon> 有害垃圾
+            </el-radio-button>
+            <el-radio-button label="厨余垃圾">
+              <el-icon><Food /></el-icon> 厨余垃圾
+            </el-radio-button>
+            <el-radio-button label="其他垃圾">
+              <el-icon><Delete /></el-icon> 其他垃圾
+            </el-radio-button>
+          </el-radio-group>
+        </div>
+        <el-input
+          v-model="feedbackComment"
+          type="textarea"
+          :rows="3"
+          placeholder="请输入补充说明（可选）"
+          class="feedback-comment"
+        />
+      </div>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="feedbackDialogVisible = false">取消</el-button>
+          <el-button type="primary" @click="submitCorrection" :disabled="!correctCategory">
+            提交纠正
+          </el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import { ref, reactive } from 'vue'
-import { imageAPI, recordAPI, virtualWalletAPI } from '@/api/garbage'
+import { imageAPI, recordAPI, virtualWalletAPI, feedbackAPI } from '@/api/garbage'
 import { ElMessage } from 'element-plus'
 import { 
   Camera, Picture, Lightning, UploadFilled, MagicStick, Refresh, 
   InfoFilled, Document, Delete, Warning, Food, Aim, Filter, 
-  List, Sunny, Box, Van, DataAnalysis
+  List, Sunny, Box, Van, DataAnalysis, Star, CircleCheck, CircleClose, Check
 } from '@element-plus/icons-vue'
 import { useRouter } from 'vue-router'
 
@@ -310,7 +390,7 @@ export default {
   components: {
     Camera, Picture, Lightning, UploadFilled, MagicStick, Refresh,
     InfoFilled, Document, Delete, Warning, Food, Aim, Filter,
-    List, Sunny, Box, Van, DataAnalysis
+    List, Sunny, Box, Van, DataAnalysis, Star, CircleCheck, CircleClose, Check
   },
   setup() {
     const router = useRouter()
@@ -321,6 +401,15 @@ export default {
     const recognitionResults = ref([])
     const activeTab = ref('item-0')
     const showExampleDialog = ref(false)
+    
+    // 反馈相关状态
+    const feedbackDialogVisible = ref(false)
+    const currentFeedbackIndex = ref(-1)
+    const currentFeedbackResult = ref(null)
+    const correctCategory = ref('')
+    const feedbackComment = ref('')
+    const feedbackStatus = reactive({})
+    const imageHash = ref('')
 
     // 示例数据配置
     const exampleCategories = reactive({
@@ -493,11 +582,124 @@ export default {
       }
     }
 
+    // 计算图片哈希（用于反馈关联）
+    const calculateImageHash = async (file) => {
+      if (!file) return ''
+      try {
+        const buffer = await file.arrayBuffer()
+        const hashBuffer = await crypto.subtle.digest('MD5', buffer)
+        const hashArray = Array.from(new Uint8Array(hashBuffer))
+        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('')
+      } catch (e) {
+        console.error('计算图片哈希失败:', e)
+        return ''
+      }
+    }
+
+    // 反馈相关方法
+    const isFeedbackSubmitted = (index) => {
+      return feedbackStatus[`item-${index}`]?.submitted || false
+    }
+
+    const getFeedbackResult = (index) => {
+      return feedbackStatus[`item-${index}`]?.result || null
+    }
+
+    const getFeedbackReward = (index) => {
+      return feedbackStatus[`item-${index}`]?.reward || 0
+    }
+
+    const showFeedbackDialog = (index) => {
+      currentFeedbackIndex.value = index
+      currentFeedbackResult.value = recognitionResults.value[index]
+      correctCategory.value = ''
+      feedbackComment.value = ''
+      feedbackDialogVisible.value = true
+    }
+
+    const submitFeedback = async (index, isCorrect) => {
+      const result = recognitionResults.value[index]
+      const userId = localStorage.getItem('userId') || 'anonymous'
+      
+      try {
+        const feedbackData = {
+          userId,
+          garbageName: result.garbageName,
+          aiCategory: result.category,
+          isCorrect,
+          confidence: result.confidence,
+          imageHash: imageHash.value
+        }
+        
+        const response = await feedbackAPI.submitFeedback(feedbackData)
+        
+        if (response.data && response.data.success) {
+          feedbackStatus[`item-${index}`] = {
+            submitted: true,
+            result: isCorrect ? 'correct' : 'incorrect',
+            reward: isCorrect ? 2 : 5
+          }
+          
+          ElMessage.success(`感谢您的反馈！获得 ${isCorrect ? 2 : 5} 积分奖励`)
+        } else {
+          ElMessage.error(response.data?.errorMsg || '提交反馈失败')
+        }
+      } catch (error) {
+        console.error('提交反馈失败:', error)
+        ElMessage.error('提交反馈失败，请稍后重试')
+      }
+    }
+
+    const submitCorrection = async () => {
+      if (!correctCategory.value) {
+        ElMessage.warning('请选择正确的分类')
+        return
+      }
+      
+      const index = currentFeedbackIndex.value
+      const result = recognitionResults.value[index]
+      const userId = localStorage.getItem('userId') || 'anonymous'
+      
+      try {
+        const feedbackData = {
+          userId,
+          garbageName: result.garbageName,
+          aiCategory: result.category,
+          isCorrect: false,
+          correctCategory: correctCategory.value,
+          comment: feedbackComment.value,
+          confidence: result.confidence,
+          imageHash: imageHash.value
+        }
+        
+        const response = await feedbackAPI.submitFeedback(feedbackData)
+        
+        if (response.data && response.data.success) {
+          feedbackStatus[`item-${index}`] = {
+            submitted: true,
+            result: 'incorrect',
+            reward: 5
+          }
+          
+          feedbackDialogVisible.value = false
+          ElMessage.success('感谢您的纠错反馈！获得 5 积分奖励')
+        } else {
+          ElMessage.error(response.data?.errorMsg || '提交反馈失败')
+        }
+      } catch (error) {
+        console.error('提交纠错反馈失败:', error)
+        ElMessage.error('提交反馈失败，请稍后重试')
+      }
+    }
+
     return {
       imageFile, previewImage, recognizing, showResult, recognitionResults, activeTab,
       showExampleDialog, exampleCategories, exampleImages, garbageTips,
+      feedbackDialogVisible, currentFeedbackResult, correctCategory, feedbackComment,
       goBack, handleFileChange, recognizeImage, getCategoryType, getCategoryExplanation,
-      getCarbonProgressColor, showExampleImages, selectExampleImage, fillExample
+      getCarbonProgressColor, showExampleImages, selectExampleImage, fillExample,
+      isFeedbackSubmitted, getFeedbackResult, getFeedbackReward, showFeedbackDialog,
+      submitFeedback, submitCorrection
     }
   }
 }
@@ -1229,6 +1431,87 @@ export default {
   font-size: 14px;
 }
 
+/* 反馈区域样式 */
+.feedback-section {
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px dashed #e0e0e0;
+}
+
+.feedback-content {
+  text-align: center;
+  padding: 20px;
+  background: #f9f9f9;
+  border-radius: 12px;
+}
+
+.feedback-hint {
+  color: #666;
+  font-size: 14px;
+  margin-bottom: 15px;
+}
+
+.feedback-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-bottom: 15px;
+}
+
+.feedback-buttons .el-button {
+  padding: 12px 24px;
+  font-size: 14px;
+}
+
+.feedback-success {
+  margin-top: 15px;
+}
+
+/* 反馈对话框样式 */
+.feedback-dialog-content {
+  padding: 10px 0;
+}
+
+.feedback-info {
+  font-size: 15px;
+  color: #333;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.feedback-info strong {
+  color: #2e7d32;
+  font-size: 18px;
+}
+
+.category-options {
+  margin-bottom: 20px;
+}
+
+.category-radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+.category-radio-group :deep(.el-radio-button__inner) {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 10px 16px;
+}
+
+.feedback-comment {
+  margin-top: 15px;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
 /* 响应式适配 */
 @media (max-width: 768px) {
   .full-screen-layout {
@@ -1256,6 +1539,13 @@ export default {
   .carbon-progress {
     width: 100%;
     margin-top: 15px;
+  }
+  .feedback-buttons {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .category-radio-group {
+    flex-direction: column;
   }
 }
 </style>

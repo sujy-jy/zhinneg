@@ -174,6 +174,16 @@
           </div>
         </div>
 
+        <!-- 挑战赛 -->
+        <div class="feature-card challenge-card" @click="goToChallenges">
+          <div class="card-bg-icon"><el-icon><Trophy /></el-icon></div>
+          <div class="card-content">
+            <h4>挑战赛</h4>
+            <p>PK竞技赢大奖</p>
+            <el-tag size="small" type="warning" effect="dark">PK</el-tag>
+          </div>
+        </div>
+
         <!-- 盲盒挑战 -->
         <div class="feature-card blindbox-card" @click="goToBlindBox">
           <div class="card-bg-icon"><el-icon><Present /></el-icon></div>
@@ -633,6 +643,11 @@ export default {
       router.push('/blindbox')
       showFeedback('垃圾盲盒已打开', true, 0.1, 2)
     }
+
+    const goToChallenges = () => {
+      router.push('/challenges')
+      showFeedback('挑战赛已打开', false)
+    }
     
     const goToScience = () => {
       router.push('/science')
@@ -849,6 +864,7 @@ export default {
       goToCarbonFootprint,
       goToRecords,
       goToBlindBox,
+      goToChallenges,
       goToScience,
       goToRegional,
       goToCommunity,
@@ -1188,25 +1204,30 @@ export default {
 
 /* Features Grid */
 .features-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 10px;
   margin-bottom: 24px;
+  width: 100%;
 }
 
 .feature-card {
+  flex: 1;
+  min-width: 0;
   background: #fff;
-  border-radius: 16px;
-  padding: 20px;
+  border-radius: 12px;
+  padding: 14px 8px;
   position: relative;
   overflow: hidden;
-  height: 120px;
+  height: 95px;
   cursor: pointer;
   box-shadow: 0 4px 12px rgba(0,0,0,0.03);
   transition: transform 0.2s;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
 }
 
 .feature-card:hover {
@@ -1216,31 +1237,43 @@ export default {
 
 .card-bg-icon {
   position: absolute;
-  right: -10px;
-  bottom: -10px;
-  font-size: 80px;
-  opacity: 0.1;
+  right: -5px;
+  bottom: -5px;
+  font-size: 50px;
+  opacity: 0.08;
   transform: rotate(-15deg);
 }
 
+.card-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  z-index: 1;
+}
+
 .card-content h4 {
-  margin: 0 0 4px;
-  font-size: 16px;
+  margin: 0 0 6px;
+  font-size: 14px;
   color: #333;
+  font-weight: 600;
 }
 
 .card-content p {
-  margin: 0;
-  font-size: 12px;
+  margin: 0 0 8px;
+  font-size: 11px;
   color: #888;
+  line-height: 1.3;
 }
 
 .game-card .card-bg-icon { color: #FF9800; }
+.challenge-card .card-bg-icon { color: #E6A23C; }
 .blindbox-card .card-bg-icon { color: #F44336; }
 .carbon-card .card-bg-icon {
   color: #43A047;
-  opacity: 0.4;
-  font-size: 75px;
+  opacity: 0.08;
+  font-size: 50px;
 }
 .upcycle-card .card-bg-icon { color: #2196F3; }
 
@@ -1453,6 +1486,35 @@ export default {
 @media (max-width: 768px) {
   .community-dashboard-grid {
     grid-template-columns: 1fr;
+  }
+  
+  .features-grid {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  
+  .feature-card {
+    flex: 1 1 calc(50% - 5px);
+    height: 90px;
+    padding: 12px 8px;
+  }
+  
+  .card-content h4 {
+    font-size: 13px;
+  }
+  
+  .card-content p {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .features-grid {
+    gap: 8px;
+  }
+  
+  .feature-card {
+    flex: 1 1 calc(50% - 4px);
   }
 }
 

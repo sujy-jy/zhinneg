@@ -1094,4 +1094,52 @@ export const regionPublicAPI = {
   }
 }
 
+// 识别反馈相关API（历史学习机制）
+export const feedbackAPI = {
+  // 提交识别反馈
+  submitFeedback(data) {
+    return request.post('/feedback/submit', data)
+  },
+  
+  // 获取用户的反馈历史
+  getUserFeedbackHistory(userId, page = 0, size = 10) {
+    return request.get(`/feedback/history/${userId}`, { params: { page, size } })
+  },
+  
+  // 获取特定垃圾的反馈统计
+  getGarbageFeedbackStats(garbageName) {
+    return request.get('/feedback/stats/garbage', { params: { garbageName } })
+  },
+  
+  // 获取全局准确率统计
+  getGlobalAccuracyStats() {
+    return request.get('/feedback/stats/global')
+  },
+  
+  // 获取学习优化建议
+  getLearningSuggestions() {
+    return request.get('/feedback/suggestions')
+  },
+  
+  // 获取需要优化的垃圾列表
+  getGarbageForOptimization(minSamples = 3, errorThreshold = 0.3) {
+    return request.get('/feedback/optimization-list', { params: { minSamples, errorThreshold } })
+  },
+  
+  // 获取用户的反馈准确率
+  getUserFeedbackAccuracy(userId) {
+    return request.get(`/feedback/accuracy/${userId}`)
+  },
+  
+  // 标记反馈为已处理（管理员）
+  markFeedbackAsProcessed(feedbackId) {
+    return request.post(`/feedback/mark-processed/${feedbackId}`)
+  },
+  
+  // 获取未处理反馈数量（管理员）
+  getUnprocessedCount() {
+    return request.get('/feedback/unprocessed-count')
+  }
+}
+
 export default request;

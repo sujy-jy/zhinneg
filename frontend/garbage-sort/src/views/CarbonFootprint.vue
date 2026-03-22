@@ -129,11 +129,24 @@
             </template>
             <div class="frequency-content">
               <div ref="freqChart" style="width: 100%; height: 300px;"></div>
-              <div class="frequency-legend">
-                <div class="legend-item" v-for="(count, type) in carbonData.garbageFrequencyStats.weekly" :key="type">
-                  <span class="legend-dot" :class="getCategoryClass(type)"></span>
-                  <span class="legend-name">{{ type }}</span>
-                  <span class="legend-val">{{ count }}次</span>
+              <div class="frequency-stats">
+                <div class="stats-row">
+                  <div class="stat-item">
+                    <div class="stat-label">总投放次数</div>
+                    <div class="stat-value">{{ getTotalFrequency() }}次</div>
+                  </div>
+                  <div class="stat-item">
+                    <div class="stat-label">最常见类型</div>
+                    <div class="stat-value">{{ getMostFrequentType() }}</div>
+                  </div>
+                  <div class="stat-item">
+                    <div class="stat-label">平均每天</div>
+                    <div class="stat-value">{{ getAverageDaily() }}次</div>
+                  </div>
+                </div>
+                <div class="eco-tip">
+                  <el-icon class="tip-icon"><Sunny /></el-icon>
+                  <span>垃圾分类不仅减少污染，还能节约资源，让我们一起坚持！</span>
                 </div>
               </div>
             </div>
@@ -454,6 +467,29 @@ export default {
       return 'other'
     }
 
+    const getFrequencyData = () => {
+      const entries = Object.entries(carbonData.garbageFrequencyStats.weekly || {})
+      // 直接返回真实数据，不使用默认数据
+      return entries
+    }
+
+    const getTotalFrequency = () => {
+      const data = getFrequencyData()
+      return data.reduce((total, [, value]) => total + value, 0)
+    }
+
+    const getMostFrequentType = () => {
+      const data = getFrequencyData()
+      if (data.length === 0) return '无'
+      const max = data.reduce((max, [key, value]) => value > max.value ? { key, value } : max, { key: '无', value: 0 })
+      return max.key
+    }
+
+    const getAverageDaily = () => {
+      const total = getTotalFrequency()
+      return (total / 7).toFixed(1)
+    }
+
     const drawChart = () => {
       if (!chart.value) return
       if (!myChart) myChart = echarts.init(chart.value)
@@ -497,28 +533,70 @@ export default {
       if (!freqChart.value) return
       if (!myFreqChart) myFreqChart = echarts.init(freqChart.value)
       
-      const data = Object.entries(carbonData.garbageFrequencyStats.weekly || {}).map(([k, v]) => ({
-        name: k, value: v
-      }))
+      const entries = getFrequencyData()
       
-      // 如果没有数据，给点默认的
-      if (data.length === 0) {
-        data.push({ name: '可回收物', value: 5 })
-        data.push({ name: '厨余垃圾', value: 3 })
-        data.push({ name: '其他垃圾', value: 2 })
-      }
+      const categories = entries.map(([k]) => k)
+      const values = entries.map(([, v]) => v)
 
-      const option = {
-        tooltip: { trigger: 'item' },
-        series: [{
-          type: 'pie',
-          radius: ['40%', '70%'],
-          center: ['50%', '50%'],
-          itemStyle: { borderRadius: 10, borderColor: '#fff', borderWidth: 2 },
-          data: data,
-          label: { show: false }
-        }]
+      let option = {}
+      
+      if (entries.length === 0) {
+        // 没有数据时显示空状态
+        option = {
+          title: {
+            text: '暂无投放记录',
+            left: 'center',
+            top: 'center',
+            textStyle: {
+              color: '#909399',
+              fontSize: 16
+            }
+          }
+        }
+      } else {
+        // 有数据时显示折线图
+        option = {
+          grid: { top: 40, right: 20, bottom: 60, left: 60, containLabel: true },
+          tooltip: { trigger: 'axis' },
+          xAxis: { 
+            type: 'category', 
+            data: categories,
+            axisLabel: { 
+              rotate: 45,
+              interval: 0
+            }
+          },
+          yAxis: { 
+            type: 'value',
+            name: '投放次数',
+            minInterval: 1,
+            nameTextStyle: {
+              padding: [0, 0, 0, 40]
+            }
+          },
+          series: [{
+            data: values,
+            type: 'line',
+            smooth: true,
+            symbol: 'circle',
+            symbolSize: 8,
+            itemStyle: { color: '#67c23a' },
+            lineStyle: { width: 3 },
+            areaStyle: {
+              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                { offset: 0, color: 'rgba(103, 194, 58, 0.5)' },
+                { offset: 1, color: 'rgba(103, 194, 58, 0.0)' }
+              ])
+            },
+            label: {
+              show: true,
+              position: 'top',
+              color: '#67c23a'
+            }
+          }]
+        }
       }
+      
       myFreqChart.setOption(option)
       myFreqChart.resize()
     }
@@ -534,6 +612,7 @@ export default {
           weekCarbonReduction: data.weekCarbonReduction || 0,
           monthCarbonReduction: data.monthCarbonReduction || 0,
           treesEquivalent: data.treesEquivalent || 0,
+          garbageFrequencyStats: data.garbageFrequencyStats || { weekly: {}, monthly: {} },
           familyName: data.familyName || '',
           familyId: data.familyId || (data.familyName ? 1001 : null), // 模拟家庭ID
           familyTotalCarbonReduction: data.familyTotalCarbonReduction || 0,
@@ -560,6 +639,18 @@ export default {
         carbonData.weekCarbonReduction = 8.5
         carbonData.monthCarbonReduction = 32.4
         carbonData.treesEquivalent = 2.5
+        carbonData.garbageFrequencyStats = {
+          weekly: {
+            '可回收物': 5,
+            '厨余垃圾': 3,
+            '其他垃圾': 2
+          },
+          monthly: {
+            '可回收物': 20,
+            '厨余垃圾': 15,
+            '其他垃圾': 8
+          }
+        }
         await nextTick()
         drawChart()
         drawFreqChart()
@@ -714,7 +805,8 @@ export default {
       goBack, shareCarbonFootprint, goToLoyaltyProgram,
       addManualRecord, handleFamilyAction, updateChart, getCategoryClass,
       showShareDialog, shareCardRef, generateShareImage, qrCodeUrl,
-      shareFamilyInvite, confirmLeaveFamily
+      shareFamilyInvite, confirmLeaveFamily,
+      getTotalFrequency, getMostFrequentType, getAverageDaily
     }
   }
 }
@@ -926,12 +1018,52 @@ export default {
 }
 
 .frequency-content {
-  display: flex;
-  align-items: center;
+  flex: 1;
 }
 
 .frequency-legend {
-  margin-left: 20px;
+  display: none;
+}
+
+.frequency-stats {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.stats-row {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 15px;
+}
+
+.stat-item {
+  text-align: center;
+  flex: 1;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: #909399;
+  margin-bottom: 5px;
+}
+
+.stat-value {
+  font-size: 16px;
+  font-weight: bold;
+  color: #303133;
+}
+
+.eco-tip {
+  background: #f0f9eb;
+  padding: 12px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #67c23a;
+  border: 1px solid #e1f3d8;
 }
 
 .legend-item {

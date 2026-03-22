@@ -25,6 +25,8 @@ import GovDashboard from '@/views/GovDashboard.vue'
 import SuperAdminHome from '@/views/SuperAdminHome.vue'
 import Profile from '@/views/Profile.vue'
 import AdminRegionPolicy from '@/views/AdminRegionPolicy.vue'
+import Challenges from '@/views/Challenges.vue'
+import AdminChallengeManage from '@/views/AdminChallengeManage.vue'
 
 const routes = [
   {
@@ -166,6 +168,16 @@ const routes = [
     path: '/admin/region-policy',
     name: 'AdminRegionPolicy',
     component: AdminRegionPolicy
+  },
+  {
+    path: '/challenges',
+    name: 'Challenges',
+    component: Challenges
+  },
+  {
+    path: '/admin/challenges',
+    name: 'AdminChallengeManage',
+    component: AdminChallengeManage
   }
 ]
 

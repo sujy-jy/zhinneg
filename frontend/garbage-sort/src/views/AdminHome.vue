@@ -342,7 +342,7 @@
 import { 
   Odometer, Operation, Finished, SwitchButton, 
   Flag, DataBoard, User, Plus, Notification, 
-  Bell, Setting, MapLocation, Calendar, Document
+  Bell, Setting, MapLocation, Calendar, Document, Trophy
 } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import request, { communitySettingsAPI } from '@/api/garbage'
@@ -387,7 +387,7 @@ export default {
   components: {
     Odometer, Operation, Finished, SwitchButton,
     Flag, DataBoard, User, Plus, Notification,
-    Bell, Setting, MapLocation, Calendar, Document,
+    Bell, Setting, MapLocation, Calendar, Document, Trophy,
     PersonAuditManage, CommunityDisposalPoints, CommunityAppointments,
     AdminRegionPolicy
   },
@@ -406,7 +406,8 @@ export default {
         { key: 'person-audit', label: '人员审核和管理', icon: 'User' },
         { key: 'disposal-points', label: '投放点管理', icon: 'MapLocation' },
         { key: 'region-policy', label: '区域政策', icon: 'Document' },
-        { key: 'appointments', label: '预约管理', icon: 'Calendar' }
+        { key: 'appointments', label: '预约管理', icon: 'Calendar' },
+        { key: 'challenges', label: '挑战赛管理', icon: 'Trophy' }
       ],
 
       // 数据统计
@@ -486,6 +487,10 @@ export default {
     handleMenuClick(key) {
         if (key === 'upcycle') {
           this.$router.push('/admin/upcycle')
+          return
+        }
+        if (key === 'challenges') {
+          this.$router.push('/admin/challenges')
           return
         }
         this.activeTab = key

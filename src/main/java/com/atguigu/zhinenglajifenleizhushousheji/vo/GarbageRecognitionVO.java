@@ -17,6 +17,8 @@ public class GarbageRecognitionVO {
     private Integer degradationTime;
     private List<RecognitionResult> results;
     private Boolean fromCache = false;
+    private Boolean categoryCorrected = false; // 分类是否被纠正
+    private String originalCategory; // 原始分类（如果被纠正）
     
     // Constructors
     public GarbageRecognitionVO() {}
@@ -134,6 +136,22 @@ public class GarbageRecognitionVO {
         this.fromCache = fromCache;
     }
     
+    public Boolean getCategoryCorrected() {
+        return categoryCorrected;
+    }
+    
+    public void setCategoryCorrected(Boolean categoryCorrected) {
+        this.categoryCorrected = categoryCorrected;
+    }
+    
+    public String getOriginalCategory() {
+        return originalCategory;
+    }
+    
+    public void setOriginalCategory(String originalCategory) {
+        this.originalCategory = originalCategory;
+    }
+    
     @Override
     public String toString() {
         return "GarbageRecognitionVO{" +
@@ -169,7 +187,9 @@ public class GarbageRecognitionVO {
         private String unit; // 单位
         private Double recyclingValue; // 回收价值
         private String environmentalTip; // 环保提示
-        private Integer degradationTime; // 降解时间
+        private Integer degradationTime;
+        private Boolean categoryCorrected = false; // 分类是否被纠正
+        private String originalCategory; // 原始分类（如果被纠正） // 降解时间
         
         // Constructors
         public RecognitionResult() {}
@@ -284,6 +304,22 @@ public class GarbageRecognitionVO {
         
         public void setDegradationTime(Integer degradationTime) {
             this.degradationTime = degradationTime;
+        }
+        
+        public Boolean getCategoryCorrected() {
+            return categoryCorrected;
+        }
+        
+        public void setCategoryCorrected(Boolean categoryCorrected) {
+            this.categoryCorrected = categoryCorrected;
+        }
+        
+        public String getOriginalCategory() {
+            return originalCategory;
+        }
+        
+        public void setOriginalCategory(String originalCategory) {
+            this.originalCategory = originalCategory;
         }
         
         @Override

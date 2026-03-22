@@ -1,13 +1,25 @@
 <template>
   <div class="upcycle-admin">
-    <div class="header">
-      <el-page-header>
-        <template #content>
-          <span class="header-title">再生工坊审核</span>
-        </template>
-      </el-page-header>
+    <div class="page-header">
+      <div class="header-content">
+        <div class="header-decoration">
+          <span class="leaf-icon">🌿</span>
+          <span class="leaf-icon leaf-1">🍃</span>
+        </div>
+        <div class="header-text">
+          <h2>再生工坊审核</h2>
+          <p class="subtitle">审核用户提交的再生工坊项目，促进环保创意</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <el-button type="default" size="large" class="back-btn" @click="goToHome">
+          <el-icon><Back /></el-icon>
+          返回首页
+        </el-button>
+      </div>
     </div>
-    <el-card>
+
+    <el-card class="main-card" shadow="never">
       <el-tabs v-model="activeTab">
         <el-tab-pane label="待审核草稿" name="pending">
       <el-form :inline="true" class="filters">
@@ -121,10 +133,14 @@
 import { ref, reactive, onMounted } from 'vue'
 import { upcycleAPI } from '@/api/garbage'
 import { ElMessage } from 'element-plus'
+import { Back } from '@element-plus/icons-vue'
+import { useRouter } from 'vue-router'
 
 export default {
   name: 'UpcycleAdmin',
+  components: { Back },
   setup() {
+    const router = useRouter()
     const activeTab = ref('pending')
     const filters = reactive({ category: '', difficulty: '', q: '', sort: 'latest' })
     const items = ref([])
@@ -158,15 +174,172 @@ export default {
     const resetSubmissions = () => { submissionFilters.projectId = ''; submissionPage.index = 0; loadSubmissions() }
     const changeSubmissionPage = (p) => { submissionPage.index = p - 1; loadSubmissions() }
 
+    const goToHome = () => {
+      router.push('/admin-home')
+    }
+
     onMounted(() => { load(); loadSubmissions() })
-    return { activeTab, filters, items, page, submissions, submissionFilters, submissionPage, detailVisible, detail, load, reset, changePage, openDetail, approve, reject, loadSubmissions, resetSubmissions, changeSubmissionPage }
+    return { activeTab, filters, items, page, submissions, submissionFilters, submissionPage, detailVisible, detail, load, reset, changePage, openDetail, approve, reject, loadSubmissions, resetSubmissions, changeSubmissionPage, goToHome }
   }
 }
 </script>
 
 <style scoped>
-.upcycle-admin { padding: 20px; }
-.header { margin-bottom: 12px; }
-.filters { margin-bottom: 12px; }
-.pager { display: flex; justify-content: center; margin-top: 12px; }
+.upcycle-admin {
+  padding: 20px;
+  background: linear-gradient(135deg, #f6fff8 0%, #e8f5e8 100%);
+  min-height: 100vh;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  padding: 20px 30px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border-left: 4px solid #4caf50;
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.header-decoration {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(45deg, #4caf50, #81c784);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(76, 175, 80, 0.3);
+}
+
+.leaf-icon {
+  font-size: 24px;
+  position: relative;
+  z-index: 2;
+}
+
+.leaf-1 {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  font-size: 16px;
+  z-index: 1;
+  animation: float 3s ease-in-out infinite;
+}
+
+.header-text h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: #333;
+}
+
+.subtitle {
+  margin: 5px 0 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 15px;
+}
+
+.back-btn {
+  border-color: #4caf50 !important;
+  color: #4caf50 !important;
+  transition: all 0.3s ease;
+}
+
+.back-btn:hover {
+  background: #f1f8e9 !important;
+  border-color: #388e3c !important;
+}
+
+.main-card {
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+.filters {
+  margin-bottom: 20px;
+  padding: 15px 0;
+  border-bottom: 1px solid #e8f5e8;
+}
+
+.el-tabs {
+  .el-tabs__header {
+    margin-bottom: 0;
+    border-bottom: 1px solid #e8f5e8;
+    .el-tabs__active-bar {
+      background-color: #4caf50;
+    }
+    .el-tabs__item {
+      color: #666;
+      font-weight: 500;
+      &.is-active {
+        color: #4caf50;
+        font-weight: 600;
+      }
+      &:hover {
+        color: #388e3c;
+      }
+    }
+  }
+}
+
+.el-table {
+  border-radius: 8px;
+  overflow: hidden;
+  margin-top: 0;
+  th {
+    background: #f1f8e9 !important;
+    color: #2e7d32 !important;
+    font-weight: 600;
+  }
+  tr:hover {
+    background: #f6fff8 !important;
+  }
+}
+
+.pager {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+  padding: 15px 0;
+  border-top: 1px solid #e8f5e8;
+}
+
+.el-button {
+  &.el-button--primary {
+    background: linear-gradient(45deg, #4caf50, #66bb6a) !important;
+    border: none !important;
+    box-shadow: 0 4px 10px rgba(76, 175, 80, 0.3);
+    transition: all 0.3s ease;
+    &:hover {
+      background: linear-gradient(45deg, #388e3c, #4caf50) !important;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(76, 175, 80, 0.4);
+    }
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(10deg);
+  }
+}
 </style>

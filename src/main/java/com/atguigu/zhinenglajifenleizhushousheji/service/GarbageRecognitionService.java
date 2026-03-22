@@ -48,6 +48,9 @@ public class GarbageRecognitionService {
     @Autowired
     private RedisTemplate<String, Object> redisTemplate;
     
+    @Autowired
+    private RecognitionLearningService learningService;
+    
     /**
      * 识别垃圾
      * 
@@ -78,9 +81,29 @@ public class GarbageRecognitionService {
             
             if (results != null && !results.isEmpty()) {
                 GarbageRecognitionVO.RecognitionResult firstResult = results.get(0);
+                String originalCategory = firstResult.getCategory();
+                double originalConfidence = firstResult.getConfidence();
+                
+                // 应用学习优化：检查是否需要纠正分类
+                String correctedCategory = learningService.getCorrectedCategory(
+                    firstResult.getName(), originalCategory);
+                
+                if (correctedCategory != null && !correctedCategory.equals(originalCategory)) {
+                    log.info("用户 {} 识别结果优化：'{}' 从 '{}' 纠正为 '{}'", 
+                            userId, firstResult.getName(), originalCategory, correctedCategory);
+                    firstResult.setCategory(correctedCategory);
+                    result.setCategoryCorrected(true);
+                    result.setOriginalCategory(originalCategory);
+                }
+                
+                // 应用学习优化：调整置信度
+                double adjustedConfidence = learningService.adjustConfidence(
+                    firstResult.getName(), originalConfidence);
+                firstResult.setConfidence(adjustedConfidence);
+                result.setConfidence(adjustedConfidence);
+                
                 result.setGarbageName(firstResult.getName());
                 result.setCategory(firstResult.getCategory());
-                result.setConfidence(firstResult.getConfidence());
                 result.setProcessingMethod(firstResult.getSuggestion());
                 
                 Optional<GarbageInfo> garbageInfoOptional = garbageInfoRepository.findByName(firstResult.getName());
@@ -95,9 +118,29 @@ public class GarbageRecognitionService {
                     result.setDegradationTime(garbageInfo.getDegradationTime());
                 } else {
                     log.info("用户 {} 识别到新垃圾物品: {}", userId, firstResult.getName());
+                    // 尝试从学习服务获取建议
+                    java.util.Map<String, String> suggestions = learningService.getRecognitionSuggestions(firstResult.getName());
+                    if (suggestions.containsKey("userSuggestion")) {
+                        result.setEnvironmentalTip(suggestions.get("userSuggestion"));
+                    }
                 }
                 
                 for (GarbageRecognitionVO.RecognitionResult recognitionResult : results) {
+                    // 对每个结果应用学习优化
+                    String resultOriginalCategory = recognitionResult.getCategory();
+                    String resultCorrectedCategory = learningService.getCorrectedCategory(
+                        recognitionResult.getName(), resultOriginalCategory);
+                    
+                    if (resultCorrectedCategory != null && !resultCorrectedCategory.equals(resultOriginalCategory)) {
+                        recognitionResult.setCategory(resultCorrectedCategory);
+                        recognitionResult.setCategoryCorrected(true);
+                        recognitionResult.setOriginalCategory(resultOriginalCategory);
+                    }
+                    
+                    double resultAdjustedConfidence = learningService.adjustConfidence(
+                        recognitionResult.getName(), recognitionResult.getConfidence());
+                    recognitionResult.setConfidence(resultAdjustedConfidence);
+                    
                     Optional<GarbageInfo> infoOptional = garbageInfoRepository.findByName(recognitionResult.getName());
                     if (infoOptional.isPresent()) {
                         GarbageInfo info = infoOptional.get();

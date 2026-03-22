@@ -1,5 +1,19 @@
 <template>
   <div class="person-audit-manage">
+    <div class="page-header">
+      <div class="header-content">
+        <div class="header-decoration">
+          <span class="leaf-icon">🌿</span>
+          <span class="leaf-icon leaf-1">🍃</span>
+        </div>
+        <div class="header-text">
+          <h2>人员审核和管理</h2>
+          <p class="subtitle">管理社区住户信息，审核入住申请</p>
+        </div>
+      </div>
+
+    </div>
+
     <el-card shadow="never" class="main-card">
       <el-tabs v-model="activeTab" class="custom-tabs" @tab-click="handleTabClick">
         <!-- 1. 新入住用户审核 -->
@@ -8,7 +22,9 @@
             <el-input v-model="auditKeyword" placeholder="搜索姓名/手机号" style="width: 200px" clearable @clear="fetchAuditList">
               <template #append><el-button @click="fetchAuditList"><el-icon><Search /></el-icon></el-button></template>
             </el-input>
-            <el-button @click="fetchAuditList" :loading="loading" icon="Refresh">刷新</el-button>
+            <el-button @click="fetchAuditList" :loading="loading">
+              <el-icon><Refresh /></el-icon> 刷新
+            </el-button>
           </div>
           
           <AuditTable 
@@ -30,8 +46,12 @@
               <el-option label="已入住" :value="1" />
               <el-option label="已退房" :value="3" />
             </el-select>
-            <el-button type="primary" @click="fetchManageList" icon="Search" style="margin-left: 10px">查询</el-button>
-            <el-button type="success" @click="exportData" icon="Download">导出Excel</el-button>
+            <el-button type="primary" @click="fetchManageList" style="margin-left: 10px">
+              <el-icon><Search /></el-icon> 查询
+            </el-button>
+            <el-button type="success" @click="exportData">
+              <el-icon><Download /></el-icon> 导出Excel
+            </el-button>
           </div>
 
           <el-table :data="memberList" v-loading="loading" stripe style="width: 100%">
@@ -136,6 +156,7 @@
 import { computed, ref, onMounted, reactive } from 'vue'
 import { useStore } from 'vuex'
 import { Search, Refresh, Download } from '@element-plus/icons-vue'
+import { useRouter } from 'vue-router'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import AuditTable from '@/components/person/AuditTable.vue'
 import ResidentEditDrawer from '@/components/person/ResidentEditDrawer.vue'
@@ -146,6 +167,7 @@ export default {
   components: { AuditTable, ResidentEditDrawer, Search, Refresh, Download },
   setup() {
     const store = useStore()
+    const router = useRouter()
     const activeTab = ref('audit')
     const communityId = localStorage.getItem('communityId')
 
@@ -429,18 +451,151 @@ export default {
 <style scoped>
 .person-audit-manage {
   padding: 20px;
+  background: linear-gradient(135deg, #f6fff8 0%, #e8f5e8 100%);
+  min-height: 100vh;
 }
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  padding: 20px 30px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border-left: 4px solid #4caf50;
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.header-decoration {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(45deg, #4caf50, #81c784);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(76, 175, 80, 0.3);
+}
+
+.leaf-icon {
+  font-size: 24px;
+  position: relative;
+  z-index: 2;
+}
+
+.leaf-1 {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  font-size: 16px;
+  z-index: 1;
+  animation: float 3s ease-in-out infinite;
+}
+
+.header-text h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: #333;
+}
+
+.subtitle {
+  margin: 5px 0 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 15px;
+}
+
+.back-btn {
+  border-color: #4caf50 !important;
+  color: #4caf50 !important;
+  transition: all 0.3s ease;
+}
+
+.back-btn:hover {
+  background: #f1f8e9 !important;
+  border-color: #388e3c !important;
+}
+
 .main-card {
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
   min-height: 600px;
 }
+
 .filter-bar {
   display: flex;
   margin-bottom: 20px;
   gap: 10px;
+  padding: 15px 0;
+  border-bottom: 1px solid #e8f5e8;
 }
+
+.custom-tabs {
+  .el-tabs__header {
+    margin-bottom: 0;
+    border-bottom: 1px solid #e8f5e8;
+    .el-tabs__active-bar {
+      background-color: #4caf50;
+    }
+    .el-tabs__item {
+      color: #666;
+      font-weight: 500;
+      &.is-active {
+        color: #4caf50;
+        font-weight: 600;
+      }
+      &:hover {
+        color: #388e3c;
+      }
+    }
+  }
+}
+
+.el-table {
+  border-radius: 8px;
+  overflow: hidden;
+  margin-top: 0;
+  th {
+    background: #f1f8e9 !important;
+    color: #2e7d32 !important;
+    font-weight: 600;
+  }
+  tr:hover {
+    background: #f6fff8 !important;
+  }
+  .el-table__row.row-highlight {
+    background: rgba(76, 175, 80, 0.1) !important;
+  }
+}
+
 .pagination-container {
   margin-top: 20px;
   display: flex;
   justify-content: center;
+  padding: 15px 0;
+  border-top: 1px solid #e8f5e8;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(10deg);
+  }
 }
 </style>

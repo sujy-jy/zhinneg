@@ -1,19 +1,38 @@
 <template>
   <div class="super-admin-disposal-points">
+    <div class="page-header">
+      <div class="header-content">
+        <div class="header-decoration">
+          <span class="leaf-icon">🌿</span>
+          <span class="leaf-icon leaf-1">🍃</span>
+        </div>
+        <div class="header-text">
+          <h2>投放点管理</h2>
+          <p class="subtitle">管理垃圾分类投放点，优化资源回收网络</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <el-button type="default" size="large" class="back-btn" @click="goToHome">
+          <el-icon><Back /></el-icon>
+          返回首页
+        </el-button>
+        <el-button type="primary" size="large" class="create-btn" @click="showCreateDialog">
+          <el-icon><Plus /></el-icon>
+          新增投放点
+        </el-button>
+      </div>
+    </div>
+
     <el-card class="main-card" shadow="never">
       <template #header>
         <div class="card-header">
           <div class="header-left">
-            <h3>投放点管理</h3>
             <el-tag type="info">共 {{ total }} 个投放点</el-tag>
           </div>
           <div class="header-right">
             <el-select v-model="regionFilter" placeholder="筛选区域" clearable @change="loadDisposalPoints">
               <el-option v-for="region in regions" :key="region.id" :label="region.regionName" :value="region.id" />
             </el-select>
-            <el-button type="primary" @click="showCreateDialog">
-              <el-icon><Plus /></el-icon> 新增投放点
-            </el-button>
           </div>
         </div>
       </template>
@@ -134,13 +153,15 @@
 <script>
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus } from '@element-plus/icons-vue'
+import { Plus, Back } from '@element-plus/icons-vue'
+import { useRouter } from 'vue-router'
 import { adminDisposalPointAPI, adminRegionAPI } from '@/api/garbage'
 
 export default {
   name: 'SuperAdminDisposalPoints',
-  components: { Plus },
+  components: { Plus, Back },
   setup() {
+    const router = useRouter()
     const loading = ref(false)
     const disposalPoints = ref([])
     const regions = ref([])
@@ -299,6 +320,10 @@ export default {
       }
     }
 
+    const goToHome = () => {
+      router.push('/admin-home')
+    }
+
     onMounted(() => {
       loadRegions()
       loadDisposalPoints()
@@ -320,7 +345,8 @@ export default {
       editPoint,
       savePoint,
       toggleStatus,
-      parseTypes
+      parseTypes,
+      goToHome
     }
   }
 }
@@ -328,23 +354,115 @@ export default {
 
 <style scoped>
 .super-admin-disposal-points {
-  padding: 0;
+  padding: 20px;
+  background: linear-gradient(135deg, #f6fff8 0%, #e8f5e8 100%);
+  min-height: 100vh;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  padding: 20px 30px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border-left: 4px solid #4caf50;
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.header-decoration {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(45deg, #4caf50, #81c784);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(76, 175, 80, 0.3);
+}
+
+.leaf-icon {
+  font-size: 24px;
+  position: relative;
+  z-index: 2;
+}
+
+.leaf-1 {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  font-size: 16px;
+  z-index: 1;
+  animation: float 3s ease-in-out infinite;
+}
+
+.header-text h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: #333;
+}
+
+.subtitle {
+  margin: 5px 0 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 15px;
+}
+
+.back-btn {
+  border-color: #4caf50 !important;
+  color: #4caf50 !important;
+  transition: all 0.3s ease;
+}
+
+.back-btn:hover {
+  background: #f1f8e9 !important;
+  border-color: #388e3c !important;
+}
+
+.create-btn {
+  background: linear-gradient(45deg, #4caf50, #66bb6a) !important;
+  border: none !important;
+  box-shadow: 0 4px 10px rgba(76, 175, 80, 0.3);
+  transition: all 0.3s ease;
+}
+
+.create-btn:hover {
+  background: linear-gradient(45deg, #388e3c, #4caf50) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(76, 175, 80, 0.4);
+}
+
+.main-card {
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
 }
 
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  padding: 20px 0;
 }
 
 .header-left {
   display: flex;
   align-items: center;
   gap: 12px;
-}
-
-.header-left h3 {
-  margin: 0;
 }
 
 .header-right {
@@ -356,11 +474,38 @@ export default {
 .type-tag {
   margin-right: 4px;
   margin-bottom: 4px;
+  background: #e8f5e8 !important;
+  color: #2e7d32 !important;
+  border-color: #c8e6c9 !important;
 }
 
 .pagination-wrapper {
   margin-top: 20px;
   display: flex;
   justify-content: center;
+}
+
+.el-table {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.el-table th {
+  background: #f1f8e9 !important;
+  color: #2e7d32 !important;
+  font-weight: 600;
+}
+
+.el-table tr:hover {
+  background: #f6fff8 !important;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(10deg);
+  }
 }
 </style>
