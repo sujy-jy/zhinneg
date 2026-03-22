@@ -188,7 +188,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Back, Plus, Edit, Delete, InfoFilled } from '@element-plus/icons-vue'
-import { adminRegionAPI } from '@/api/garbage'
+import { communityAdminAPI2 } from '@/api/garbage'
 
 export default {
   name: 'AdminRegionPolicy',
@@ -214,7 +214,7 @@ export default {
     
     const loadRegions = async () => {
       try {
-        const res = await adminRegionAPI.getAllRegions()
+        const res = await communityAdminAPI2.getRegions()
         if (res.data.success) {
           regions.value = res.data.data || []
           if (regions.value.length > 0 && !selectedRegion.value) {
@@ -230,7 +230,7 @@ export default {
     const selectRegion = async (region) => {
       selectedRegion.value = region
       try {
-        const res = await adminRegionAPI.getRegionPolicies(region.id)
+        const res = await communityAdminAPI2.getRegionPolicies(region.id)
         if (res.data.success) {
           policies.value = res.data.data || []
         }
@@ -256,9 +256,9 @@ export default {
       try {
         let res
         if (isEdit.value) {
-          res = await adminRegionAPI.updateRegion(regionForm.id, regionForm)
+          res = await communityAdminAPI2.updateRegion(regionForm.id, regionForm)
         } else {
-          res = await adminRegionAPI.createRegion(regionForm)
+          res = await communityAdminAPI2.createRegion(regionForm)
         }
         
         if (res.data.success) {
@@ -285,7 +285,7 @@ export default {
           type: 'warning'
         })
         
-        const res = await adminRegionAPI.updateRegionStatus(selectedRegion.value.id, newStatus)
+        const res = await communityAdminAPI2.updateRegionStatus(selectedRegion.value.id, newStatus)
         if (res.data.success) {
           ElMessage.success(`${action}成功`)
           selectedRegion.value.status = newStatus
@@ -334,7 +334,7 @@ export default {
       }))
       
       try {
-        const res = await adminRegionAPI.saveRegionPolicies(selectedRegion.value.id, policiesToSave)
+        const res = await communityAdminAPI2.saveRegionPolicies(selectedRegion.value.id, policiesToSave)
         if (res.data.success) {
           ElMessage.success('政策保存成功')
           policyDialogVisible.value = false

@@ -119,13 +119,12 @@
 
 <script>
 import { ref, reactive, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
 import { upcycleAPI } from '@/api/garbage'
+import { ElMessage } from 'element-plus'
 
 export default {
   name: 'UpcycleAdmin',
   setup() {
-    const router = useRouter()
     const activeTab = ref('pending')
     const filters = reactive({ category: '', difficulty: '', q: '', sort: 'latest' })
     const items = ref([])

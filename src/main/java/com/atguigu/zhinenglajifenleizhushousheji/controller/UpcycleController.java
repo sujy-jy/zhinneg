@@ -38,8 +38,14 @@ public class UpcycleController {
     }
 
     @GetMapping("/projects/{id}")
-    public Map<String, Object> detail(@PathVariable Long id) {
+    public Map<String, Object> detail(@PathVariable Long id, HttpSession session) {
         UpcycleProject p = upcycleService.get(id).orElseThrow();
+        if (p.getStatus() != null && !"APPROVED".equals(p.getStatus())) {
+            Long userId = (Long) session.getAttribute("userId");
+            String role = (String) session.getAttribute("role");
+            boolean admin = "COMMUNITY_ADMIN".equals(role) || "SUPER_ADMIN".equals(role);
+            if (!admin && (userId == null || !userId.equals(p.getUserId()))) throw new IllegalStateException("无权限");
+        }
         List<UpcycleStep> steps = upcycleService.steps(id);
         return Map.of("project", p, "steps", steps);
     }
@@ -86,10 +92,32 @@ public class UpcycleController {
     }
 
     @PutMapping("/projects/{id}")
-    public UpcycleProject update(@PathVariable Long id, @RequestBody UpcycleProject input, HttpSession session) {
+    public UpcycleProject update(@PathVariable Long id, @RequestBody Map<String, Object> body, HttpSession session) {
         Long userId = (Long) session.getAttribute("userId");
         if (userId == null) throw new IllegalStateException("用户未登录");
-        return upcycleService.update(userId, id, input);
+        UpcycleProject input = new UpcycleProject();
+        input.setTitle((String) body.get("title"));
+        input.setCategory((String) body.get("category"));
+        Object d = body.get("difficulty");
+        if (d instanceof Number) input.setDifficulty(((Number) d).intValue());
+        Object c = body.get("estimatedCarbonSave");
+        if (c instanceof Number) input.setEstimatedCarbonSave(((Number) c).doubleValue());
+        input.setRequiredTools((String) body.get("requiredTools"));
+        input.setTags((String) body.get("tags"));
+        input.setCoverImageUrl((String) body.get("coverImageUrl"));
+
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> steps = (List<Map<String, Object>>) body.get("steps");
+        List<UpcycleStep> stepEntities = steps == null ? null : steps.stream().map(m -> {
+            UpcycleStep s = new UpcycleStep();
+            s.setDescription((String) m.get("description"));
+            Object so = m.get("stepOrder");
+            if (so instanceof Number) s.setStepOrder(((Number) so).intValue());
+            s.setImageUrl((String) m.get("imageUrl"));
+            return s;
+        }).toList();
+
+        return upcycleService.update(userId, id, input, stepEntities);
     }
 
     @PostMapping("/projects/{id}/submit")

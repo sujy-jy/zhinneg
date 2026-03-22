@@ -91,9 +91,14 @@ public class UpcycleService {
         return saved;
     }
 
-    public UpcycleProject update(Long userId, Long id, UpcycleProject input) {
+    @Transactional
+    public UpcycleProject update(Long userId, Long id, UpcycleProject input, List<UpcycleStep> steps) {
         UpcycleProject p = projectRepository.findById(id).orElseThrow();
         if (!p.getUserId().equals(userId)) throw new IllegalStateException("无权限");
+        if (p.getStatus() != null && ("PENDING".equals(p.getStatus()) || "APPROVED".equals(p.getStatus()))) {
+            throw new IllegalStateException("当前状态不允许编辑");
+        }
+
         if (input.getTitle() != null) p.setTitle(input.getTitle());
         if (input.getCategory() != null) p.setCategory(input.getCategory());
         if (input.getDifficulty() != null) p.setDifficulty(input.getDifficulty());
@@ -101,7 +106,20 @@ public class UpcycleService {
         if (input.getRequiredTools() != null) p.setRequiredTools(input.getRequiredTools());
         if (input.getTags() != null) p.setTags(input.getTags());
         if (input.getCoverImageUrl() != null) p.setCoverImageUrl(input.getCoverImageUrl());
-        return projectRepository.save(p);
+
+        UpcycleProject saved = projectRepository.save(p);
+
+        if (steps != null) {
+            stepRepository.deleteByProjectId(saved.getId());
+            int order = 1;
+            for (UpcycleStep s : steps) {
+                s.setProjectId(saved.getId());
+                if (s.getStepOrder() == null) s.setStepOrder(order++);
+            }
+            stepRepository.saveAll(steps);
+        }
+
+        return saved;
     }
 
     public UpcycleProject submit(Long userId, Long id) {

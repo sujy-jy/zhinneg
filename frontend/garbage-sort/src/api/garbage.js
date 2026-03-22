@@ -849,6 +849,11 @@ export const upcycleAPI = {
   },
   uncollect(id) {
     return request.delete(`/upcycle/projects/${id}/collect`);
+  },
+  uploadImage(file) {
+    const formData = new FormData()
+    formData.append('file', file)
+    return request.post('/upload', formData, { headers: { 'Content-Type': 'multipart/form-data' } })
   }
 }
 
@@ -1020,6 +1025,10 @@ export const communityAdminAPI2 = {
     return request.post('/community/disposal-points', point)
   },
   
+  updateDisposalPointStatus(id, status) {
+    return request.put(`/community/disposal-points/${id}/status`, { status })
+  },
+  
   getAppointments(page = 0, size = 10, status = null) {
     return request.get('/community/appointments', { params: { page, size, status } })
   },
@@ -1042,6 +1051,35 @@ export const communityAdminAPI2 = {
   
   getCommunityInfo() {
     return request.get('/community/my-community')
+  },
+  
+  // 区域政策管理
+  getRegions() {
+    return request.get('/community/regions')
+  },
+  
+  getRegionById(id) {
+    return request.get(`/community/regions/${id}`)
+  },
+  
+  createRegion(region) {
+    return request.post('/community/regions', region)
+  },
+  
+  updateRegion(id, region) {
+    return request.put(`/community/regions/${id}`, region)
+  },
+  
+  updateRegionStatus(id, status) {
+    return request.put(`/community/regions/${id}/status`, { status })
+  },
+  
+  getRegionPolicies(regionId) {
+    return request.get(`/community/regions/${regionId}/policies`)
+  },
+  
+  saveRegionPolicies(regionId, policies) {
+    return request.post(`/community/regions/${regionId}/policies`, policies)
   }
 }
 

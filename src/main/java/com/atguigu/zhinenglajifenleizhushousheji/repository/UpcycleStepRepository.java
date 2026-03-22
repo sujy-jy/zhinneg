@@ -9,4 +9,5 @@ import java.util.List;
 @Repository
 public interface UpcycleStepRepository extends JpaRepository<UpcycleStep, Long> {
     List<UpcycleStep> findByProjectIdOrderByStepOrderAsc(Long projectId);
+    void deleteByProjectId(Long projectId);
 }

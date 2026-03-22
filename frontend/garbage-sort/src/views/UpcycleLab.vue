@@ -222,16 +222,26 @@
             <template #prefix>⚖️</template>
           </el-input>
         </el-form-item>
-        <el-form-item label="前照片URL">
-          <el-input v-model="submitForm.beforeImageUrl" placeholder="可选" />
-          <div class="img-preview" v-if="submitForm.beforeImageUrl">
-            <el-image :src="submitForm.beforeImageUrl" fit="cover" style="width:100%;height:120px;border-radius:8px;margin-top:8px" />
+        <el-form-item label="前照片">
+          <div style="display:flex;flex-direction:column;gap:8px;width:100%">
+            <div style="display:flex;gap:8px;align-items:center">
+              <el-upload :show-file-list="false" accept="image/*" :http-request="uploadBefore">
+                <el-button><el-icon><UploadFilled /></el-icon> 上传</el-button>
+              </el-upload>
+              <el-input v-model="submitForm.beforeImageUrl" placeholder="也可粘贴图片URL（可选）" />
+            </div>
+            <el-image v-if="submitForm.beforeImageUrl" :src="submitForm.beforeImageUrl" fit="cover" style="width:100%;height:120px;border-radius:8px" />
           </div>
         </el-form-item>
-        <el-form-item label="后照片URL">
-          <el-input v-model="submitForm.afterImageUrl" placeholder="可选" />
-          <div class="img-preview" v-if="submitForm.afterImageUrl">
-            <el-image :src="submitForm.afterImageUrl" fit="cover" style="width:100%;height:120px;border-radius:8px;margin-top:8px" />
+        <el-form-item label="后照片">
+          <div style="display:flex;flex-direction:column;gap:8px;width:100%">
+            <div style="display:flex;gap:8px;align-items:center">
+              <el-upload :show-file-list="false" accept="image/*" :http-request="uploadAfter">
+                <el-button><el-icon><UploadFilled /></el-icon> 上传</el-button>
+              </el-upload>
+              <el-input v-model="submitForm.afterImageUrl" placeholder="也可粘贴图片URL（可选）" />
+            </div>
+            <el-image v-if="submitForm.afterImageUrl" :src="submitForm.afterImageUrl" fit="cover" style="width:100%;height:120px;border-radius:8px" />
           </div>
         </el-form-item>
         <el-form-item label="心得备注">
@@ -332,6 +342,32 @@ export default {
       submitForm.value = { projectId: project.id, measuredCarbonSave: null, beforeImageUrl: '', afterImageUrl: '', note: '' }
       submitVisible.value = true
     }
+
+    const uploadBefore = async ({ file, onSuccess, onError }) => {
+      try {
+        const res = await upcycleAPI.uploadImage(file)
+        const data = res.data || res
+        if (!data || !data.url) throw new Error('上传失败')
+        submitForm.value.beforeImageUrl = data.url
+        onSuccess && onSuccess(data)
+      } catch (e) {
+        ElMessage.error(e?.response?.data?.errorMsg || e?.message || '上传失败')
+        onError && onError(e)
+      }
+    }
+
+    const uploadAfter = async ({ file, onSuccess, onError }) => {
+      try {
+        const res = await upcycleAPI.uploadImage(file)
+        const data = res.data || res
+        if (!data || !data.url) throw new Error('上传失败')
+        submitForm.value.afterImageUrl = data.url
+        onSuccess && onSuccess(data)
+      } catch (e) {
+        ElMessage.error(e?.response?.data?.errorMsg || e?.message || '上传失败')
+        onError && onError(e)
+      }
+    }
     const submitCompletion = () => {
       const payload = { projectId: submitForm.value.projectId }
       if (submitForm.value.measuredCarbonSave != null) payload.measuredCarbonSave = submitForm.value.measuredCarbonSave
@@ -384,7 +420,7 @@ export default {
     const goCreate = () => { router.push('/upcycle/editor') }
 
     onMounted(load)
-    return { filters, items, page, detailVisible, detail, submitVisible, submitForm, comments, commentText, load, reset, changePage, goBack, openDetail, openSubmit, submitCompletion, like, toggleCollect, canSubmit, submitProject, addComment, goCreate, getCategoryText }
+    return { filters, items, page, detailVisible, detail, submitVisible, submitForm, comments, commentText, load, reset, changePage, goBack, openDetail, openSubmit, uploadBefore, uploadAfter, submitCompletion, like, toggleCollect, canSubmit, submitProject, addComment, goCreate, getCategoryText }
   }
 }
 </script>

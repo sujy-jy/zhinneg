@@ -1,12 +1,20 @@
 package com.atguigu.zhinenglajifenleizhushousheji.controller;
 
+import com.atguigu.zhinenglajifenleizhushousheji.entity.Activity;
+import com.atguigu.zhinenglajifenleizhushousheji.entity.Announcement;
 import com.atguigu.zhinenglajifenleizhushousheji.entity.Appointment;
 import com.atguigu.zhinenglajifenleizhushousheji.entity.Community;
 import com.atguigu.zhinenglajifenleizhushousheji.entity.DisposalPoint;
+import com.atguigu.zhinenglajifenleizhushousheji.entity.Region;
+import com.atguigu.zhinenglajifenleizhushousheji.entity.RegionPolicy;
 import com.atguigu.zhinenglajifenleizhushousheji.entity.User;
 import com.atguigu.zhinenglajifenleizhushousheji.service.AppointmentService;
+import com.atguigu.zhinenglajifenleizhushousheji.service.CommunityService;
 import com.atguigu.zhinenglajifenleizhushousheji.service.DisposalPointService;
+import com.atguigu.zhinenglajifenleizhushousheji.service.RegionService;
 import com.atguigu.zhinenglajifenleizhushousheji.service.RegionStatisticsService;
+import com.atguigu.zhinenglajifenleizhushousheji.repository.ActivityRepository;
+import com.atguigu.zhinenglajifenleizhushousheji.repository.AnnouncementRepository;
 import com.atguigu.zhinenglajifenleizhushousheji.repository.UserRepository;
 import com.atguigu.zhinenglajifenleizhushousheji.repository.CommunityRepository;
 import jakarta.servlet.http.HttpSession;
@@ -29,18 +37,30 @@ public class CommunityAdminController {
     
     @Autowired
     private AppointmentService appointmentService;
-    
+
     @Autowired
     private DisposalPointService disposalPointService;
-    
+
+    @Autowired
+    private RegionService regionService;
+
     @Autowired
     private RegionStatisticsService regionStatisticsService;
-    
+
+    @Autowired
+    private CommunityService communityService;
+
     @Autowired
     private UserRepository userRepository;
-    
+
     @Autowired
     private CommunityRepository communityRepository;
+
+    @Autowired
+    private ActivityRepository activityRepository;
+
+    @Autowired
+    private AnnouncementRepository announcementRepository;
     
     private User getCurrentUser(HttpSession session) {
         Long userId = (Long) session.getAttribute("userId");
@@ -244,5 +264,293 @@ public class CommunityAdminController {
         
         Community community = communityRepository.findById(communityId).orElse(null);
         return ResponseEntity.ok(Map.of("success", true, "data", community));
+    }
+    
+    // ==================== 区域政策管理API ====================
+    
+    @GetMapping("/regions")
+    public ResponseEntity<?> getRegions(HttpSession session) {
+        if (!checkCommunityAdmin(session)) {
+            return ResponseEntity.status(403).body(Map.of("success", false, "message", "无权限访问"));
+        }
+        
+        List<Region> regions = regionService.getAllActiveRegions();
+        return ResponseEntity.ok(Map.of("success", true, "data", regions));
+    }
+    
+    @GetMapping("/regions/{id}")
+    public ResponseEntity<?> getRegionById(@PathVariable Long id, HttpSession session) {
+        if (!checkCommunityAdmin(session)) {
+            return ResponseEntity.status(403).body(Map.of("success", false, "message", "无权限访问"));
+        }
+        
+        return regionService.getRegionById(id)
+            .map(region -> ResponseEntity.ok(Map.of("success", true, "data", region)))
+            .orElse(ResponseEntity.ok(Map.of("success", false, "message", "区域不存在")));
+    }
+    
+    @GetMapping("/regions/{id}/policies")
+    public ResponseEntity<?> getRegionPolicies(@PathVariable Long id, HttpSession session) {
+        if (!checkCommunityAdmin(session)) {
+            return ResponseEntity.status(403).body(Map.of("success", false, "message", "无权限访问"));
+        }
+        
+        List<RegionPolicy> policies = regionService.getRegionPolicies(id);
+        return ResponseEntity.ok(Map.of("success", true, "data", policies));
+    }
+    
+    @PostMapping("/regions")
+    public ResponseEntity<?> createRegion(@RequestBody Region region, HttpSession session) {
+        if (!checkCommunityAdmin(session)) {
+            return ResponseEntity.status(403).body(Map.of("success", false, "message", "无权限访问"));
+        }
+        
+        try {
+            Region saved = regionService.createRegion(region);
+            return ResponseEntity.ok(Map.of("success", true, "data", saved, "message", "创建成功"));
+        } catch (Exception e) {
+            return ResponseEntity.ok(Map.of("success", false, "message", e.getMessage()));
+        }
+    }
+    
+    @PutMapping("/regions/{id}")
+    public ResponseEntity<?> updateRegion(@PathVariable Long id, @RequestBody Region region, HttpSession session) {
+        if (!checkCommunityAdmin(session)) {
+            return ResponseEntity.status(403).body(Map.of("success", false, "message", "无权限访问"));
+        }
+        
+        try {
+            Region saved = regionService.updateRegion(id, region);
+            return ResponseEntity.ok(Map.of("success", true, "data", saved, "message", "更新成功"));
+        } catch (Exception e) {
+            return ResponseEntity.ok(Map.of("success", false, "message", e.getMessage()));
+        }
+    }
+    
+    @PutMapping("/regions/{id}/status")
+    public ResponseEntity<?> updateRegionStatus(@PathVariable Long id, @RequestBody Map<String, Integer> body, HttpSession session) {
+        if (!checkCommunityAdmin(session)) {
+            return ResponseEntity.status(403).body(Map.of("success", false, "message", "无权限访问"));
+        }
+        
+        try {
+            Integer status = body.get("status");
+            Region saved = regionService.updateRegionStatus(id, status);
+            return ResponseEntity.ok(Map.of("success", true, "data", saved, "message", "状态更新成功"));
+        } catch (Exception e) {
+            return ResponseEntity.ok(Map.of("success", false, "message", e.getMessage()));
+        }
+    }
+    
+    @PostMapping("/regions/{id}/policies")
+    public ResponseEntity<?> saveRegionPolicies(@PathVariable Long id, @RequestBody List<RegionPolicy> policies, HttpSession session) {
+        if (!checkCommunityAdmin(session)) {
+            return ResponseEntity.status(403).body(Map.of("success", false, "message", "无权限访问"));
+        }
+        
+        try {
+            regionService.saveRegionPolicies(id, policies);
+            return ResponseEntity.ok(Map.of("success", true, "message", "政策保存成功"));
+        } catch (Exception e) {
+            return ResponseEntity.ok(Map.of("success", false, "message", e.getMessage()));
+        }
+    }
+    
+    // ==================== 投放点状态更新API ====================
+    
+    @PutMapping("/disposal-points/{id}/status")
+    public ResponseEntity<?> updateDisposalPointStatus(@PathVariable Long id, @RequestBody Map<String, Integer> body, HttpSession session) {
+        if (!checkCommunityAdmin(session)) {
+            return ResponseEntity.status(403).body(Map.of("success", false, "message", "无权限访问"));
+        }
+        
+        Long communityId = getCommunityId(session);
+        if (communityId == null) {
+            return ResponseEntity.ok(Map.of("success", false, "message", "未关联社区"));
+        }
+        
+        try {
+            User user = getCurrentUser(session);
+            Integer status = body.get("status");
+            com.atguigu.zhinenglajifenleizhushousheji.entity.DisposalPoint saved = 
+                disposalPointService.updateDisposalPointStatus(id, status, user.getId(), user.getUsername());
+            return ResponseEntity.ok(Map.of("success", true, "data", saved, "message", "状态更新成功"));
+        } catch (Exception e) {
+            return ResponseEntity.ok(Map.of("success", false, "message", e.getMessage()));
+        }
+    }
+
+    // ==================== 活动管理API ====================
+
+    @GetMapping("/admin/activities")
+    public ResponseEntity<?> getAdminActivities(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            HttpSession session) {
+        if (!checkCommunityAdmin(session)) {
+            return ResponseEntity.status(403).body(Map.of("success", false, "message", "无权限访问"));
+        }
+
+        Long communityId = getCommunityId(session);
+        if (communityId == null) {
+            return ResponseEntity.ok(Map.of("success", false, "message", "未关联社区"));
+        }
+
+        try {
+            org.springframework.data.domain.Page<Activity> activities = communityService.getActivities(communityId, page, size);
+            return ResponseEntity.ok(Map.of("success", true, "data", activities));
+        } catch (Exception e) {
+            return ResponseEntity.ok(Map.of("success", false, "message", e.getMessage()));
+        }
+    }
+
+    @PostMapping("/admin/activity")
+    public ResponseEntity<?> createActivity(@RequestBody Activity activity, HttpSession session) {
+        if (!checkCommunityAdmin(session)) {
+            return ResponseEntity.status(403).body(Map.of("success", false, "message", "无权限访问"));
+        }
+
+        Long communityId = getCommunityId(session);
+        if (communityId == null) {
+            return ResponseEntity.ok(Map.of("success", false, "message", "未关联社区"));
+        }
+
+        try {
+            activity.setCommunityId(communityId);
+            Activity saved = activityRepository.save(activity);
+            return ResponseEntity.ok(Map.of("success", true, "data", saved, "message", "活动创建成功"));
+        } catch (Exception e) {
+            return ResponseEntity.ok(Map.of("success", false, "message", e.getMessage()));
+        }
+    }
+
+    @PutMapping("/admin/activity/{id}")
+    public ResponseEntity<?> updateActivity(@PathVariable Long id, @RequestBody Activity activity, HttpSession session) {
+        if (!checkCommunityAdmin(session)) {
+            return ResponseEntity.status(403).body(Map.of("success", false, "message", "无权限访问"));
+        }
+
+        Long communityId = getCommunityId(session);
+        if (communityId == null) {
+            return ResponseEntity.ok(Map.of("success", false, "message", "未关联社区"));
+        }
+
+        try {
+            Activity existing = activityRepository.findById(id).orElse(null);
+            if (existing == null) {
+                return ResponseEntity.ok(Map.of("success", false, "message", "活动不存在"));
+            }
+            if (!existing.getCommunityId().equals(communityId)) {
+                return ResponseEntity.status(403).body(Map.of("success", false, "message", "无权操作其他社区的活动"));
+            }
+
+            activity.setId(id);
+            activity.setCommunityId(communityId);
+            Activity saved = activityRepository.save(activity);
+            return ResponseEntity.ok(Map.of("success", true, "data", saved, "message", "活动更新成功"));
+        } catch (Exception e) {
+            return ResponseEntity.ok(Map.of("success", false, "message", e.getMessage()));
+        }
+    }
+
+    @DeleteMapping("/admin/activity/{id}")
+    public ResponseEntity<?> deleteActivity(@PathVariable Long id, HttpSession session) {
+        if (!checkCommunityAdmin(session)) {
+            return ResponseEntity.status(403).body(Map.of("success", false, "message", "无权限访问"));
+        }
+
+        Long communityId = getCommunityId(session);
+        if (communityId == null) {
+            return ResponseEntity.ok(Map.of("success", false, "message", "未关联社区"));
+        }
+
+        try {
+            Activity existing = activityRepository.findById(id).orElse(null);
+            if (existing == null) {
+                return ResponseEntity.ok(Map.of("success", false, "message", "活动不存在"));
+            }
+            if (!existing.getCommunityId().equals(communityId)) {
+                return ResponseEntity.status(403).body(Map.of("success", false, "message", "无权操作其他社区的活动"));
+            }
+
+            activityRepository.deleteById(id);
+            return ResponseEntity.ok(Map.of("success", true, "message", "活动删除成功"));
+        } catch (Exception e) {
+            return ResponseEntity.ok(Map.of("success", false, "message", e.getMessage()));
+        }
+    }
+
+    // ==================== 公告管理API ====================
+
+    @GetMapping("/admin/announcements")
+    public ResponseEntity<?> getAdminAnnouncements(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            HttpSession session) {
+        if (!checkCommunityAdmin(session)) {
+            return ResponseEntity.status(403).body(Map.of("success", false, "message", "无权限访问"));
+        }
+
+        Long communityId = getCommunityId(session);
+        if (communityId == null) {
+            return ResponseEntity.ok(Map.of("success", false, "message", "未关联社区"));
+        }
+
+        try {
+            org.springframework.data.domain.Page<Announcement> announcements = communityService.getAnnouncements(communityId, page, size);
+            return ResponseEntity.ok(Map.of("success", true, "data", announcements));
+        } catch (Exception e) {
+            return ResponseEntity.ok(Map.of("success", false, "message", e.getMessage()));
+        }
+    }
+
+    @PostMapping("/admin/announcement")
+    public ResponseEntity<?> createAnnouncement(@RequestBody Announcement announcement, HttpSession session) {
+        if (!checkCommunityAdmin(session)) {
+            return ResponseEntity.status(403).body(Map.of("success", false, "message", "无权限访问"));
+        }
+
+        Long communityId = getCommunityId(session);
+        if (communityId == null) {
+            return ResponseEntity.ok(Map.of("success", false, "message", "未关联社区"));
+        }
+
+        try {
+            announcement.setCommunityId(communityId);
+            java.time.LocalDateTime now = java.time.LocalDateTime.now();
+            announcement.setCreatedAt(now);
+            announcement.setPublishTime(now);
+            Announcement saved = announcementRepository.save(announcement);
+            return ResponseEntity.ok(Map.of("success", true, "data", saved, "message", "公告发布成功"));
+        } catch (Exception e) {
+            return ResponseEntity.ok(Map.of("success", false, "message", e.getMessage()));
+        }
+    }
+
+    @DeleteMapping("/admin/announcement/{id}")
+    public ResponseEntity<?> deleteAnnouncement(@PathVariable Long id, HttpSession session) {
+        if (!checkCommunityAdmin(session)) {
+            return ResponseEntity.status(403).body(Map.of("success", false, "message", "无权限访问"));
+        }
+
+        Long communityId = getCommunityId(session);
+        if (communityId == null) {
+            return ResponseEntity.ok(Map.of("success", false, "message", "未关联社区"));
+        }
+
+        try {
+            Announcement existing = announcementRepository.findById(id).orElse(null);
+            if (existing == null) {
+                return ResponseEntity.ok(Map.of("success", false, "message", "公告不存在"));
+            }
+            if (!existing.getCommunityId().equals(communityId)) {
+                return ResponseEntity.status(403).body(Map.of("success", false, "message", "无权操作其他社区的公告"));
+            }
+
+            announcementRepository.deleteById(id);
+            return ResponseEntity.ok(Map.of("success", true, "message", "公告删除成功"));
+        } catch (Exception e) {
+            return ResponseEntity.ok(Map.of("success", false, "message", e.getMessage()));
+        }
     }
 }

@@ -114,6 +114,13 @@
               <span>发布公告</span>
               <p>传达社区重要通知与新闻</p>
             </div>
+            <div class="action-card" @click="handleQuickAction('upcycle')">
+              <div class="action-icon">
+                <el-icon><Finished /></el-icon>
+              </div>
+              <span>再生工坊审核</span>
+              <p>审核居民提交的再生方案草稿</p>
+            </div>
           </div>
         </div>
 
@@ -243,6 +250,11 @@
           <CommunityDisposalPoints />
         </div>
 
+        <!-- 区域政策 -->
+        <div v-if="activeTab === 'region-policy'" class="region-policy-view animate__animated animate__fadeIn">
+          <AdminRegionPolicy />
+        </div>
+
         <!-- 预约管理 -->
         <div v-if="activeTab === 'appointments'" class="appointments-view animate__animated animate__fadeIn">
           <CommunityAppointments />
@@ -258,7 +270,7 @@
           <el-input v-model="activityForm.title" placeholder="例如：社区垃圾分类宣讲" />
         </el-form-item>
         <el-form-item label="活动描述">
-          <el-input type="textarea" v-model="activityForm.description" rows="3" />
+          <el-input type="textarea" v-model="activityForm.description" :rows="3" />
         </el-form-item>
         <el-form-item label="活动时间">
           <el-date-picker v-model="activityForm.startTime" type="datetime" placeholder="选择开始时间" style="width: 100%" />
@@ -288,7 +300,7 @@
           <el-input v-model="announcementForm.title" placeholder="请输入公告标题" />
         </el-form-item>
         <el-form-item label="内容">
-          <el-input type="textarea" v-model="announcementForm.content" rows="5" placeholder="请输入公告详细内容" />
+          <el-input type="textarea" v-model="announcementForm.content" :rows="5" placeholder="请输入公告详细内容" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -330,13 +342,14 @@
 import { 
   Odometer, Operation, Finished, SwitchButton, 
   Flag, DataBoard, User, Plus, Notification, 
-  Bell, Setting, MapLocation, Calendar
+  Bell, Setting, MapLocation, Calendar, Document
 } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import request, { communitySettingsAPI } from '@/api/garbage'
 import PersonAuditManage from '@/views/PersonAuditManage.vue'
 import CommunityDisposalPoints from '@/views/CommunityDisposalPoints.vue'
 import CommunityAppointments from '@/views/CommunityAppointments.vue'
+import AdminRegionPolicy from '@/views/AdminRegionPolicy.vue'
 
 const unwrapResponseData = (payload) => {
   if (!payload || typeof payload !== 'object') return payload
@@ -374,8 +387,9 @@ export default {
   components: {
     Odometer, Operation, Finished, SwitchButton,
     Flag, DataBoard, User, Plus, Notification,
-    Bell, Setting, MapLocation, Calendar,
-    PersonAuditManage, CommunityDisposalPoints, CommunityAppointments
+    Bell, Setting, MapLocation, Calendar, Document,
+    PersonAuditManage, CommunityDisposalPoints, CommunityAppointments,
+    AdminRegionPolicy
   },
   data() {
     return {
@@ -388,8 +402,10 @@ export default {
         { key: 'dashboard', label: '控制台', icon: 'Odometer' },
         { key: 'operation', label: '运营管理', icon: 'Operation' },
         { key: 'audit', label: '活动审核', icon: 'Finished' },
+        { key: 'upcycle', label: '再生工坊审核', icon: 'Finished' },
         { key: 'person-audit', label: '人员审核和管理', icon: 'User' },
         { key: 'disposal-points', label: '投放点管理', icon: 'MapLocation' },
+        { key: 'region-policy', label: '区域政策', icon: 'Document' },
         { key: 'appointments', label: '预约管理', icon: 'Calendar' }
       ],
 
@@ -468,6 +484,10 @@ export default {
   },
   methods: {
     handleMenuClick(key) {
+        if (key === 'upcycle') {
+          this.$router.push('/admin/upcycle')
+          return
+        }
         this.activeTab = key
     },
     // 格式化日期
@@ -544,6 +564,10 @@ export default {
     
     // 快捷操作跳转
     handleQuickAction(type) {
+      if (type === 'upcycle') {
+        this.$router.push('/admin/upcycle')
+        return
+      }
       this.activeTab = 'operation'
       this.operationActiveTab = type
       if (type === 'activity') {
