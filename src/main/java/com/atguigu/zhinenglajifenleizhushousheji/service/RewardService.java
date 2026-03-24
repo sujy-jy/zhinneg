@@ -355,35 +355,35 @@ public class RewardService {
      */
     @Transactional
     public void initDefaultRewards() {
-        if (rewardRepository.count() > 0) {
-            return;
-        }
+        // 暂时注释掉检查，强制重新初始化
+        // if (rewardRepository.count() > 0) {
+        //     return;
+        // }
+        
+        // 先删除所有现有商品
+        rewardRepository.deleteAll();
 
         // 虚拟商品
         createReward("环保勋章", "专属环保勋章，展示您的环保成就", 100, "VIRTUAL",
-                1, null, "medal.png");
+                1, null, "classification-expert.jpg");
         createReward("碳中和证书", "个人碳中和电子证书", 500, "VIRTUAL",
-                1, null, "certificate.png");
+                1, null, "carbon-certificate.jpg");
         createReward("环保头像框", "专属环保主题头像框（30天）", 200, "VIRTUAL",
-                1, null, "avatar-frame.png");
+                1, null, "environmental-pioneer.jpg");
 
         // 实物商品
         createReward("环保购物袋", "可重复使用的环保购物袋", 300, "PHYSICAL",
-                1, 100, "shopping-bag.png");
-        createReward("竹纤维毛巾", "天然竹纤维毛巾", 800, "PHYSICAL",
-                2, 50, "towel.png");
+                1, 100, "Friendly_Shopping_Bag.jpg");
         createReward("可降解餐具套装", "玉米淀粉材质可降解餐具", 1200, "PHYSICAL",
-                2, 30, "tableware.png");
-        createReward("太阳能充电宝", "环保太阳能充电宝", 5000, "PHYSICAL",
-                3, 10, "powerbank.png");
+                2, 30, "Degradable_Waste.jpg.jpg");
 
         // 文化体验
         createReward("环保讲座门票", "线下环保主题讲座门票", 600, "CULTURAL",
-                2, 20, "lecture.png");
+                2, 20, "cultural-experience.jpg");
         createReward("垃圾分类体验馆", "垃圾分类体验馆参观券", 400, "CULTURAL",
-                1, 50, "experience.png");
+                1, 50, "cultural-gift.jpg");
         createReward("环保工厂参观", "环保工厂实地参观", 1000, "CULTURAL",
-                3, 15, "factory.png");
+                3, 15, "doorstep-recycling-service.jpg");
 
         log.info("初始化默认商品完成");
     }

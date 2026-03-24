@@ -694,7 +694,7 @@ export default {
         ])
 
         // 处理等级配置
-        levelConfigs.value = levelConfigsRes.data || []
+        levelConfigs.value = Array.isArray(levelConfigsRes.data) ? levelConfigsRes.data : []
 
         // 处理用户等级信息
         userLevelInfo.value = levelInfoRes.data
@@ -720,14 +720,14 @@ export default {
         }
 
         // 处理商品列表
-        const rewards = rewardsRes.data || []
+        const rewards = Array.isArray(rewardsRes.data) ? rewardsRes.data : []
         rewardsList.value = rewards.map(reward => ({
           id: reward.id,
           type: reward.type?.toLowerCase() || 'physical',
           name: reward.name,
           description: reward.description,
           points: reward.points,
-          image: reward.imageUrl || '/images/default-reward.png',
+          image: reward.imageUrl ? `/images/rewards/${reward.imageUrl}` : '/images/default-reward.png',
           levelRequired: reward.levelRequired,
           canExchange: reward.canExchange,
           levelSufficient: reward.levelSufficient,
@@ -755,7 +755,7 @@ export default {
     const loadPointsRecords = async () => {
       try {
         const res = await levelAPI.getUserPointsRecords(0, 10)
-        const records = res.data?.content || res.data || []
+        const records = Array.isArray(res.data?.content) ? res.data.content : Array.isArray(res.data) ? res.data : []
 
         historyData.earning = records
           .filter(r => r.type === 'EARN')
@@ -785,7 +785,7 @@ export default {
     const loadExchangeRecords = async () => {
       try {
         const res = await rewardAPI.getUserExchangeRecords()
-        const exchanges = res.data || []
+        const exchanges = Array.isArray(res.data) ? res.data : []
 
         // 将兑换记录添加到消费记录中
         const exchangeConsumptions = exchanges

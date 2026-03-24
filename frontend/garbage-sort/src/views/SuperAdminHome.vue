@@ -236,17 +236,101 @@
 
         <!-- 4. 基础配置 -->
         <div v-if="activeTab === 'config'" class="view-container animate__animated animate__fadeIn">
-          <el-card shadow="never" class="config-tabs-card">
-             <el-tabs tab-position="left" style="height: 600px;">
+          <el-card shadow="hover" class="config-tabs-card">
+             <template #header>
+               <div class="card-header">
+                 <span>⚙️ 系统基础配置</span>
+                 <el-button type="primary" plain size="small" @click="resetAllConfig">
+                   <el-icon><Refresh /></el-icon> 重置默认
+                 </el-button>
+               </div>
+             </template>
+             <el-tabs tab-position="left" style="height: 600px;" class="config-tabs">
                 <el-tab-pane label="AI模型配置">
                    <div class="config-panel">
-                      <h3>AI 识别参数配置</h3>
-                      <el-form label-position="top" style="max-width: 500px; margin-top: 20px;">
-                         <el-form-item label="识别置信度阈值">
+                      <div class="config-panel-header">
+                        <h3>AI 识别参数配置</h3>
+                        <p class="config-panel-desc">调整垃圾识别的相关参数，优化识别效果</p>
+                      </div>
+                      <el-form label-position="top" style="max-width: 600px; margin-top: 30px;" class="config-form">
+                         <el-form-item label="识别置信度阈值" required>
                             <el-slider v-model="aiConfig.threshold" :min="0" :max="1" :step="0.01" show-input />
+                            <div class="form-item-hint">设置 AI 识别的置信度阈值，值越高识别越严格</div>
+                         </el-form-item>
+                         <el-form-item label="最大识别结果数" required>
+                            <el-input-number v-model="aiConfig.maxResults" :min="1" :max="10" :step="1" />
+                            <div class="form-item-hint">每个物品最多返回的识别结果数量</div>
+                         </el-form-item>
+                         <el-form-item label="自动模型选择">
+                            <el-switch v-model="aiConfig.autoModelSelection" />
+                            <div class="form-item-hint">开启后系统会根据垃圾类型自动选择最优模型</div>
+                         </el-form-item>
+                         <el-form-item label="识别超时时间（秒）" required>
+                            <el-input-number v-model="aiConfig.timeout" :min="1" :max="30" :step="1" />
+                            <div class="form-item-hint">AI 识别的最大超时时间</div>
                          </el-form-item>
                          <el-form-item>
-                            <el-button type="primary" @click="saveAiConfig">保存配置</el-button>
+                            <el-button type="primary" @click="saveAiConfig" class="save-btn">
+                              <el-icon><Check /></el-icon> 保存配置
+                            </el-button>
+                         </el-form-item>
+                      </el-form>
+                   </div>
+                </el-tab-pane>
+                <el-tab-pane label="系统配置">
+                   <div class="config-panel">
+                      <div class="config-panel-header">
+                        <h3>系统参数配置</h3>
+                        <p class="config-panel-desc">调整系统运行的基础参数</p>
+                      </div>
+                      <el-form label-position="top" style="max-width: 600px; margin-top: 30px;" class="config-form">
+                         <el-form-item label="积分兑换比例" required>
+                            <el-input v-model="systemConfig.pointsRate" placeholder="例如：100" />
+                            <div class="form-item-hint">每 100 积分可兑换的金额（元）</div>
+                         </el-form-item>
+                         <el-form-item label="每日签到奖励" required>
+                            <el-input-number v-model="systemConfig.dailyCheckinPoints" :min="1" :max="100" :step="1" />
+                            <div class="form-item-hint">用户每日签到获得的积分</div>
+                         </el-form-item>
+                         <el-form-item label="垃圾投放奖励" required>
+                            <el-input-number v-model="systemConfig.recyclePoints" :min="1" :max="50" :step="1" />
+                            <div class="form-item-hint">用户每次正确投放垃圾获得的积分</div>
+                         </el-form-item>
+                         <el-form-item label="系统公告">
+                            <el-input v-model="systemConfig.announcement" type="textarea" :rows="3" placeholder="输入系统公告内容" />
+                            <div class="form-item-hint">在系统首页显示的公告信息</div>
+                         </el-form-item>
+                         <el-form-item>
+                            <el-button type="primary" @click="saveSystemConfig" class="save-btn">
+                              <el-icon><Check /></el-icon> 保存配置
+                            </el-button>
+                         </el-form-item>
+                      </el-form>
+                   </div>
+                </el-tab-pane>
+                <el-tab-pane label="通知配置">
+                   <div class="config-panel">
+                      <div class="config-panel-header">
+                        <h3>通知参数配置</h3>
+                        <p class="config-panel-desc">设置系统通知的相关参数</p>
+                      </div>
+                      <el-form label-position="top" style="max-width: 600px; margin-top: 30px;" class="config-form">
+                         <el-form-item label="邮件通知">
+                            <el-switch v-model="notificationConfig.emailEnabled" />
+                            <div class="form-item-hint">开启后系统会发送邮件通知</div>
+                         </el-form-item>
+                         <el-form-item label="短信通知">
+                            <el-switch v-model="notificationConfig.smsEnabled" />
+                            <div class="form-item-hint">开启后系统会发送短信通知</div>
+                         </el-form-item>
+                         <el-form-item label="系统内通知">
+                            <el-switch v-model="notificationConfig.systemEnabled" />
+                            <div class="form-item-hint">开启后系统会发送站内通知</div>
+                         </el-form-item>
+                         <el-form-item>
+                            <el-button type="primary" @click="saveNotificationConfig" class="save-btn">
+                              <el-icon><Check /></el-icon> 保存配置
+                            </el-button>
                          </el-form-item>
                       </el-form>
                    </div>
@@ -332,7 +416,7 @@ import * as echarts from 'echarts'
 import {
   Setting, StarFilled, HomeFilled, SwitchButton, DataAnalysis,
   OfficeBuilding, UserFilled, DocumentChecked, Coordinate, TrendCharts,
-  Tools, Plus, Search, Edit, User, ArrowUp
+  Tools, Plus, Search, Edit, User, ArrowUp, Refresh, Check
 } from '@element-plus/icons-vue'
 
 export default {
@@ -340,7 +424,7 @@ export default {
   components: {
     Setting, StarFilled, HomeFilled, SwitchButton, DataAnalysis,
     OfficeBuilding, UserFilled, DocumentChecked, Coordinate, TrendCharts,
-    Tools, Plus, Search, Edit, User, ArrowUp
+    Tools, Plus, Search, Edit, User, ArrowUp, Refresh, Check
   },
   data() {
     return {
@@ -378,7 +462,9 @@ export default {
       chartPeriod: 'day',
       chartInstance: null,
 
-      aiConfig: { threshold: 0.8, maxResults: 5, autoModelSelection: true }
+      aiConfig: { threshold: 0.8, maxResults: 5, autoModelSelection: true, timeout: 10 },
+      systemConfig: { pointsRate: 100, dailyCheckinPoints: 10, recyclePoints: 5, announcement: '' },
+      notificationConfig: { emailEnabled: false, smsEnabled: false, systemEnabled: true }
     }
   },
   computed: {
@@ -628,7 +714,48 @@ export default {
         const res = await superAdminAPI.getGlobalStats() // Placeholder
       } catch (error) {}
     },
-    async saveAiConfig() {},
+    async saveAiConfig() {
+      try {
+        // 模拟保存操作
+        console.log('保存 AI 配置:', this.aiConfig);
+        ElMessage.success('AI 配置保存成功');
+      } catch (error) {
+        ElMessage.error('保存失败，请重试');
+      }
+    },
+    async saveSystemConfig() {
+      try {
+        // 模拟保存操作
+        console.log('保存系统配置:', this.systemConfig);
+        ElMessage.success('系统配置保存成功');
+      } catch (error) {
+        ElMessage.error('保存失败，请重试');
+      }
+    },
+    async saveNotificationConfig() {
+      try {
+        // 模拟保存操作
+        console.log('保存通知配置:', this.notificationConfig);
+        ElMessage.success('通知配置保存成功');
+      } catch (error) {
+        ElMessage.error('保存失败，请重试');
+      }
+    },
+    resetAllConfig() {
+      ElMessageBox.confirm('确定要重置所有配置为默认值吗？', '重置配置', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        // 重置为默认值
+        this.aiConfig = { threshold: 0.8, maxResults: 5, autoModelSelection: true, timeout: 10 };
+        this.systemConfig = { pointsRate: 100, dailyCheckinPoints: 10, recyclePoints: 5, announcement: '' };
+        this.notificationConfig = { emailEnabled: false, smsEnabled: false, systemEnabled: true };
+        ElMessage.success('配置已重置为默认值');
+      }).catch(() => {
+        // 取消操作
+      });
+    },
     
     handlePageChange(page) { this.loadCommunities(page - 1) },
     
@@ -678,4 +805,200 @@ export default {
 .welcome-content h3 { margin: 0 0 10px 0; }
 .quick-actions { margin-top: 20px; display: flex; gap: 10px; }
 .el-dropdown-link { cursor: pointer; color: #409EFF; }
+
+/* 配置页面样式 */
+.config-tabs-card {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  transition: all 0.3s;
+}
+
+.config-tabs-card:hover {
+  box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+}
+
+.config-tabs {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.config-panel {
+  padding: 30px;
+  background-color: #fafafa;
+  border-radius: 8px;
+  min-height: 450px;
+  position: relative;
+  overflow: hidden;
+}
+
+.config-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, #2E7D32, #4CAF50);
+}
+
+.config-panel-header {
+  margin-bottom: 20px;
+}
+
+.config-panel-header h3 {
+  margin: 0 0 8px 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.config-panel-desc {
+  margin: 0;
+  font-size: 14px;
+  color: #666;
+  line-height: 1.5;
+}
+
+.config-form {
+  background-color: white;
+  padding: 24px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  border: 1px solid #f0f0f0;
+  transition: all 0.3s;
+}
+
+.config-form:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  border-color: #e0f2f1;
+}
+
+.form-item-hint {
+  font-size: 12px;
+  color: #999;
+  margin-top: 8px;
+  line-height: 1.4;
+}
+
+.save-btn {
+  margin-top: 20px;
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-weight: 500;
+  transition: all 0.3s;
+  box-shadow: 0 2px 6px rgba(46,125,50,0.3);
+}
+
+.save-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(46,125,50,0.4);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .config-panel {
+    padding: 20px;
+  }
+  
+  .config-form {
+    padding: 20px;
+  }
+  
+  .el-tabs {
+    height: auto !important;
+  }
+  
+  .el-tabs--left > .el-tabs__header {
+    width: 100%;
+    margin-right: 0;
+    margin-bottom: 16px;
+  }
+  
+  .el-tabs--left > .el-tabs__header .el-tabs__nav {
+    display: flex;
+    overflow-x: auto;
+    white-space: nowrap;
+    padding-bottom: 8px;
+  }
+  
+  .el-tabs--left > .el-tabs__header .el-tabs__item {
+    flex: 0 0 auto;
+    margin-right: 16px;
+  }
+}
+
+/* 动画效果 */
+.config-panel {
+  animation: configPanelFadeIn 0.5s ease-out;
+}
+
+@keyframes configPanelFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 表单元素样式 */
+.config-form .el-form-item {
+  margin-bottom: 24px;
+}
+
+.config-form .el-form-item__label {
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 8px;
+}
+
+.config-form .el-slider {
+  margin-top: 8px;
+}
+
+.config-form .el-input-number {
+  width: 100%;
+}
+
+.config-form .el-textarea {
+  resize: vertical;
+}
+
+/* 标签页样式 */
+.el-tabs--left > .el-tabs__header {
+  width: 180px;
+  background-color: #fafafa;
+  border-right: 1px solid #e0e0e0;
+}
+
+.el-tabs--left > .el-tabs__header .el-tabs__item {
+  height: 60px;
+  line-height: 60px;
+  margin: 0;
+  border-bottom: 1px solid #e0e0e0;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.3s;
+}
+
+.el-tabs--left > .el-tabs__header .el-tabs__item:hover {
+  background-color: #e8f5e9;
+  color: #2E7D32;
+}
+
+.el-tabs--left > .el-tabs__header .el-tabs__item.is-active {
+  background-color: #2E7D32;
+  color: white;
+  border-right: 3px solid #4CAF50;
+}
+
+.el-tabs__content {
+  padding: 0;
+}
 </style>
