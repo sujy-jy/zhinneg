@@ -27,7 +27,7 @@
             
             <div class="upload-container">
               <!-- 状态1: 初始上传 -->
-              <div v-if="!showResult && !recognizing" class="upload-initial">
+              <div v-if="!showResult && !recognizing && !previewImage" class="upload-initial">
                 <el-upload
                   class="upload-area"
                   drag
@@ -43,6 +43,13 @@
                     <p>支持 JPG/PNG，最大 50MB</p>
                   </div>
                 </el-upload>
+              </div>
+
+              <!-- 状态1.5: 已上传图片，显示预览和开始识别按钮 -->
+              <div v-else-if="!showResult && !recognizing && previewImage" class="preview-before-recognize">
+                <div class="image-wrapper">
+                  <img :src="previewImage" class="preview-img" alt="预览" />
+                </div>
                 
                 <div class="action-bar">
                   <el-button 
@@ -54,6 +61,18 @@
                   >
                     <el-icon><MagicStick /></el-icon> 开始识别
                   </el-button>
+                  <el-upload
+                    action="#"
+                    :auto-upload="false"
+                    :show-file-list="false"
+                    :on-change="handleFileChange"
+                    accept="image/*"
+                    class="reupload-inline"
+                  >
+                    <el-button round>
+                      <el-icon><Refresh /></el-icon> 重新选择
+                    </el-button>
+                  </el-upload>
                 </div>
               </div>
 
@@ -439,6 +458,7 @@ export default {
       imageFile.value = file.raw
       previewImage.value = URL.createObjectURL(file.raw)
       showResult.value = false
+      ElMessage.success('图片上传成功，点击"开始识别"进行分析')
     }
 
     const fillExample = (name) => {
@@ -911,6 +931,30 @@ export default {
 
 .re-upload-bar {
   margin-top: 20px;
+}
+
+/* 已上传图片预览状态（识别前） */
+.preview-before-recognize {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.preview-before-recognize .image-wrapper {
+  margin-bottom: 30px;
+}
+
+.preview-before-recognize .action-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+
+.reupload-inline {
+  margin-top: 10px;
 }
 
 /* 小贴士 */

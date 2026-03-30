@@ -42,6 +42,21 @@
 ### 6. 系统设置模块
 包含用户个人信息、偏好设置等功能。
 
+### 7. 挑战功能模块
+提供垃圾分类知识竞赛，包含个人赛和社区PK赛两种模式，用户可以通过参与挑战获得积分和排名。
+
+#### 7.1 个人赛
+用户可以参与个人挑战，完成垃圾分类相关的题目，测试自己的垃圾分类知识水平。
+
+#### 7.2 社区PK赛
+用户可以与社区其他用户进行PK，比较垃圾分类知识的掌握程度，增强互动性和趣味性。
+
+#### 7.3 排名系统
+实时更新用户挑战成绩排名，激励用户积极参与。
+
+#### 7.4 积分奖励
+用户参与挑战可以获得积分奖励，积分可以用于兑换虚拟或实体奖励。
+
 ## 数据库设计
 
 ### 用户表（users）
@@ -94,6 +109,41 @@
 | views | INT | 浏览量 |
 | created_at | DATETIME | 发布时间 |
 
+### 挑战表（challenges）
+| 字段名 | 类型 | 描述 |
+|--------|------|------|
+| id | BIGINT | 主键 |
+| title | VARCHAR(100) | 挑战标题 |
+| description | TEXT | 挑战描述 |
+| challenge_type | TINYINT | 挑战类型（0个人赛/1社区PK赛） |
+| start_time | DATETIME | 开始时间 |
+| end_time | DATETIME | 结束时间 |
+| status | TINYINT | 状态（0未开始/1进行中/2已结束） |
+| created_at | DATETIME | 创建时间 |
+
+### 挑战题目表（challenge_questions）
+| 字段名 | 类型 | 描述 |
+|--------|------|------|
+| id | BIGINT | 主键 |
+| challenge_id | BIGINT | 挑战ID |
+| question_text | TEXT | 题目内容 |
+| option_a | VARCHAR(255) | 选项A |
+| option_b | VARCHAR(255) | 选项B |
+| option_c | VARCHAR(255) | 选项C |
+| option_d | VARCHAR(255) | 选项D |
+| correct_answer | VARCHAR(10) | 正确答案 |
+| difficulty | TINYINT | 难度（1-5） |
+
+### 挑战参与表（challenge_participants）
+| 字段名 | 类型 | 描述 |
+|--------|------|------|
+| id | BIGINT | 主键 |
+| challenge_id | BIGINT | 挑战ID |
+| user_id | BIGINT | 用户ID |
+| score | INT | 得分 |
+| rank | INT | 排名 |
+| completed_at | DATETIME | 完成时间 |
+
 ## 核心代码实现
 
 ### 1. 项目初始化
@@ -108,23 +158,31 @@ src/main/java/com/atguigu/zhinenglajifenleizhushousheji/
 ├── controller/
 │   ├── GarbageController.java
 │   ├── RecordController.java
-│   └── KnowledgeController.java
+│   ├── KnowledgeController.java
+│   └── ChallengeController.java
 ├── service/
 │   ├── GarbageService.java
 │   ├── RecordService.java
-│   └── KnowledgeService.java
+│   ├── KnowledgeService.java
+│   └── ChallengeService.java
 ├── repository/
 │   ├── UserRepository.java
 │   ├── GarbageCategoryRepository.java
 │   ├── GarbageItemRepository.java
 │   ├── GarbageRecordRepository.java
-│   └── KnowledgeArticleRepository.java
+│   ├── KnowledgeArticleRepository.java
+│   ├── ChallengeRepository.java
+│   ├── ChallengeQuestionRepository.java
+│   └── ChallengeParticipantRepository.java
 ├── entity/
 │   ├── User.java
 │   ├── GarbageCategory.java
 │   ├── GarbageItem.java
 │   ├── GarbageRecord.java
-│   └── KnowledgeArticle.java
+│   ├── KnowledgeArticle.java
+│   ├── Challenge.java
+│   ├── ChallengeQuestion.java
+│   └── ChallengeParticipant.java
 └── component/
     ├── SpeechRecognitionComponent.java
     └── ImageRecognitionComponent.java
@@ -402,6 +460,111 @@ public class KnowledgeArticle {
 }
 ```
 
+#### Challenge.java
+```java
+package com.atguigu.zhinenglajifenleizhushousheji.entity;
+
+import jakarta.persistence.*;
+import lombok.Data;
+import java.time.LocalDateTime;
+
+@Data
+@Entity
+@Table(name = "challenges")
+public class Challenge {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    
+    private String title;
+    private String description;
+    
+    @Column(name = "challenge_type")
+    private Integer challengeType;
+    
+    @Column(name = "start_time")
+    private LocalDateTime startTime;
+    
+    @Column(name = "end_time")
+    private LocalDateTime endTime;
+    
+    private Integer status;
+    
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
+}
+```
+
+#### ChallengeQuestion.java
+```java
+package com.atguigu.zhinenglajifenleizhushousheji.entity;
+
+import jakarta.persistence.*;
+import lombok.Data;
+
+@Data
+@Entity
+@Table(name = "challenge_questions")
+public class ChallengeQuestion {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    
+    @Column(name = "challenge_id")
+    private Long challengeId;
+    
+    @Column(name = "question_text")
+    private String questionText;
+    
+    @Column(name = "option_a")
+    private String optionA;
+    
+    @Column(name = "option_b")
+    private String optionB;
+    
+    @Column(name = "option_c")
+    private String optionC;
+    
+    @Column(name = "option_d")
+    private String optionD;
+    
+    @Column(name = "correct_answer")
+    private String correctAnswer;
+    
+    private Integer difficulty;
+}
+```
+
+#### ChallengeParticipant.java
+```java
+package com.atguigu.zhinenglajifenleizhushousheji.entity;
+
+import jakarta.persistence.*;
+import lombok.Data;
+import java.time.LocalDateTime;
+
+@Data
+@Entity
+@Table(name = "challenge_participants")
+public class ChallengeParticipant {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    
+    @Column(name = "challenge_id")
+    private Long challengeId;
+    
+    @Column(name = "user_id")
+    private Long userId;
+    
+    private Integer score;
+    private Integer rank;
+    
+    @Column(name = "completed_at")
+    private LocalDateTime completedAt;
+}
+```
+
 ### 3. Repository 层
 
 #### UserRepository.java
@@ -478,6 +641,55 @@ import java.util.List;
 public interface KnowledgeArticleRepository extends JpaRepository<KnowledgeArticle, Long> {
     Page<KnowledgeArticle> findByCategoryIdOrderByCreatedAtDesc(Long categoryId, Pageable pageable);
     Page<KnowledgeArticle> findByTitleContainingOrderByCreatedAtDesc(String title, Pageable pageable);
+}
+```
+
+#### ChallengeRepository.java
+```java
+package com.atguigu.zhinenglajifenleizhushousheji.repository;
+
+import com.atguigu.zhinenglajifenleizhushousheji.entity.Challenge;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface ChallengeRepository extends JpaRepository<Challenge, Long> {
+    Page<Challenge> findByStatusOrderByCreatedAtDesc(Integer status, Pageable pageable);
+    Page<Challenge> findByChallengeTypeOrderByCreatedAtDesc(Integer challengeType, Pageable pageable);
+}
+```
+
+#### ChallengeQuestionRepository.java
+```java
+package com.atguigu.zhinenglajifenleizhushousheji.repository;
+
+import com.atguigu.zhinenglajifenleizhushousheji.entity.ChallengeQuestion;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+import java.util.List;
+
+@Repository
+public interface ChallengeQuestionRepository extends JpaRepository<ChallengeQuestion, Long> {
+    List<ChallengeQuestion> findByChallengeId(Long challengeId);
+}
+```
+
+#### ChallengeParticipantRepository.java
+```java
+package com.atguigu.zhinenglajifenleizhushousheji.repository;
+
+import com.atguigu.zhinenglajifenleizhushousheji.entity.ChallengeParticipant;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface ChallengeParticipantRepository extends JpaRepository<ChallengeParticipant, Long> {
+    Page<ChallengeParticipant> findByChallengeIdOrderByScoreDesc(Long challengeId, Pageable pageable);
+    ChallengeParticipant findByChallengeIdAndUserId(Long challengeId, Long userId);
 }
 ```
 
@@ -723,6 +935,138 @@ public class KnowledgeService {
 }
 ```
 
+#### ChallengeService.java
+```java
+package com.atguigu.zhinenglajifenleizhushousheji.service;
+
+import com.atguigu.zhinenglajifenleizhushousheji.entity.Challenge;
+import com.atguigu.zhinenglajifenleizhushousheji.entity.ChallengeParticipant;
+import com.atguigu.zhinenglajifenleizhushousheji.entity.ChallengeQuestion;
+import com.atguigu.zhinenglajifenleizhushousheji.repository.ChallengeParticipantRepository;
+import com.atguigu.zhinenglajifenleizhushousheji.repository.ChallengeQuestionRepository;
+import com.atguigu.zhinenglajifenleizhushousheji.repository.ChallengeRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+public class ChallengeService {
+
+    @Autowired
+    private ChallengeRepository challengeRepository;
+
+    @Autowired
+    private ChallengeQuestionRepository questionRepository;
+
+    @Autowired
+    private ChallengeParticipantRepository participantRepository;
+
+    /**
+     * 分页获取挑战列表
+     *
+     * @param page 页码
+     * @param size 每页大小
+     * @return 挑战分页列表
+     */
+    public Page<Challenge> getChallenges(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return challengeRepository.findAll(pageable);
+    }
+
+    /**
+     * 根据状态获取挑战列表
+     *
+     * @param status 状态
+     * @param page 页码
+     * @param size 每页大小
+     * @return 挑战分页列表
+     */
+    public Page<Challenge> getChallengesByStatus(Integer status, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return challengeRepository.findByStatusOrderByCreatedAtDesc(status, pageable);
+    }
+
+    /**
+     * 获取挑战详情
+     *
+     * @param id 挑战ID
+     * @return 挑战对象
+     */
+    public Challenge getChallengeById(Long id) {
+        return challengeRepository.findById(id).orElse(null);
+    }
+
+    /**
+     * 获取挑战题目
+     *
+     * @param challengeId 挑战ID
+     * @return 题目列表
+     */
+    public List<ChallengeQuestion> getChallengeQuestions(Long challengeId) {
+        return questionRepository.findByChallengeId(challengeId);
+    }
+
+    /**
+     * 参与挑战
+     *
+     * @param challengeId 挑战ID
+     * @param userId 用户ID
+     * @param score 得分
+     * @return 参与记录
+     */
+    public ChallengeParticipant participateChallenge(Long challengeId, Long userId, int score) {
+        ChallengeParticipant participant = new ChallengeParticipant();
+        participant.setChallengeId(challengeId);
+        participant.setUserId(userId);
+        participant.setScore(score);
+        participant.setCompletedAt(LocalDateTime.now());
+        
+        // 计算排名
+        Pageable pageable = PageRequest.of(0, 1000);
+        Page<ChallengeParticipant> participants = participantRepository.findByChallengeIdOrderByScoreDesc(challengeId, pageable);
+        int rank = 1;
+        for (ChallengeParticipant p : participants) {
+            if (p.getScore() > score) {
+                rank++;
+            } else {
+                break;
+            }
+        }
+        participant.setRank(rank);
+        
+        return participantRepository.save(participant);
+    }
+
+    /**
+     * 获取挑战排名
+     *
+     * @param challengeId 挑战ID
+     * @param page 页码
+     * @param size 每页大小
+     * @return 排名分页列表
+     */
+    public Page<ChallengeParticipant> getChallengeRanking(Long challengeId, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return participantRepository.findByChallengeIdOrderByScoreDesc(challengeId, pageable);
+    }
+
+    /**
+     * 获取用户参与记录
+     *
+     * @param challengeId 挑战ID
+     * @param userId 用户ID
+     * @return 参与记录
+     */
+    public ChallengeParticipant getParticipantByUserId(Long challengeId, Long userId) {
+        return participantRepository.findByChallengeIdAndUserId(challengeId, userId);
+    }
+}
+```
+
 ### 7. Controller 层
 
 #### GarbageController.java
@@ -911,6 +1255,142 @@ public class KnowledgeController {
         KnowledgeArticle article = knowledgeService.getArticleById(id);
         if (article != null) {
             return ResponseEntity.ok(article);
+        } else {
+            return ResponseEntity.notFound().build();
+        }
+    }
+}
+```
+
+#### ChallengeController.java
+```java
+package com.atguigu.zhinenglajifenleizhushousheji.controller;
+
+import com.atguigu.zhinenglajifenleizhushousheji.entity.Challenge;
+import com.atguigu.zhinenglajifenleizhushousheji.entity.ChallengeParticipant;
+import com.atguigu.zhinenglajifenleizhushousheji.entity.ChallengeQuestion;
+import com.atguigu.zhinenglajifenleizhushousheji.service.ChallengeService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/challenges")
+public class ChallengeController {
+
+    @Autowired
+    private ChallengeService challengeService;
+
+    /**
+     * 分页获取挑战列表
+     *
+     * @param page 页码，默认0
+     * @param size 每页大小，默认10
+     * @return 挑战分页列表
+     */
+    @GetMapping
+    public ResponseEntity<Page<Challenge>> getChallenges(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        Page<Challenge> challenges = challengeService.getChallenges(page, size);
+        return ResponseEntity.ok(challenges);
+    }
+
+    /**
+     * 根据状态获取挑战列表
+     *
+     * @param status 状态
+     * @param page 页码，默认0
+     * @param size 每页大小，默认10
+     * @return 挑战分页列表
+     */
+    @GetMapping("/status/{status}")
+    public ResponseEntity<Page<Challenge>> getChallengesByStatus(
+            @PathVariable Integer status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        Page<Challenge> challenges = challengeService.getChallengesByStatus(status, page, size);
+        return ResponseEntity.ok(challenges);
+    }
+
+    /**
+     * 获取挑战详情
+     *
+     * @param id 挑战ID
+     * @return 挑战对象
+     */
+    @GetMapping("/{id}")
+    public ResponseEntity<Challenge> getChallenge(@PathVariable Long id) {
+        Challenge challenge = challengeService.getChallengeById(id);
+        if (challenge != null) {
+            return ResponseEntity.ok(challenge);
+        } else {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    /**
+     * 获取挑战题目
+     *
+     * @param challengeId 挑战ID
+     * @return 题目列表
+     */
+    @GetMapping("/{challengeId}/questions")
+    public ResponseEntity<List<ChallengeQuestion>> getChallengeQuestions(@PathVariable Long challengeId) {
+        List<ChallengeQuestion> questions = challengeService.getChallengeQuestions(challengeId);
+        return ResponseEntity.ok(questions);
+    }
+
+    /**
+     * 参与挑战
+     *
+     * @param challengeId 挑战ID
+     * @param userId 用户ID
+     * @param score 得分
+     * @return 参与记录
+     */
+    @PostMapping("/{challengeId}/participate")
+    public ResponseEntity<ChallengeParticipant> participateChallenge(
+            @PathVariable Long challengeId,
+            @RequestParam Long userId,
+            @RequestParam int score) {
+        ChallengeParticipant participant = challengeService.participateChallenge(challengeId, userId, score);
+        return ResponseEntity.ok(participant);
+    }
+
+    /**
+     * 获取挑战排名
+     *
+     * @param challengeId 挑战ID
+     * @param page 页码，默认0
+     * @param size 每页大小，默认10
+     * @return 排名分页列表
+     */
+    @GetMapping("/{challengeId}/ranking")
+    public ResponseEntity<Page<ChallengeParticipant>> getChallengeRanking(
+            @PathVariable Long challengeId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        Page<ChallengeParticipant> ranking = challengeService.getChallengeRanking(challengeId, page, size);
+        return ResponseEntity.ok(ranking);
+    }
+
+    /**
+     * 获取用户参与记录
+     *
+     * @param challengeId 挑战ID
+     * @param userId 用户ID
+     * @return 参与记录
+     */
+    @GetMapping("/{challengeId}/participant/{userId}")
+    public ResponseEntity<ChallengeParticipant> getParticipantByUserId(
+            @PathVariable Long challengeId,
+            @PathVariable Long userId) {
+        ChallengeParticipant participant = challengeService.getParticipantByUserId(challengeId, userId);
+        if (participant != null) {
+            return ResponseEntity.ok(participant);
         } else {
             return ResponseEntity.notFound().build();
         }
