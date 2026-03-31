@@ -201,11 +201,11 @@ public class CommunityController {
         // 所以前端会控制，如果调用了，说明用户有 communityId (from session or frontend state)
         // 但为了安全，我们检查一下
         
-        // 如果 session 中没有 communityId，尝试从 URL 参数获取？不，题目说是“用户所在社区”
+        // 如果 session 中没有 communityId，尝试从 URL 参数获取？不，题目说是"用户所在社区"
         if (communityId == null) {
-            return ResponseEntity.ok(Map.of("success", true, "data", null));
+            return ResponseEntity.ok(Map.of("success", true));
         }
-        
+                
         try {
             Announcement announcement = communityService.getLatestAnnouncement(communityId);
             if (announcement != null) {
@@ -213,7 +213,7 @@ public class CommunityController {
                 // 简单起见，返回公告实体，前端处理
                 return ResponseEntity.ok(Map.of("success", true, "data", announcement));
             } else {
-                return ResponseEntity.ok(Map.of("success", true, "data", null));
+                return ResponseEntity.ok(Map.of("success", true));
             }
         } catch (Exception e) {
              return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));

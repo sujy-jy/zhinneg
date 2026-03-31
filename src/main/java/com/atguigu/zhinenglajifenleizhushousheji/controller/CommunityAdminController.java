@@ -259,7 +259,7 @@ public class CommunityAdminController {
         
         Long communityId = user.getCommunityId();
         if (communityId == null) {
-            return ResponseEntity.ok(Map.of("success", true, "data", null));
+            return ResponseEntity.ok(Map.of("success", true));
         }
         
         Community community = communityRepository.findById(communityId).orElse(null);

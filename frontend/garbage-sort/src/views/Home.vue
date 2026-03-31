@@ -291,7 +291,13 @@
     <el-dialog v-model="showApplyDialog" title="加入社区" width="90%" class="gs-dialog" style="max-width: 500px;">
       <el-form :model="applyForm" label-position="top">
         <el-form-item label="选择社区">
-          <el-select v-model="applyForm.communityId" placeholder="请选择社区" style="width: 100%" filterable>
+          <el-select 
+            v-model="applyForm.communityId" 
+            placeholder="请选择社区" 
+            style="width: 100%" 
+            filterable
+            :loading="loadingCommunities"
+          >
             <el-option
               v-for="community in allCommunities"
               :key="community.id"
@@ -390,6 +396,7 @@ export default {
     const communityInfo = ref({})
     const showApplyDialog = ref(false)
     const allCommunities = ref([])
+    const loadingCommunities = ref(false)
     const applying = ref(false)
     const applyForm = ref({
         communityId: null,
@@ -437,12 +444,24 @@ export default {
 
     // 加载所有社区列表
     const loadAllCommunities = async () => {
+      loadingCommunities.value = true
       try {
         const res = await communityAPI.getAllCommunities()
-        allCommunities.value = Array.isArray(res.data) ? res.data : []
+        console.log('社区列表响应:', res)
+        // 后端直接返回数组，res.data 就是社区列表
+        if (Array.isArray(res.data)) {
+          allCommunities.value = res.data
+          console.log('加载社区列表成功，共', res.data.length, '个社区')
+        } else {
+          console.warn('社区列表数据格式不正确:', res.data)
+          allCommunities.value = []
+        }
       } catch (error) {
         console.error('加载社区列表失败', error)
         allCommunities.value = []
+        ElMessage.error('加载社区列表失败，请稍后重试')
+      } finally {
+        loadingCommunities.value = false
       }
     }
 
@@ -509,6 +528,13 @@ export default {
     watch(() => communityStatus.value.hasCommunity, (newVal) => {
       if (newVal) {
         fetchLatestAnnouncement()
+      }
+    })
+    
+    // 监听弹窗打开，加载社区列表
+    watch(() => showApplyDialog.value, (newVal) => {
+      if (newVal) {
+        loadAllCommunities()
       }
     })
     
@@ -903,6 +929,7 @@ export default {
       showApplyDialog,
       applyForm,
       allCommunities,
+      loadingCommunities,
       applying,
       applyJoinCommunity,
       leaveCommunity,

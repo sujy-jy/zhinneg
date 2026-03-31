@@ -328,7 +328,6 @@ public class UserController {
             return ResponseEntity.ok(Map.of(
                 "success", true,
                 "hasCommunity", false,
-                "status", null,
                 "statusText", "未加入社区"
             ));
         } catch (Exception e) {
