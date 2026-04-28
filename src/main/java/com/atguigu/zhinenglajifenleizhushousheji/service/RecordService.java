@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
 
+// 记录服务，处理垃圾记录和积分管理
 @Service
 public class RecordService {
 
@@ -26,29 +27,21 @@ public class RecordService {
     @Autowired
     private VirtualTransactionRepository virtualTransactionRepository;
     
-    /**
-     * 保存垃圾分类记录
-     *
-     * @param record 记录信息
-     * @return 保存后的记录
-     */
+    // 保存垃圾分类记录
+    // 注意：方法和状态为空时设置默认值
     public GarbageRecord saveRecord(GarbageRecord record) {
         if (record.getMethod() == null) {
-            record.setMethod("throw");
+            record.setMethod("throw"); // 默认丢弃方式
         }
         if (record.getStatus() == null) {
-            record.setStatus(0); // Default to Pending
+            record.setStatus(0); // 默认待处理状态
         }
         record.setCreateTime(LocalDateTime.now());
         return garbageRecordRepository.save(record);
     }
     
-    /**
-     * 为用户增加积分
-     *
-     * @param userId 用户ID
-     * @param points 积分数量
-     */
+    // 为用户增加积分
+    // 通过创建虚拟交易记录来实现积分增加
     public void addPointsToUser(Long userId, Integer points) {
         try {
             // 创建虚拟交易记录来增加积分
@@ -71,43 +64,25 @@ public class RecordService {
         }
     }
     
-    /**
-     * 分页查询用户记录
-     *
-     * @param userId 用户ID
-     * @param page   页码（从0开始）
-     * @param size   每页大小
-     * @return 记录分页数据
-     */
+    // 分页查询用户记录
+    // 注意：userId 是字符串类型，与其他地方的 Long 类型不一致，需要统一
     public Page<GarbageRecord> findRecordsByUserId(String userId, int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
         return garbageRecordRepository.findByUserIdOrderByCreateTimeDesc(userId, pageable);
     }
     
-    /**
-     * 查询用户所有记录
-     *
-     * @param userId 用户ID
-     * @return 记录列表
-     */
+    // 查询用户所有记录
     public List<GarbageRecord> findAllRecordsByUserId(String userId) {
         return garbageRecordRepository.findByUserIdOrderByCreateTimeDesc(userId);
     }
     
-    /**
-     * 根据ID删除记录
-     *
-     * @param id 记录ID
-     */
+    // 根据ID删除记录
     public void deleteRecordById(Long id) {
         garbageRecordRepository.deleteById(id);
     }
     
-    /**
-     * 清空指定时间之前的记录
-     *
-     * @param days 天数
-     */
+    // 清空指定时间之前的记录
+    // 注意：这个操作会直接删除数据库记录，建议先备份
     public void cleanRecordsBeforeDays(int days) {
         try {
             LocalDateTime threshold = LocalDateTime.now().minusDays(days);

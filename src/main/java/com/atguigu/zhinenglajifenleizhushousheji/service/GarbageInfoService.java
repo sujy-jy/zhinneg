@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+// 垃圾信息服务，处理未知垃圾统计和碳减排系数估算
 @Service
 public class GarbageInfoService {
     
@@ -25,12 +26,8 @@ public class GarbageInfoService {
     @Autowired
     private GarbageRecordRepository garbageRecordRepository;
     
-    /**
-     * 获取最常见的未知垃圾统计
-     * 
-     * @param limit 返回结果数量限制
-     * @return 未知垃圾统计列表
-     */
+    // 获取最常见的未知垃圾统计
+    // 前端用这个数据来展示用户经常搜索但识别失败的垃圾
     public Map<String, Integer> getMostCommonUnknownGarbages(int limit) {
         try {
             List<GarbageRecord> unknownRecords = garbageRecordRepository.findByCategory("未知");
@@ -55,12 +52,8 @@ public class GarbageInfoService {
         }
     }
     
-    /**
-     * 估算未知垃圾的碳减排系数
-     * 
-     * @param garbageName 垃圾名称
-     * @return 估算的碳减排系数，如果无法估算则返回null
-     */
+    // 估算未知垃圾的碳减排系数
+    // 注意：这个估算结果仅供参考，不是精确值
     public Double estimateCarbonReductionCoefficient(String garbageName) {
         try {
             // 获取所有已知垃圾信息
@@ -85,13 +78,8 @@ public class GarbageInfoService {
         }
     }
     
-    /**
-     * 基于相似性估算碳减排系数
-     * 
-     * @param garbageName 垃圾名称
-     * @param allGarbageInfo 所有已知垃圾信息
-     * @return 估算的碳减排系数
-     */
+    // 基于相似性估算碳减排系数
+    // 这里用的是简单的关键词匹配，后续可以优化为更复杂的相似度算法
     private Double estimateBySimilarity(String garbageName, List<GarbageInfo> allGarbageInfo) {
         // 简单的基于关键词匹配的相似性估算
         for (GarbageInfo info : allGarbageInfo) {
@@ -119,12 +107,8 @@ public class GarbageInfoService {
         return null;
     }
     
-    /**
-     * 估算垃圾分类
-     * 
-     * @param garbageName 垃圾名称
-     * @return 估算的分类
-     */
+    // 估算垃圾分类
+    // 基于关键词匹配，简单但有效
     public String estimateCategory(String garbageName) {
         String name = garbageName.toLowerCase();
         
@@ -142,13 +126,7 @@ public class GarbageInfoService {
         return "其他垃圾";
     }
     
-    /**
-     * 基于分类平均值估算碳减排系数
-     * 
-     * @param category 分类
-     * @param allGarbageInfo 所有已知垃圾信息
-     * @return 估算的碳减排系数
-     */
+    // 基于分类平均值估算碳减排系数
     private Double estimateByCategoryAverage(String category, List<GarbageInfo> allGarbageInfo) {
         // 计算指定分类的平均碳减排系数
         List<GarbageInfo> categoryGarbage = allGarbageInfo.stream()

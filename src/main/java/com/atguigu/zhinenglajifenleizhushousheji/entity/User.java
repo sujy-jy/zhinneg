@@ -3,43 +3,47 @@ package com.atguigu.zhinenglajifenleizhushousheji.entity;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
+// 用户实体类，映射到 users 表
 @Entity
 @Table(name = "users")
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Long id; // 主键，自增
     
     @Column(unique = true, nullable = false)
-    private String username;
+    private String username; // 用户名，唯一且非空
     
     @Column(nullable = false)
-    private String password;
+    private String password; // 密码，非空
+    // TODO: 后续需要加密存储，现在是明文
     
     @Column(name = "created_at")
-    private LocalDateTime createdAt;
+    private LocalDateTime createdAt; // 创建时间
     
     @Column(name = "family_id")
-    private Long familyId;
+    private Long familyId; // 家庭ID，可为空
     
     @Column(name = "role")
-    private String role;
+    private String role; // 角色：RESIDENT（居民）、ADMIN（管理员）等
     
     @Column(name = "community_id")
-    private Long communityId;
+    private Long communityId; // 社区ID，可为空
 
     @Column(name = "status")
-    private Integer status; // 0-待审核, 1-激活, 2-禁用
+    private Integer status; // 状态：0-待审核, 1-激活, 2-禁用
 
     @Column(name = "phone_number")
-    private String phoneNumber;
+    private String phoneNumber; // 手机号，可为空
 
     @Column(name = "real_name")
-    private String realName;
+    private String realName; // 真实姓名，可为空
 
-    // Constructors
+    // 无参构造函数，JPA 要求
     public User() {}
     
+    // 带用户名密码的构造函数
+    // 创建用户时自动设置创建时间
     public User(String username, String password) {
         this.username = username;
         this.password = password;

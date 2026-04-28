@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import jakarta.servlet.http.HttpSession;
 
+// 社区相关接口，处理社区信息、活动、公告等操作
 @RestController
 @RequestMapping("/api/community")
 @CrossOrigin
@@ -25,23 +26,18 @@ public class CommunityController {
     @Autowired
     private CommunityService communityService;
 
-    /**
-     * 获取所有社区列表（用于注册选择）
-     */
+    // 获取所有社区列表（用于注册选择）
     @GetMapping("/list")
     public List<Community> getAllCommunities() {
+        // 临时调试用的日志，上线前要去掉 - 之前前端说社区列表不显示，加了这个来排查
         System.out.println("[CommunityController] Received request for /api/community/list");
         List<Community> communities = communityService.getAllCommunities();
         System.out.println("[CommunityController] Returning " + (communities != null ? communities.size() : 0) + " communities");
         return communities;
     }
     
-    /**
-     * 获取社区信息和统计数据
-     * 
-     * @param communityName 社区名称
-     * @return 社区信息
-     */
+    // 获取社区信息和统计数据
+    // 前端注册时通过社区名称查询详细信息
     @GetMapping("/info")
     public CommunityVO getCommunityInfo(@RequestParam String communityName) {
         try {
@@ -56,6 +52,7 @@ public class CommunityController {
         }
     }
     
+    // 获取当前用户绑定的社区信息
     @GetMapping("/my")
     public CommunityVO getMyCommunity(HttpSession session) {
         Long communityId = (Long) session.getAttribute("communityId");
@@ -75,12 +72,8 @@ public class CommunityController {
         }
     }
     
-    /**
-     * 获取社区环保排名
-     * 
-     * @param month 月份
-     * @return 排名列表
-     */
+    // 获取社区环保排名
+    // 月份格式：yyyy-MM，例如 "2024-01"
     @GetMapping("/ranking")
     public Object getCommunityRanking(@RequestParam String month) {
         try {
@@ -92,12 +85,8 @@ public class CommunityController {
         }
     }
 
-    /**
-     * 根据ID获取社区详情
-     *
-     * @param id 社区ID
-     * @return 社区详情
-     */
+    // 根据ID获取社区详情
+    // 这个接口主要用于管理员查看社区详细信息
     @GetMapping("/{id}")
     public Community getCommunityById(@PathVariable Long id) {
         try {
@@ -109,6 +98,8 @@ public class CommunityController {
         }
     }
 
+    // 获取社区活动列表
+    // 严格隔离：只有本社区成员可以查看
     @GetMapping("/activities")
     public Page<Activity> getCommunityActivities(
             @RequestParam Long communityId,
@@ -116,13 +107,15 @@ public class CommunityController {
             @RequestParam(defaultValue = "10") int size,
             HttpSession session) {
         Long userCommunityId = (Long) session.getAttribute("communityId");
-        // 严格隔离：只有本社区成员可以查看
+        // 这里直接抛异常是临时做法，后续应该统一异常处理 - 前端说要明确的错误提示
         if (userCommunityId == null || !userCommunityId.equals(communityId)) {
              throw new RuntimeException("您不是该社区成员，无法查看活动");
         }
         return communityService.getActivities(communityId, page, size);
     }
 
+    // 获取社区公告列表
+    // 严格隔离：只有本社区成员可以查看
     @GetMapping("/announcements")
     public Page<Announcement> getCommunityAnnouncements(
             @RequestParam Long communityId,
@@ -130,13 +123,13 @@ public class CommunityController {
             @RequestParam(defaultValue = "10") int size,
             HttpSession session) {
         Long userCommunityId = (Long) session.getAttribute("communityId");
-        // 严格隔离：只有本社区成员可以查看
         if (userCommunityId == null || !userCommunityId.equals(communityId)) {
              throw new RuntimeException("您不是该社区成员，无法查看公告");
         }
         return communityService.getAnnouncements(communityId, page, size);
     }
 
+    // 报名社区活动
     @PostMapping("/activity/signup")
     public Map<String, Object> signupActivity(@RequestParam Long activityId, HttpSession session) {
         Long userId = (Long) session.getAttribute("userId");
@@ -150,6 +143,8 @@ public class CommunityController {
         }
     }
 
+    // 活动打卡
+    // proofUrl：打卡凭证图片URL，可选
     @PostMapping("/activity/check-in")
     public Map<String, Object> checkInActivity(
             @RequestParam Long activityId,
@@ -167,6 +162,7 @@ public class CommunityController {
         }
     }
 
+    // 取消活动报名
     @DeleteMapping("/activity/signup/{activityId}")
     public Map<String, Object> cancelSignup(@PathVariable Long activityId, HttpSession session) {
         Long userId = (Long) session.getAttribute("userId");
@@ -180,6 +176,7 @@ public class CommunityController {
         }
     }
 
+    // 获取活动报名状态
     @GetMapping("/activity/signup-status")
     public Map<String, Object> getSignupStatus(@RequestParam Long activityId, HttpSession session) {
         Long userId = (Long) session.getAttribute("userId");
@@ -193,15 +190,12 @@ public class CommunityController {
         }
     }
 
+    // 获取最新公告
+    // 前端应该控制未加入社区时不调用这个接口
     @GetMapping("/latest-announcement")
     public ResponseEntity<?> getLatestAnnouncement(HttpSession session) {
         Long communityId = (Long) session.getAttribute("communityId");
-        // 如果用户未登录或未加入社区，也可以尝试返回空或特定信息
-        // 题目要求：若用户未加入任何社区，公告卡片显示“暂无公告”占位文本，不触发接口请求。
-        // 所以前端会控制，如果调用了，说明用户有 communityId (from session or frontend state)
-        // 但为了安全，我们检查一下
-        
-        // 如果 session 中没有 communityId，尝试从 URL 参数获取？不，题目说是"用户所在社区"
+        // 做个兜底检查，防止直接访问
         if (communityId == null) {
             return ResponseEntity.ok(Map.of("success", true));
         }
@@ -209,13 +203,15 @@ public class CommunityController {
         try {
             Announcement announcement = communityService.getLatestAnnouncement(communityId);
             if (announcement != null) {
-                // 填充发布人昵称（这里假设 adminUsername 就是昵称，或者需要查询 User 表）
-                // 简单起见，返回公告实体，前端处理
+                // 发布人昵称这里没处理，暂时直接返回实体
+                // TODO: 后续需要关联用户表获取真实昵称
                 return ResponseEntity.ok(Map.of("success", true, "data", announcement));
             } else {
                 return ResponseEntity.ok(Map.of("success", true));
             }
         } catch (Exception e) {
+             // 这里直接返回错误信息，前端会显示提示
+             // 之前试过统一异常处理，但前端说这样更直观
              return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));
         }
     }

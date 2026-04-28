@@ -24,17 +24,15 @@ import com.atguigu.zhinenglajifenleizhushousheji.config.AiProperties;
 import jakarta.annotation.PostConstruct;
 import java.util.*;
 
-/**
- * DashScope AI模型实现类
- * 用于垃圾图像识别
- */
+// DashScope AI模型实现类
+// 用于垃圾图像识别，调用阿里云DashScope的多模态模型
 @Service
 public class DashScopeImageModel implements AiModel {
     
     private static final Logger log = LoggerFactory.getLogger(DashScopeImageModel.class);
     
     @Value("${aliyun.dashscope.api-key}")
-    private String apiKey;
+    private String apiKey; // DashScope API密钥
     
     @Autowired
     private MultiModalConversation multiModalConversation;
@@ -45,29 +43,27 @@ public class DashScopeImageModel implements AiModel {
     private AiProperties aiProperties;
     
     @Autowired(required = false)
-    private RedisTemplate<String, Object> redisTemplate;
+    private RedisTemplate<String, Object> redisTemplate; // 用于动态配置置信度阈值
     
     @PostConstruct
     public void init() {
         objectMapper = new ObjectMapper();
     }
     
-    /**
-     * 识别垃圾图像
-     *
-     * @param imageBase64 图像Base64编码
-     * @return 识别结果列表
-     */
+    // 识别垃圾图像
+    // 注意：Base64数据大小限制约67MB（对应50MB原始图像）
     public List<GarbageRecognitionVO.RecognitionResult> recognize(String imageBase64) {
         try {
             log.info("开始调用DashScope图像识别API，Base64数据长度: {}", imageBase64.length());
             
             // 检查Base64数据长度，防止过大
+            // 这里的计算是因为Base64编码会增加约33%的大小
             if (imageBase64.length() > 50 * 1024 * 1024 * 4 / 3) { // 约67MB，对应50MB原始数据
                 throw new BusinessException("图像数据过大，请选择较小的图片");
             }
             
             // 构建多模态消息
+            // 这里的提示词是关键，直接影响识别效果
             MultiModalMessage message = MultiModalMessage.builder()
                     .role(Role.USER.getValue())
                     .content(Arrays.asList(
@@ -99,6 +95,8 @@ public class DashScopeImageModel implements AiModel {
                     ))
                     .build();
             
+            // 调用DashScope API
+            // 使用qwen-vl-plus模型，这个模型对图像识别效果较好
             MultiModalConversationResult result = multiModalConversation.call(
                     MultiModalConversationParam.builder()
                             .model("qwen-vl-plus")
@@ -123,12 +121,8 @@ public class DashScopeImageModel implements AiModel {
         }
     }
     
-    /**
-     * 解析识别结果
-     *
-     * @param result API返回结果
-     * @return 识别结果列表
-     */
+    // 解析识别结果
+    // 这里的解析逻辑比较复杂，因为API返回的内容可能不是标准JSON
     private List<GarbageRecognitionVO.RecognitionResult> parseRecognitionResults(MultiModalConversationResult result) {
         try {
             log.info("开始解析识别结果");
@@ -157,6 +151,7 @@ public class DashScopeImageModel implements AiModel {
             log.info("API返回内容: {}", rawContent);
             
             // 尝试提取JSON内容
+            // 因为模型可能会在JSON前后添加其他文字，所以需要提取
             String jsonContent = extractJsonContent(rawContent);
             if (jsonContent == null) {
                 log.warn("无法提取JSON内容，使用原始内容");
@@ -164,6 +159,7 @@ public class DashScopeImageModel implements AiModel {
             }
             
             // 清理JSON内容，确保数值字段是有效的数字
+            // 模型有时会返回带单位的数值，比如"2-4周"，需要处理
             jsonContent = cleanJsonContent(jsonContent);
             
             // 解析JSON
@@ -199,6 +195,7 @@ public class DashScopeImageModel implements AiModel {
                     }
                     
                     // 标准化垃圾名称
+                    // 把各种果皮统一为"瓜果皮"，方便前端处理
                     normalizeGarbageName(resultItem);
                     
                     results.add(resultItem);
@@ -232,12 +229,8 @@ public class DashScopeImageModel implements AiModel {
         }
     }
     
-    /**
-     * 清理JSON内容，确保数值字段是有效的数字
-     *
-     * @param jsonContent 原始JSON内容
-     * @return 清理后的JSON内容
-     */
+    // 清理JSON内容，确保数值字段是有效的数字
+    // 模型有时会返回带单位的数值，需要处理成纯数字
     private String cleanJsonContent(String jsonContent) {
         try {
             // 移除降解时间中的非法字符（如"2-4周"变为"2"）
@@ -256,12 +249,8 @@ public class DashScopeImageModel implements AiModel {
         }
     }
     
-    /**
-     * 提取JSON内容
-     *
-     * @param rawContent 原始内容
-     * @return 提取的JSON内容
-     */
+    // 提取JSON内容
+    // 因为模型可能会在JSON前后添加其他文字，所以需要提取
     private String extractJsonContent(String rawContent) {
         try {
             // 尝试查找第一个[和最后一个]之间的内容
@@ -286,11 +275,8 @@ public class DashScopeImageModel implements AiModel {
         return null;
     }
     
-    /**
-     * 标准化垃圾名称
-     *
-     * @param resultItem 识别结果项
-     */
+    // 标准化垃圾名称
+    // 把各种果皮统一为"瓜果皮"，方便前端处理
     private void normalizeGarbageName(GarbageRecognitionVO.RecognitionResult resultItem) {
         String name = resultItem.getName();
         switch (name) {
@@ -317,6 +303,8 @@ public class DashScopeImageModel implements AiModel {
         }
     }
     
+    // 获取置信度阈值
+    // 优先从Redis获取，其次从配置文件获取
     private double getConfidenceThreshold() {
         try {
             if (redisTemplate != null) {
@@ -331,6 +319,7 @@ public class DashScopeImageModel implements AiModel {
         } catch (Exception e) { return 0.0; }
     }
     
+    // 获取最大返回结果数
     private Integer getMaxResults() {
         try {
             return aiProperties.getImage().getMaxResults();

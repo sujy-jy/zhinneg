@@ -18,9 +18,40 @@
     </div>
     
     <div class="page-content">
+      <!-- 区域选择器 -->
+      <el-card class="region-selector-card" shadow="hover">
+        <div class="selector-content">
+          <el-icon class="selector-icon"><LocationFilled /></el-icon>
+          <span class="selector-label">当前区域：</span>
+          <el-select 
+            v-model="selectedRegion" 
+            placeholder="请选择所在区域" 
+            size="large"
+            class="region-select"
+            @change="handleRegionChange"
+            filterable
+          >
+            <el-option
+              v-for="region in availableRegions"
+              :key="region.id"
+              :label="region.regionName"
+              :value="region.regionName"
+            >
+              <span style="float: left">{{ region.regionName }}</span>
+              <span style="float: right; color: #8492a6; font-size: 13px">
+                {{ region.status === 'active' ? '✅' : '⏸️' }}
+              </span>
+            </el-option>
+          </el-select>
+          <el-tag v-if="selectedRegion" type="success" effect="dark" class="current-tag">
+            已选择：{{ selectedRegion }}
+          </el-tag>
+        </div>
+      </el-card>
+      
       <el-row :gutter="20">
         <el-col :xs="24" :lg="8">
-          <el-card class="region-info-card" shadow="hover" v-if="regionInfo">
+          <el-card class="region-info-card" shadow="hover" v-if="regionInfo.regionName">
             <template #header>
               <div class="card-header">
                 <el-icon class="card-icon"><Location /></el-icon>
@@ -32,7 +63,30 @@
                 <span class="badge-icon">📋</span>
                 <span class="badge-text">分类政策</span>
               </div>
-              <p class="rule-text">{{ regionInfo.classificationRule }}</p>
+              <p class="rule-text">{{ regionInfo.classificationRule || '暂无详细政策说明' }}</p>
+              <div class="policy-details" v-if="regionInfo.policyDetails">
+                <el-divider content-position="left">📖 详细政策</el-divider>
+                <div class="detail-item" v-if="regionInfo.policyDetails.sortingStandard">
+                  <span class="detail-icon">♻️</span>
+                  <span class="detail-label">分类标准：</span>
+                  <span class="detail-content">{{ regionInfo.policyDetails.sortingStandard }}</span>
+                </div>
+                <div class="detail-item" v-if="regionInfo.policyDetails.disposalTime">
+                  <span class="detail-icon">⏰</span>
+                  <span class="detail-label">投放时间：</span>
+                  <span class="detail-content">{{ regionInfo.policyDetails.disposalTime }}</span>
+                </div>
+                <div class="detail-item" v-if="regionInfo.policyDetails.penaltyRule">
+                  <span class="detail-icon">⚠️</span>
+                  <span class="detail-label">处罚规定：</span>
+                  <span class="detail-content">{{ regionInfo.policyDetails.penaltyRule }}</span>
+                </div>
+                <div class="detail-item" v-if="regionInfo.policyDetails.rewardPolicy">
+                  <span class="detail-icon">🎁</span>
+                  <span class="detail-label">奖励政策：</span>
+                  <span class="detail-content">{{ regionInfo.policyDetails.rewardPolicy }}</span>
+                </div>
+              </div>
               <div class="region-stats">
                 <div class="stat-item">
                   <span class="stat-value">{{ regionInfo.disposalPoints?.length || 0 }}</span>
@@ -43,6 +97,15 @@
                   <span class="stat-label">我的预约</span>
                 </div>
               </div>
+            </div>
+          </el-card>
+          <el-card class="region-info-card" shadow="hover" v-else>
+            <div class="empty-region">
+              <el-empty description="请先选择所在区域" :image-size="120">
+                <template #image>
+                  <div class="empty-region-icon">🗺️</div>
+                </template>
+              </el-empty>
             </div>
           </el-card>
         </el-col>
@@ -211,10 +274,10 @@
 
 <script>
 import { ref, reactive, onMounted } from 'vue';
-import { regionalAPI } from '@/api/garbage';
+import { regionalAPI, regionPublicAPI, communityAPI } from '@/api/garbage';
 import { useRouter } from 'vue-router';
-import { ElMessage } from 'element-plus';
-import { Back, Location, OfficeBuilding, Calendar, Timer, Clock, Close, Position } from '@element-plus/icons-vue';
+import { ElMessage, ElMessageBox } from 'element-plus';
+import { Back, Location, OfficeBuilding, Calendar, Timer, Clock, Close, Position, LocationFilled } from '@element-plus/icons-vue';
 
 export default {
   name: 'Regional',
@@ -226,17 +289,22 @@ export default {
     Timer,
     Clock,
     Close,
-    Position
+    Position,
+    LocationFilled
   },
   setup() {
     const router = useRouter();
     
+    const selectedRegion = ref('');
+    const availableRegions = ref([]);
     const regionInfo = ref({
       regionName: '',
       classificationRule: '',
+      policyDetails: {},
       disposalPoints: [],
       appointments: []
     });
+    const loading = ref(false);
     
     const appointmentDialogVisible = ref(false);
     const appointmentForm = reactive({
@@ -246,21 +314,106 @@ export default {
       garbageType: ''
     });
     
+    // 加载所有可用区域
+    const loadAvailableRegions = async () => {
+      try {
+        const response = await regionPublicAPI.getActiveRegions();
+        if (response.data && response.data.success) {
+          availableRegions.value = response.data.data || [];
+        } else {
+          // 如果 API 失败，使用默认区域列表
+          availableRegions.value = [
+            { id: 1, regionName: '上海', status: 'active' },
+            { id: 2, regionName: '北京', status: 'active' },
+            { id: 3, regionName: '广州', status: 'active' },
+            { id: 4, regionName: '深圳', status: 'active' }
+          ];
+        }
+      } catch (error) {
+        console.error('加载区域列表失败:', error);
+        // 使用默认区域列表
+        availableRegions.value = [
+          { id: 1, regionName: '上海', status: 'active' },
+          { id: 2, regionName: '北京', status: 'active' },
+          { id: 3, regionName: '广州', status: 'active' },
+          { id: 4, regionName: '深圳', status: 'active' }
+        ];
+      }
+    };
+    
+    // 自动选择用户所在区域
+    const autoSelectRegion = async () => {
+      try {
+        // 尝试从用户社区获取所在区域
+        const communityResponse = await communityAPI.getMyCommunity();
+        if (communityResponse.data && communityResponse.data.success) {
+          const community = communityResponse.data.data;
+          if (community && community.regionName) {
+            selectedRegion.value = community.regionName;
+            await loadRegionalInfo();
+            ElMessage.success(`已自动选择您所在的区域：${community.regionName}`);
+            return;
+          }
+        }
+        
+        // 如果社区信息获取失败，尝试从 localStorage 获取
+        const savedRegion = localStorage.getItem('userRegion');
+        if (savedRegion) {
+          selectedRegion.value = savedRegion;
+          await loadRegionalInfo();
+        }
+      } catch (error) {
+        console.error('自动选择区域失败:', error);
+        // 静默失败，等待用户手动选择
+      }
+    };
+    
     onMounted(() => {
-      loadRegionalInfo();
+      loadAvailableRegions();
+      autoSelectRegion();
     });
     
-    const loadRegionalInfo = async () => {
+    // 处理区域切换
+    const handleRegionChange = async (regionName) => {
+      if (!regionName) return;
+      
+      loading.value = true;
       try {
-        const regionName = '上海';
+        // 保存用户选择的区域到 localStorage
+        localStorage.setItem('userRegion', regionName);
+        await loadRegionalInfo();
+        ElMessage.success(`已切换到 ${regionName} 区域`);
+      } catch (error) {
+        console.error('切换区域失败:', error);
+        ElMessage.error('切换区域失败，请重试');
+      } finally {
+        loading.value = false;
+      }
+    };
+    
+    const loadRegionalInfo = async () => {
+      if (!selectedRegion.value) {
+        regionInfo.value = {
+          regionName: '',
+          classificationRule: '',
+          policyDetails: {},
+          disposalPoints: [],
+          appointments: []
+        };
+        return;
+      }
+      
+      loading.value = true;
+      try {
         const userId = localStorage.getItem('userId') || 'anonymous';
-        const response = await regionalAPI.getRegionalInfo(regionName, userId);
+        const response = await regionalAPI.getRegionalInfo(selectedRegion.value, userId);
         if (response.data && response.data.success) {
           const data = response.data;
           regionInfo.value = {
             ...data,
             disposalPoints: Array.isArray(data.disposalPoints) ? data.disposalPoints : [],
-            appointments: Array.isArray(data.appointments) ? data.appointments : []
+            appointments: Array.isArray(data.appointments) ? data.appointments : [],
+            policyDetails: data.policyDetails || {}
           };
         } else {
           ElMessage.error((response.data && response.data.errorMsg) || '获取区域化信息失败');
@@ -268,6 +421,8 @@ export default {
       } catch (error) {
         console.error('获取区域化信息失败:', error);
         ElMessage.error('获取区域化信息失败');
+      } finally {
+        loading.value = false;
       }
     };
     
@@ -346,7 +501,7 @@ export default {
         '周末': 'warning',
         '节假日': 'danger'
       };
-      return typeMap[type] || '';
+      return typeMap[type] || 'info'; // 默认使用 info
     };
     
     const getGarbageTagType = (type) => {
@@ -355,7 +510,7 @@ export default {
         '有害垃圾': 'danger',
         '其他': 'info'
       };
-      return typeMap[type] || '';
+      return typeMap[type] || 'info'; // 默认使用 info
     };
     
     const getStatusType = (status) => {
@@ -364,13 +519,17 @@ export default {
         '已完成': 'success',
         '已取消': 'info'
       };
-      return statusMap[status] || '';
+      return statusMap[status] || 'info'; // 默认使用 info
     };
     
     return {
+      selectedRegion,
+      availableRegions,
       regionInfo,
+      loading,
       appointmentDialogVisible,
       appointmentForm,
+      handleRegionChange,
       showAppointmentDialog,
       createAppointment,
       cancelAppointment,
@@ -484,6 +643,53 @@ export default {
   z-index: 3;
 }
 
+.region-selector-card {
+  margin-bottom: 20px;
+  border-radius: 16px;
+  border: none;
+  box-shadow: 0 8px 24px rgba(46, 125, 50, 0.15);
+}
+
+.selector-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+
+.selector-icon {
+  font-size: 24px;
+  color: #2e7d32;
+}
+
+.selector-label {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1b5e20;
+  white-space: nowrap;
+}
+
+.region-select {
+  flex: 1;
+  max-width: 300px;
+}
+
+.current-tag {
+  margin-left: auto;
+}
+
+.empty-region {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+}
+
+.empty-region-icon {
+  font-size: 80px;
+  opacity: 0.5;
+}
+
 .region-info-card {
   margin-bottom: 20px;
   border-radius: 16px;
@@ -538,11 +744,47 @@ export default {
   color: #2e7d32;
 }
 
-.rule-text {
-  font-size: 15px;
-  line-height: 1.8;
+
+
+.policy-details {
+  margin-top: 20px;
+  padding: 16px;
+  background: linear-gradient(135deg, #f1f8e9, #dcedc8);
+  border-radius: 12px;
+  border-left: 4px solid #43a047;
+}
+
+.detail-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+  line-height: 1.6;
+}
+
+.detail-item:last-child {
+  margin-bottom: 0;
+}
+
+.detail-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.detail-label {
+  font-weight: 600;
+  color: #2e7d32;
+  white-space: nowrap;
+}
+
+.detail-content {
   color: #424242;
-  margin: 0 0 20px;
+  font-size: 14px;
+}
+
+:deep(.el-divider__text) {
+  font-weight: 600;
+  color: #1b5e20;
 }
 
 .region-stats {
@@ -739,6 +981,17 @@ export default {
   border: none;
 }
 
+.rule-text {
+  font-size: 15px;
+  line-height: 1.8;
+  color: #424242;
+  margin: 0 0 20px;
+  padding: 16px;
+  background: #f5f5f5;
+  border-radius: 8px;
+  border-left: 4px solid #43a047;
+}
+
 @media (max-width: 768px) {
   .header-text h1 {
     font-size: 22px;
@@ -750,6 +1003,20 @@ export default {
   
   .page-content {
     padding: 0 12px;
+  }
+  
+  .selector-content {
+    flex-wrap: wrap;
+  }
+  
+  .region-select {
+    max-width: 100%;
+    width: 100%;
+  }
+  
+  .current-tag {
+    margin-left: 0;
+    margin-top: 10px;
   }
   
   .region-stats {

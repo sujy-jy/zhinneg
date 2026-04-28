@@ -16,6 +16,7 @@ import java.util.Optional;
 
 import com.atguigu.zhinenglajifenleizhushousheji.utils.JwtUtil;
 
+// 用户相关接口，处理注册、登录、家庭管理和社区成员管理
 @RestController
 @RequestMapping("/api/user")
 @CrossOrigin
@@ -30,12 +31,8 @@ public class UserController {
     @Autowired
     private JwtUtil jwtUtil;
     
-    /**
-     * 用户注册
-     * 
-     * @param userVO 用户信息
-     * @return 注册结果
-     */
+    // 用户注册
+    // 注意：社区ID为可选，如果不传则用户未绑定社区
     @PostMapping("/register")
     public UserVO register(@RequestBody UserVO userVO) {
         try {
@@ -45,7 +42,7 @@ public class UserController {
             userVO.setRole(user.getRole());
             userVO.setCommunityId(user.getCommunityId());
             
-            // 生成JWT Token
+            // 生成JWT Token - 前端需要这个来保持登录状态
             String token = jwtUtil.generateToken(user.getId(), user.getUsername(), user.getRole());
             userVO.setToken(token);
 
@@ -59,18 +56,13 @@ public class UserController {
         }
     }
     
-    /**
-     * 用户登录
-     * 
-     * @param userVO 用户信息
-     * @param session HTTP会话
-     * @return 登录结果
-     */
+    // 用户登录
+    // 同时更新session和生成token，兼容前后端不同的认证方式
     @PostMapping("/login")
     public UserVO login(@RequestBody UserVO userVO, HttpSession session) {
         try {
             User user = userService.loginUser(userVO.getUsername(), userVO.getPassword());
-            // 将用户信息存储在会话中
+            // 将用户信息存储在会话中 - 用于后端接口权限校验
             session.setAttribute("userId", user.getId());
             session.setAttribute("username", user.getUsername());
             session.setAttribute("role", user.getRole());
@@ -81,7 +73,7 @@ public class UserController {
             userVO.setRole(user.getRole());
             userVO.setCommunityId(user.getCommunityId());
 
-            // 生成JWT Token
+            // 生成JWT Token - 前端存储，用于后续请求
             String token = jwtUtil.generateToken(user.getId(), user.getUsername(), user.getRole());
             userVO.setToken(token);
 
@@ -95,12 +87,8 @@ public class UserController {
         }
     }
     
-    /**
-     * 用户登出
-     * 
-     * @param session HTTP会话
-     * @return 登出结果
-     */
+    // 用户登出
+    // 直接使session失效，前端需要自行清除token
     @PostMapping("/logout")
     public UserVO logout(HttpSession session) {
         session.invalidate();
@@ -109,12 +97,8 @@ public class UserController {
         return result;
     }
     
-    /**
-     * 检查登录状态
-     * 
-     * @param session HTTP会话
-     * @return 登录状态
-     */
+    // 检查登录状态
+    // 前端通过这个接口判断用户是否已登录
     @GetMapping("/status")
     public UserVO status(HttpSession session) {
         Long userId = (Long) session.getAttribute("userId");
@@ -135,13 +119,8 @@ public class UserController {
         return result;
     }
     
-    /**
-     * 创建家庭账户
-     * 
-     * @param userVO 包含家庭名称的用户信息
-     * @param session HTTP会话
-     * @return 创建结果
-     */
+    // 创建家庭账户
+    // 注意：创建者会自动成为家庭成员
     @PostMapping("/family/create")
     public UserVO createFamily(@RequestBody UserVO userVO, HttpSession session) {
         try {
@@ -152,7 +131,7 @@ public class UserController {
             
             Family family = userService.createFamily(userVO.getFamilyName());
             
-            // 将创建者添加到家庭中
+            // 将创建者添加到家庭中 - 这里必须同步执行，否则创建者不在家庭里
             userService.addUserToFamily(userId, family.getId());
             
             userVO.setSuccess(true);
@@ -167,13 +146,8 @@ public class UserController {
         }
     }
     
-    /**
-     * 加入家庭账户
-     *
-     * @param userVO 包含家庭ID的用户信息
-     * @param session HTTP会话
-     * @return 加入结果
-     */
+    // 加入家庭账户
+    // 注意：一个用户只能加入一个家庭
     @PostMapping("/family/join")
     public UserVO joinFamily(@RequestBody UserVO userVO, HttpSession session) {
         try {
@@ -198,13 +172,8 @@ public class UserController {
 
     // ==================== 社区成员管理 ====================
 
-    /**
-     * 用户申请加入社区
-     *
-     * @param body 包含communityId
-     * @param session HTTP会话
-     * @return 申请结果
-     */
+    // 用户申请加入社区
+    // 支持同时更新用户的真实姓名和手机号
     @PostMapping("/apply-community")
     public ResponseEntity<?> applyJoinCommunity(@RequestBody Map<String, Object> body, HttpSession session) {
         Long userId = (Long) session.getAttribute("userId");
@@ -216,6 +185,7 @@ public class UserController {
         String remark = (String) body.get("remark");
 
         // 如果包含真实姓名或手机号，更新用户信息
+        // 这里做是因为前端申请社区时通常会要求填写这些信息
         String realName = (String) body.get("name");
         String phone = (String) body.get("phone");
         
@@ -234,12 +204,8 @@ public class UserController {
         }
     }
 
-    /**
-     * 查询用户社区状态
-     *
-     * @param session HTTP会话
-     * @return 社区状态信息
-     */
+    // 查询用户社区状态
+    // 这里逻辑比较复杂，处理了多种边界情况和数据不一致的问题
     @GetMapping("/community-status")
     public ResponseEntity<?> getCommunityStatus(HttpSession session) {
         Long userId = (Long) session.getAttribute("userId");
@@ -269,6 +235,7 @@ public class UserController {
                 } else {
                     // 数据不一致：用户表有ID但成员表无记录
                     // 自动修复：清除用户表的 communityId
+                    // 这种情况可能是因为手动修改数据库导致的
                     user.setCommunityId(null);
                     userService.updateProfile(userId, user);
                     session.setAttribute("communityId", null);
@@ -277,6 +244,7 @@ public class UserController {
             }
 
             // 自动修复：检查是否有已通过的社区成员记录
+            // 这种情况可能是因为审核通过后用户表未更新
             Optional<CommunityMember> approvedMember = communityAdminService.findApprovedMemberByUserId(userId);
             if (approvedMember.isPresent()) {
                 CommunityMember member = approvedMember.get();
@@ -318,7 +286,7 @@ public class UserController {
                         "success", true,
                         "hasCommunity", false,
                         "status", member.getStatus(),
-                        "statusText", member.getStatusText(), // "审核未通过" or similar
+                        "statusText", member.getStatusText(),
                         "auditRemark", member.getAuditRemark() != null ? member.getAuditRemark() : "您的申请未通过"
                     ));
                 }
@@ -335,12 +303,8 @@ public class UserController {
         }
     }
 
-    /**
-     * 用户退出社区
-     *
-     * @param session HTTP会话
-     * @return 退出结果
-     */
+    // 用户退出社区
+    // 注意：退出后需要更新session中的社区ID
     @PostMapping("/leave-community")
     public ResponseEntity<?> leaveCommunity(HttpSession session) {
         Long userId = (Long) session.getAttribute("userId");
@@ -357,7 +321,7 @@ public class UserController {
             Long communityId = user.getCommunityId();
             communityAdminService.removeMember(communityId, userId);
 
-            // 更新session
+            // 更新session - 否则用户刷新后可能还会看到旧的社区信息
             session.setAttribute("communityId", null);
 
             return ResponseEntity.ok(Map.of("success", true, "message", "已退出社区"));

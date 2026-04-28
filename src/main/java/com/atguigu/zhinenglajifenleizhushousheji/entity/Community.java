@@ -3,15 +3,17 @@ package com.atguigu.zhinenglajifenleizhushousheji.entity;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
+// 社区实体类，映射到 communities 表
 @Entity
 @Table(name = "communities")
 public class Community {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Long id; // 主键，自增
     
     @Column(name = "community_name", nullable = false)
-    private String communityName; // 社区名称
+    private String communityName; // 社区名称，非空
+    // TODO: 后续需要添加唯一约束，避免重复社区名称
     
     @Column(name = "address")
     private String address; // 地址
@@ -35,18 +37,21 @@ public class Community {
     private String status; // 状态：已入住、建设中等
     
     @Column(name = "created_at")
-    private LocalDateTime createdAt;
+    private LocalDateTime createdAt; // 创建时间
     
     @Transient
     private String adminUsername; // 社区管理员用户名
+    // 注意：这是临时字段，不存储到数据库
     
     @Transient
     private String adminPassword; // 社区管理员初始密码（仅用于新建时展示）
+    // 注意：这是临时字段，不存储到数据库，仅用于创建社区时返回给前端
 
-    // Constructors
-
+    // 无参构造函数，JPA 要求
     public Community() {}
     
+    // 带社区名称和地址的构造函数
+    // 创建社区时自动设置创建时间
     public Community(String communityName, String address) {
         this.communityName = communityName;
         this.address = address;

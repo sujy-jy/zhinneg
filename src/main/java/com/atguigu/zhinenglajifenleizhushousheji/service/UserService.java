@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
+// 用户服务，处理用户注册、登录、家庭管理等业务逻辑
 @Service
 public class UserService {
     
@@ -18,14 +19,8 @@ public class UserService {
     @Autowired
     private FamilyRepository familyRepository;
     
-    /**
-     * 用户注册
-     * 
-     * @param username 用户名
-     * @param password 密码
-     * @param communityId 社区ID
-     * @return 注册的用户
-     */
+    // 用户注册
+    // 注意：社区ID为可选，如果不传则用户未绑定社区
     public User registerUser(String username, String password, Long communityId) {
         // 检查用户名是否已存在
         if (userRepository.existsByUsername(username)) {
@@ -34,24 +29,19 @@ public class UserService {
         
         // 创建新用户
         User user = new User(username, password);
-        user.setRole("RESIDENT");
+        user.setRole("RESIDENT"); // 默认普通居民角色
         user.setCommunityId(communityId);
         user.setStatus(1); // 默认激活，可视需求改为0
         return userRepository.save(user);
     }
     
-    /**
-     * 用户登录
-     * 
-     * @param username 用户名
-     * @param password 密码
-     * @return 登录的用户
-     */
+    // 用户登录
+    // 注意：这里使用明文密码比较，后续需要优化为加密存储
     public User loginUser(String username, String password) {
         Optional<User> userOptional = userRepository.findByUsername(username);
         if (userOptional.isPresent()) {
             User user = userOptional.get();
-            // 简单的明文密码比较
+            // 简单的明文密码比较 - 这里是个临时方案，后续必须改加密
             if (user.getPassword().equals(password)) {
                 return user;
             }
@@ -59,35 +49,20 @@ public class UserService {
         throw new RuntimeException("用户名或密码错误");
     }
     
-    /**
-     * 根据ID获取用户
-     * 
-     * @param id 用户ID
-     * @return 用户对象
-     */
+    // 根据ID获取用户
     public User getUserById(Long id) {
         Optional<User> userOptional = userRepository.findById(id);
         return userOptional.orElse(null);
     }
     
-    /**
-     * 创建家庭账户
-     * 
-     * @param familyName 家庭名称
-     * @return 创建的家庭账户
-     */
+    // 创建家庭账户
     public Family createFamily(String familyName) {
         Family family = new Family(familyName);
         return familyRepository.save(family);
     }
     
-    /**
-     * 将用户添加到家庭
-     * 
-     * @param userId 用户ID
-     * @param familyId 家庭ID
-     * @return 更新后的用户
-     */
+    // 将用户添加到家庭
+    // 注意：一个用户只能加入一个家庭
     public User addUserToFamily(Long userId, Long familyId) {
         Optional<User> userOptional = userRepository.findById(userId);
         Optional<Family> familyOptional = familyRepository.findById(familyId);
@@ -101,33 +76,21 @@ public class UserService {
         throw new RuntimeException("用户或家庭不存在");
     }
     
-    /**
-     * 根据用户名获取用户
-     * 
-     * @param username 用户名
-     * @return 用户对象
-     */
+    // 根据用户名获取用户
     public User getUserByUsername(String username) {
         Optional<User> userOptional = userRepository.findByUsername(username);
         return userOptional.orElse(null);
     }
 
-    /**
-     * 更新用户信息
-     *
-     * @param userId      用户ID
-     * @param updatedUser 更新的用户信息
-     * @return 更新后的用户
-     */
+    // 更新用户信息
+    // 注意：用户名修改需要额外验证，避免重复
     public User updateProfile(Long userId, User updatedUser) {
         User user = getUserById(userId);
         if (user == null) {
             throw new RuntimeException("用户不存在");
         }
 
-        // Only update username if explicitly intended and safe (usually not recommended to change username easily)
-        // Here we assume username changes are allowed but should be careful.
-        // The previous code allowed username change via "realName" parameter which was wrong.
+        // 用户名修改逻辑 - 之前代码有bug，通过realName参数修改用户名，这里已修复
         if (updatedUser.getUsername() != null && !updatedUser.getUsername().equals(user.getUsername())) {
              if (userRepository.existsByUsername(updatedUser.getUsername())) {
                  throw new RuntimeException("用户名已存在");
@@ -146,6 +109,8 @@ public class UserService {
         return userRepository.save(user);
     }
 
+    // 更新用户社区信息
+    // 社区审核通过后调用这个方法
     public void updateUserCommunity(Long userId, Long communityId) {
         User user = getUserById(userId);
         if (user != null) {
